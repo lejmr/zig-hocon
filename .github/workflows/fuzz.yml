@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: mlugg/setup-zig@v2
         with:
           version: "0.16.0"
@@ -32,7 +32,7 @@ jobs:
           python3 tools/fuzz/fuzz.py gen --no-java --fail-on-crash --seed "$seed" --batches 20 --size 300 --jobs 4 --out fuzz-out/gen
       - name: Keep the findings
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fuzz-findings
           path: fuzz-out/
