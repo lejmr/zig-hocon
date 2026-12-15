@@ -15,13 +15,17 @@
 
 ## Local setup
 
-Requires Zig 0.16.0.
+The toolchain is in [mise.toml](mise.toml): Zig 0.16.0, Python and uv, the versions CI builds with. With [mise](https://mise.jdx.dev):
 
 ```sh
-zig fmt --check .
-zig build test
-git config core.hooksPath tools/hooks    # once per clone
+mise install          # once, and after mise.toml changes
+mise run fmt          # zig fmt --check .
+mise run test         # zig build test
+mise run hooks        # git config core.hooksPath tools/hooks, once per clone
+mise tasks            # the rest: test-python, wheels, conformance, …
 ```
+
+Without mise, install Zig 0.16.0 yourself and run the commands each task names.
 
 The hook keeps zig-hocon's conformance results current. Before a push it checks whether `conformance/reports/zig-hocon.*.json` were measured on the code in HEAD; if not, it builds HEAD, runs the suite (about 25 seconds), and amends the fresh results into your last commit — or adds a commit on top when that one is already on the server. The push then stops once; push again and it goes through with the results included. `git push --no-verify` skips it.
 

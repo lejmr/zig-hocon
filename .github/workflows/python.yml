@@ -13,12 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: mlugg/setup-zig@v2
+      # Zig and Python at the versions in mise.toml
+      - uses: jdx/mise-action@v5
         with:
-          version: "0.16.0"
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
+          install_args: zig python
       # A pull request's or a branch's wheels are 0.5.3+g<commit>, which PyPI
       # refuses: no one takes them for the release. Called by release.yml,
       # the version alone.
@@ -53,7 +51,10 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.3.2
+      # uv at the version in mise.toml; it brings each Python of the matrix
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: uv
       - uses: actions/download-artifact@v8
         with:
           name: wheels
@@ -86,12 +87,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: mlugg/setup-zig@v2
+      # Zig and Python at the versions in mise.toml
+      - uses: jdx/mise-action@v5
         with:
-          version: "0.16.0"
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
+          install_args: zig python
       - run: zig build && zig build python
       # run.sh exits 1 when a case fails, which some do: only a crash (2 and
       # up) stops the step, and the comparison decides.
