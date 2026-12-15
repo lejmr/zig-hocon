@@ -46,6 +46,12 @@ What a version promises, to someone who pins one:
 
 ## Releasing
 
+Two things are released here, each on its own: zig-hocon, and the conformance suite.
+
 One version, one tag, everything at once: the Zig package, libhocon for C and the Python package. A release is **Actions → Release → Run workflow** on `main`, with the version. It refuses a version that has a tag already or that CHANGELOG.md has nothing for, runs every test on Linux, macOS and Windows and every wheel on each Python, and only then commits `chore(release): vX.Y.Z` (CHANGELOG.md, `build.zig.zon`, `python/pyproject.toml` and the README's install line), tags it, and publishes the GitHub release, with the CHANGELOG.md section as its notes and the wheels and C zips attached, and the wheels on PyPI. `dry_run` does all of it but push, and publishes to TestPyPI instead.
 
 Once, before the first release: on PyPI and on TestPyPI, add a pending publisher for the project `zig-hocon`, repository `lejmr/zig-hocon`, workflow `release.yml`, environment `pypi` (on TestPyPI: `testpypi`), and create the two environments in the repository settings.
+
+### The conformance suite
+
+The suite in `conformance/` has versions of its own, tagged `conformance-vX.Y.Z`; [conformance/README.md](conformance/README.md#versions) says what a major, a minor and a patch release may change, and [conformance/CHANGELOG.md](conformance/CHANGELOG.md) gets a line under `## [Unreleased]` for each change someone running the suite would notice: a case added or changed, a new option of `run.sh` or input of the action. A release is **Actions → Conformance release → Run workflow** on `main`, with the version. It refuses a version that has a tag, is older than the newest release or that conformance/CHANGELOG.md has nothing for, runs the package's tests and the GitHub Action on zig-hocon, and only then commits `chore(conformance): release conformance-vX.Y.Z` (conformance/CHANGELOG.md and conformance/VERSION), tags it, moves `conformance-vX` onto it, and publishes a GitHub release with `hocon-conformance-X.Y.Z.tar.gz` and its SHA-256, never marked as the latest release. `dry_run` does all of it but push. The action's users name `conformance-vX`, so a release reaches every one of them at once.

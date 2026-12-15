@@ -218,9 +218,15 @@ for path in sorted(root.rglob("*.conf")):
     if path.with_suffix(".json").exists():
         digest.update(path.with_suffix(".json").read_bytes())
 
+# the suite's release, from VERSION beside run.sh: "unreleased" between releases,
+# where the digest tells one checkout from another
+version_file = root.parent / "VERSION"
+suite_version = version_file.read_text().strip() if version_file.exists() else "unknown"
+
 total = len(records)
 report = {
     "suite": "hocon-conformance",
+    "suite_version": suite_version,
     "implementation": os.environ["IMPL"],
     "version": os.environ["VERSION"],
     "mode": mode,

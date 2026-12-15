@@ -1,0 +1,291 @@
+"""The conformance package as its users get it: run.sh, the CI gate, the GitHub
+Action's two steps and the release tarball. Needs a POSIX shell and python3,
+as the suite does.
+
+    python3 -m unittest discover -s conformance/maintaining/tests
+"""
+
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parent
+PACKAGE = HERE.parents[1]  # conformance/
+ORACLE = [sys.executable, str(HERE / "oracle.py")]
+GATE = [sys.executable, str(PACKAGE / "ci" / "gate.py")]
+
+
+def run_sh(*args, suite=None):
+    """run.sh's exit status and the report it printed."""
+    cmd = ["sh", str(PACKAGE / "run.sh")] + (["--dir", str(suite)] if suite else []) + list(args)
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    report = json.loads(p.stdout) if p.stdout.strip().startswith("{") else None
+    return p.returncode, report, p.stderr
+
+
+def fixture_suite(root):
+    """Four cases: one to parse, one to reject, one with two right answers and
+    an open question."""
+    suite = root / "suite"
+    cases = {
+        "parse/001-number": ("a = 1\n", {"spec": "HOCON.md#x", "why": "a number", "expect": {"a": 1}}),
+        "reject/001-unclosed": ("a = {\n", {"spec": "HOCON.md#x", "why": "an unclosed brace", "error": "Parse"}),
+        "either/001-order": ("a = 1\n", {"spec": "HOCON.md#x", "why": "either", "expect": {"a": 2}, "also_valid": [{"a": 1}]}),
+        "open/001-question": ("a = 1\n", {"spec": "HOCON.md#x", "why": "unsettled", "expect": {"a": 1}, "review": "who knows"}),
+    }
+    for name, (conf, meta) in cases.items():
+        path = suite / (name + ".conf")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(conf)
+        path.with_suffix(".json").write_text(json.dumps(meta))
+    (root / "VERSION").write_text("9.9.9\n")
+    return suite
+
+
+def report_of(passed, failed, mode="spec", extra=None):
+    """A report as run.sh prints it, for the cases named."""
+    cases = {c: "pass" for c in passed}
+    cases.update({c: "fail" for c in failed})
+    report = {
+        "suite": "hocon-conformance", "suite_version": "1.0.0", "implementation": "p", "version": "1",
+        "mode": mode, "suite_digest": "0" * 16, "total": len(cases), "passed": len(passed),
+        "sections": {"s": {"total": len(cases), "passed": len(passed)}}, "cases": cases, "outputs": {},
+        "failures": [{"case": c, "rule": "rule of " + c, "expected": {"a": 1}, "got": "rejected (exit 1)"} for c in failed],
+    }
+    report.update(extra or {})
+    return report
+
+
+class RunSh(unittest.TestCase):
+    def setUp(self):
+        self.tmp = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def test_scores_a_fixture_suite(self):
+        status, report, _ = run_sh("--", *ORACLE, suite=fixture_suite(self.tmp))
+        self.assertEqual(status, 0)
+        self.assertEqual((report["passed"], report["total"]), (3, 4))
+        self.assertEqual(report["cases"]["open/001-question.conf"], "open")
+        self.assertEqual(report["suite_version"], "9.9.9")
+        self.assertEqual(report["version"], "oracle 1.0")
+
+    def test_a_failing_case_exits_1(self):
+        status, report, _ = run_sh("--", *ORACLE, "--fail", "parse/", suite=fixture_suite(self.tmp))
+        self.assertEqual(status, 1)
+        self.assertEqual(report["cases"]["parse/001-number.conf"], "fail")
+
+    def test_the_real_suite_names_its_version(self):
+        status, report, _ = run_sh("--only", "size-in-bytes-format", "--", *ORACLE)
+        self.assertEqual(status, 0, report and report["failures"])
+        self.assertEqual(report["passed"], report["total"])
+        self.assertEqual(report["suite_version"], (PACKAGE / "VERSION").read_text().strip())
+
+
+class Gate(unittest.TestCase):
+    def setUp(self):
+        self.tmp = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def gate(self, report, *args, baseline=None):
+        (self.tmp / "r.json").write_text(json.dumps(report))
+        if baseline is not None:
+            (self.tmp / "b.json").write_text(json.dumps(baseline))
+            args = args + ("--baseline", str(self.tmp / "b.json"))
+        summary, outputs = self.tmp / "summary.md", self.tmp / "outputs"
+        for f in (summary, outputs):
+            f.write_text("")
+        p = subprocess.run(GATE + [str(self.tmp / "r.json"), "--summary", str(summary), "--outputs", str(outputs),
+                                   "--annotations", "github"] + list(args), capture_output=True, text=True)
+        out = dict(line.split("=", 1) for line in outputs.read_text().splitlines())
+        return p.returncode, out, summary.read_text(), p.stdout + p.stderr
+
+    def test_without_a_bar_any_failure_fails(self):
+        self.assertEqual(self.gate(report_of(["a"], []))[0], 0)
+        self.assertEqual(self.gate(report_of(["a"], ["b"]))[0], 1)
+
+    def test_min_percent(self):
+        report = report_of(["a", "b", "c"], ["d"])
+        self.assertEqual(self.gate(report, "--min-percent", "75")[0], 0)
+        status, out, summary, _ = self.gate(report, "--min-percent", "75.1")
+        self.assertEqual(status, 1)
+        self.assertEqual(out["percent"], "75.0")
+        self.assertIn("below the 75.1 % required", summary)
+
+    def test_a_regression_fails_and_is_annotated(self):
+        status, out, summary, log = self.gate(report_of(["a"], ["b"]), baseline=report_of(["a", "b"], []))
+        self.assertEqual(status, 1)
+        self.assertEqual((out["regressions"], out["improvements"]), ("1", "0"))
+        self.assertIn("1 regression", summary)
+        self.assertIn("::error title=HOCON conformance regression::b: rule of b", log)
+
+    def test_a_case_that_always_failed_or_is_new_is_no_regression(self):
+        status, out, summary, _ = self.gate(report_of(["a", "c"], ["b", "new"]), baseline=report_of(["a"], ["b", "c"]))
+        self.assertEqual(status, 0)
+        self.assertEqual((out["regressions"], out["improvements"], out["failed"]), ("0", "1", "2"))
+        self.assertIn("update the baseline", summary)
+        self.assertIn("1 case the baseline does not have (0 pass)", summary)
+
+    def test_baseline_and_min_percent_both_apply(self):
+        report, baseline = report_of(["a"], ["b"]), report_of(["a"], ["b"])
+        self.assertEqual(self.gate(report, "--min-percent", "50", baseline=baseline)[0], 0)
+        self.assertEqual(self.gate(report, "--min-percent", "60", baseline=baseline)[0], 1)
+
+    def test_an_open_question_never_fails_the_job(self):
+        report = report_of(["a"], ["q"])
+        report["failures"][0]["open_question"] = "who knows"
+        report["cases"]["q"] = "open"
+        self.assertEqual(self.gate(report)[0], 0)
+
+    def test_modes_do_not_mix(self):
+        status, _, _, log = self.gate(report_of(["a"], [], mode="java", extra={"java_version": "1.4.9"}), baseline=report_of(["a"], []))
+        self.assertEqual(status, 2)
+        self.assertIn("compare runs of one mode", log)
+
+    def test_not_a_report(self):
+        (self.tmp / "r.json").write_text("")
+        p = subprocess.run(GATE + [str(self.tmp / "r.json")], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("not a conformance report", p.stderr)
+
+
+def action_steps():
+    """The scripts of action.yml's steps, by id. Read without a YAML library,
+    which python3 does not ship: each is a `run: |` block."""
+    steps, step = {}, None
+    lines = (PACKAGE / "action.yml").read_text().splitlines()
+    i = 0
+    while i < len(lines):
+        m = re.match(r"\s+- id: (\w+)$", lines[i])
+        if m:
+            step = m.group(1)
+        elif re.match(r"\s+run: \|$", lines[i]):
+            indent, block = None, []
+            i += 1
+            while i < len(lines):
+                body = lines[i]
+                if body.strip() and indent is None:
+                    indent = len(body) - len(body.lstrip())
+                if body.strip() and len(body) - len(body.lstrip()) < indent:
+                    break
+                block.append(body[indent:] if body.strip() else "")
+                i += 1
+            steps[step] = "\n".join(block) + "\n"
+            continue
+        i += 1
+    return steps
+
+
+class Action(unittest.TestCase):
+    """action.yml's steps as GitHub runs them: `sh -e`, the inputs in the
+    environment, GITHUB_OUTPUT and GITHUB_STEP_SUMMARY files."""
+
+    def setUp(self):
+        self.tmp = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.steps = action_steps()
+        self.adapter = self.tmp / "my adapter.sh"
+        self.adapter.write_text('#!/bin/sh\nexec "{}" "{}" "$@"\n'.format(*ORACLE))
+        self.adapter.chmod(0o755)
+
+    def step(self, name, env):
+        output, summary = self.tmp / (name + ".out"), self.tmp / "summary.md"
+        output.write_text("")
+        summary.touch()
+        full = dict(os.environ, SUITE=str(PACKAGE), RUNNER_TEMP=str(self.tmp), GITHUB_OUTPUT=str(output),
+                    GITHUB_STEP_SUMMARY=str(summary), **env)
+        p = subprocess.run(["sh", "-e", "-c", self.steps[name]], cwd=self.tmp, env=full, capture_output=True, text=True)
+        return p.returncode, dict(l.split("=", 1) for l in output.read_text().splitlines()), p.stdout + p.stderr
+
+    def action(self, command, **inputs):
+        env = {"COMMAND": command, "MODE": "spec", "JAVA_VERSION": "", "ONLY": "size-in-bytes-format", "IMPL": "", "VERSION": "", "REPORT": ""}
+        env.update({k.upper(): v for k, v in inputs.items()})
+        status, run_out, log = self.step("run", env)
+        if status:
+            return status, run_out, log
+        status, gate_out, log = self.step("gate", {"REPORT": run_out["report"], "BASELINE": env.get("BASELINE", ""),
+                                                   "MIN_PERCENT": env.get("MIN_PERCENT", "")})
+        return status, dict(run_out, **gate_out), log
+
+    def test_has_the_two_steps(self):
+        self.assertEqual(sorted(self.steps), ["gate", "run"])
+
+    def test_a_passing_parser(self):
+        status, out, log = self.action("'./my adapter.sh'", impl="mine", version="2.0")
+        self.assertEqual(status, 0, log)
+        self.assertEqual(out["percent"], "100.0")
+        report = json.loads(pathlib.Path(out["report"]).read_text())
+        self.assertEqual((report["implementation"], report["version"], report["mode"]), ("mine", "2.0", "spec"))
+        self.assertIn("HOCON conformance: mine (2.0), spec mode", (self.tmp / "summary.md").read_text())
+
+    def test_a_regression_against_a_baseline_fails(self):
+        status, out, log = self.action("'./my adapter.sh'", report="out/base.json")
+        self.assertEqual(status, 0, log)
+        self.assertEqual(out["report"], str(self.tmp / "out" / "base.json"))
+        status, out, log = self.action("'./my adapter.sh' --fail 001", baseline="out/base.json")
+        self.assertEqual(status, 1, log)
+        self.assertEqual(out["regressions"], "1")
+
+    def test_a_parser_that_rejects_everything(self):
+        status, out, _ = self.action("false", min_percent="0")
+        self.assertEqual(status, 0)
+        self.assertEqual(out["passed"], "0")
+        self.assertEqual(self.action("false")[0], 1)
+
+    def test_java_mode(self):
+        status, out, log = self.action("'./my adapter.sh'", mode="java", java_version="main", min_percent="0")
+        self.assertEqual(status, 0, log)
+        report = json.loads(pathlib.Path(out["report"]).read_text())
+        self.assertEqual((report["mode"], report["java_version"]), ("java", "main"))
+
+    def test_a_bad_mode(self):
+        status, _, log = self.action("false", mode="lenient")
+        self.assertEqual(status, 2)
+        self.assertIn("mode must be spec or java", log)
+
+
+class Release(unittest.TestCase):
+    def setUp(self):
+        self.tmp = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def release(self, *args):
+        return subprocess.run(["sh", str(PACKAGE / "maintaining" / "release.sh")] + list(args), capture_output=True, text=True)
+
+    def test_refuses_what_is_not_a_version(self):
+        p = self.release("--check", "1.0")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("not a version", p.stderr)
+
+    def test_the_tarball_runs_on_its_own(self):
+        p = self.release("--dist", "1.2.3", str(self.tmp / "dist"))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        tarball = self.tmp / "dist" / "hocon-conformance-1.2.3.tar.gz"
+        checksum = (self.tmp / "dist" / "hocon-conformance-1.2.3.tar.gz.sha256").read_text().split()
+        self.assertEqual(checksum[1], tarball.name)
+        with tarfile.open(tarball) as t:
+            names = set(t.getnames())
+            t.extractall(self.tmp / "x")
+        root = "hocon-conformance-1.2.3/"
+        for name in ("run.sh", "VERSION", "LICENSE", "README.md", "CHANGELOG.md", "adapters/example.sh",
+                     "ci/gate.py", "maintaining/suite.py", "maintaining/PROCESS.md"):
+            self.assertIn(root + name, names)
+        self.assertFalse([n for n in names if "/reports/" in n or n.endswith("report.html") or "oracle.sh" in n or "/tests/" in n])
+        self.assertEqual(len([n for n in names if n.startswith(root + "suite/") and n.endswith(".json")]),
+                         len(list((PACKAGE / "suite").rglob("*.json"))))
+        unpacked = self.tmp / "x" / "hocon-conformance-1.2.3"
+        p = subprocess.run(["sh", str(unpacked / "run.sh"), "--only", "include-locating", "--"] + ORACLE, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout[-2000:] + p.stderr)
+        report = json.loads(p.stdout)
+        self.assertEqual(report["suite_version"], "1.2.3")
+        self.assertEqual(report["passed"], report["total"])
+
+
+if __name__ == "__main__":
+    unittest.main()

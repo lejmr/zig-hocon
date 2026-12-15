@@ -1,0 +1,12 @@
+# Changelog
+
+What changed for someone running the HOCON conformance suite on their parser: the cases, `run.sh`, the report it prints and the GitHub Action. The suite is released apart from zig-hocon, as `conformance-vX.Y.Z`; README.md, "Versions", says what a major, a minor and a patch release may change.
+
+## [Unreleased]
+
+### Added
+
+- The suite is released on its own: a tag `conformance-vX.Y.Z`, a GitHub release with `hocon-conformance-X.Y.Z.tar.gz` and its SHA-256, and `conformance-vX`, which follows the newest X.y.z. The tarball holds the 589 cases, `run.sh`, the CI gate, the example adapter and the documents the cases point at; it needs a POSIX shell and python3, nothing from zig-hocon.
+- A GitHub Action, `uses: lejmr/zig-hocon/conformance@conformance-v1` with `command:` your adapter: it runs the suite, writes the result to the job summary and fails the job on a case that passed in a `baseline` report and fails now, below `min-percent`, or, with neither, on any failing case. Outputs: `passed`, `total`, `percent`, `failed`, `regressions`, `improvements` and `report`.
+- `ci/gate.py`, the decision the action makes, for any CI: `python3 ci/gate.py result.json --baseline last.json`, exit 1 on a regression, with a Markdown summary on request.
+- The report `run.sh` prints names the release it was scored against: `"suite_version"`, `unreleased` in a checkout between releases, where `suite_digest` tells one set of cases from another.

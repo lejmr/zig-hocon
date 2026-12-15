@@ -1,0 +1,72 @@
+name: Conformance suite
+
+# The suite as the package it is released as: run.sh, the CI gate, the
+# release tarball and the GitHub Action, on every change to them.
+# conformance-release.yml runs it before it tags anything.
+on:
+  push:
+    branches: [main]
+    paths: ["conformance/**", ".github/workflows/conformance.yml"]
+  pull_request:
+    paths: ["conformance/**", ".github/workflows/conformance.yml"]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  # The package's own tests, on the python3 each runner has: the suite
+  # promises a POSIX shell and python3, nothing it would install.
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m unittest discover -s conformance/maintaining/tests -v
+
+  # The action as someone else's workflow uses it, on zig-hocon: both bars
+  # against the results committed in conformance/reports, and a parser that
+  # rejects everything, which must fail the step.
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: zig
+      - run: zig build
+
+      - name: Against the spec
+        uses: ./conformance
+        with:
+          command: conformance/adapters/zig-hocon.sh
+          implementation: zig-hocon
+          baseline: conformance/reports/zig-hocon.spec.json
+
+      - name: Against lightbend/config
+        uses: ./conformance
+        with:
+          command: conformance/adapters/zig-hocon.sh
+          implementation: zig-hocon
+          mode: java
+          baseline: conformance/reports/zig-hocon.java.json
+
+      - name: A parser that rejects everything
+        id: broken
+        continue-on-error: true
+        uses: ./conformance
+        with:
+          command: "false"
+          baseline: conformance/reports/zig-hocon.spec.json
+
+      - name: … fails the step, with every case a regression
+        env:
+          OUTCOME: ${{ steps.broken.outcome }}
+          REGRESSIONS: ${{ steps.broken.outputs.regressions }}
+          PASSED: ${{ steps.broken.outputs.passed }}
+        run: |
+          echo "outcome $OUTCOME, $REGRESSIONS regressions, $PASSED passed"
+          test "$OUTCOME" = failure && test "$REGRESSIONS" -gt 500 && test "$PASSED" -eq 0

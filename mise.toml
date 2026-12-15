@@ -52,3 +52,12 @@ fi
 [tasks."conformance:report"]
 description = "Re-render conformance/report.html and the table in conformance/README.md from conformance/reports/"
 run = "python3 conformance/maintaining/report.py"
+
+[tasks."conformance:test"]
+description = "The conformance package's own tests: run.sh, the CI gate and the release tarball"
+run = "python3 -m unittest discover -s conformance/maintaining/tests"
+
+[tasks."conformance:dist"]
+description = "The conformance package as a release would ship it, into dist/"
+usage = 'arg "[version]" default="0.0.0-dev" help="The version the tarball is named after"'
+run = 'sh conformance/maintaining/release.sh --dist "$usage_version" dist'
