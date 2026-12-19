@@ -11,7 +11,6 @@ adapters/     ten-line shims; example.sh is the one to copy
 action.yml    the GitHub Action: the suite as a step of your CI
 ci/           gate.py, the pass-or-fail of a CI job, for any CI
 reports/      results we publish, one file per implementation and mode
-badges/       a shields.io badge of each of those results
 maintaining/  how the suite is built and kept honest — you can ignore this
 VERSION       the release this is; CHANGELOG.md says what each one changed
 ```
@@ -133,22 +132,9 @@ python3 hocon/conformance/ci/gate.py result.json --min-percent 90
 
 ## Badges
 
-A score as a [shields.io](https://shields.io) badge, `HOCON | 97.3% spec` or `HOCON | 84.6% java`: a small JSON file, and a URL that names it. Every result in `reports/` has its badge in `badges/`, under the same name, so the URL picks the implementation and the bar:
+The action writes the score as a [shields.io](https://shields.io) badge, `HOCON | 97.3% spec` or `HOCON | 84.6% java`: a small JSON file (`badge`, `badge-label`), and a URL that names it. One file per bar, so the URL picks spec or java.
 
-```
-https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/<implementation>.<spec|java>.json
-```
-
-| | spec | java |
-|---|---|---|
-| zig-hocon | ![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/zig-hocon.spec.json) | ![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/zig-hocon.java.json) |
-| zig-hocon, its Python package | ![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/zig-hocon-python.spec.json) | ![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/zig-hocon-python.java.json) |
-| lightbend/config | ![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/Java.spec.json) | ![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/Java.java.json) |
-| pyhocon | ![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/pyhocon.spec.json) | ![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/pyhocon.java.json) |
-
-`maintaining/report.py` writes them with the rest, so a result committed here brings its badge along. The badge's left half is the URL's too: `&label=HOCON%20(Python)` writes that instead of `HOCON`.
-
-The action writes the same badge from your own run (`badge`, `badge-label`), and commits it nowhere. To show it, serve the file where shields.io can read it. GitHub Pages does that without a commit: the measuring job hands the badges on as an artifact, and a job of its own on `main` deploys them.
+The action commits it nowhere. To show it, serve the file where shields.io can read it. GitHub Pages does that without a commit: the measuring job hands the badges on as an artifact, and a job of its own on `main` deploys them.
 
 ```yaml
 jobs:
@@ -163,6 +149,7 @@ jobs:
           min-percent: 0
           badge: badges/hocon.spec.json
       - uses: lejmr/zig-hocon/conformance@conformance-latest
+        if: ${{ !cancelled() }}
         with:
           command: ./ci/hocon-adapter.sh
           mode: java
@@ -174,7 +161,7 @@ jobs:
           path: badges
 
   badges:
-    if: github.ref == 'refs/heads/main'
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     needs: conformance
     runs-on: ubuntu-latest
     permissions:
@@ -191,6 +178,8 @@ jobs:
 ```
 
 This needs Pages set to "GitHub Actions" in the repository's settings, and it replaces what Pages served before: a repository that has a site there puts the badges into that site's build instead.
+
+zig-hocon runs it this way itself, on `@conformance-latest`, for its CLI and its Python package: [hocon-conformance.yml](../.github/workflows/hocon-conformance.yml), and the badges at the top of [its README](../README.md).
 
 ## Versions
 
@@ -295,14 +284,13 @@ Drop your own result into `reports/` and the local report picks it up.
 | py.hocon <sub>hocon-parser 1.14.2 (Python)</sub> ¹ | 79.3% (466/588) | 79.6% (468/588) |
 | pyhocon <sub>pyhocon 0.3.63</sub> ¹ | 64.5% (379/588) | 60.2% (354/588) |
 | rs.hocon <sub>hocon-parser 1.14.2 (Rust)</sub> ¹ | 78.7% (463/588) | 78.9% (464/588) |
-| zig-hocon-python <sub>zig-hocon-python code@7155a8e</sub> | 100% (589/589) | 84.6% (498/589) |
 | zig-hocon <sub>zig-hocon code@d8010c4</sub> | 100% (589/589) | 84.6% (498/589) |
 
 ¹ Measured on an older version of the suite, with 588 cases (it has 589 now), and scored out of the cases it had then.
 
 Which parsers the table has:
 
-- lightbend/config and zig-hocon, the latter also through its Python package (zig-hocon-python)
+- lightbend/config and zig-hocon
 - pyhocon
 - every other Python library with a HOCON parser of its own, not a wrapper around pyhocon, above 60 % against the spec
 - the best-scoring Rust parser, and `hocon`, the Rust crate of that name

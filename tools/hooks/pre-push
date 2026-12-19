@@ -15,26 +15,13 @@ set -eu
 ROOT=$(git rev-parse --show-toplevel)
 cd "$ROOT"
 
-# zig-hocon is measured twice: the CLI, and the Python package through
-# libhocon. Each adapter's --version is a digest of what it measures, so a
-# result is stale exactly when its digest is not the one committed.
-have() {
-    git show "HEAD:conformance/reports/$1.spec.json" 2>/dev/null |
-        python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])' 2>/dev/null || true
-}
-STALE=
-for impl in zig-hocon zig-hocon-python; do
-    [ "$(conformance/adapters/$impl.sh --version)" = "$(have $impl)" ] || STALE="$STALE $impl"
-done
-[ -n "$STALE" ] || exit 0
+ADAPTER=conformance/adapters/zig-hocon.sh
+WANT=$("$ADAPTER" --version)
+HAVE=$(git show HEAD:conformance/reports/zig-hocon.spec.json 2>/dev/null |
+    python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])' 2>/dev/null || true)
+[ "$WANT" = "$HAVE" ] && exit 0
 
-# only these: a result someone dropped into reports/ to look at stays theirs
-GENERATED="conformance/README.md conformance/report.html"
-for impl in zig-hocon zig-hocon-python; do
-    for mode in spec java; do
-        GENERATED="$GENERATED conformance/reports/$impl.$mode.json conformance/badges/$impl.$mode.json"
-    done
-done
+GENERATED="conformance/reports/zig-hocon.spec.json conformance/reports/zig-hocon.java.json conformance/README.md conformance/report.html"
 # shellcheck disable=SC2086
 if ! git diff --quiet HEAD -- $GENERATED; then
     echo "pre-push: conformance results are stale, but conformance/README.md or the reports" >&2
@@ -42,23 +29,18 @@ if ! git diff --quiet HEAD -- $GENERATED; then
     exit 1
 fi
 
-echo "pre-push: conformance results are stale for$STALE, measuring HEAD…" >&2
+echo "pre-push: conformance results are stale (${HAVE:-none} → $WANT), measuring HEAD…" >&2
 WT=$(mktemp -d)
 trap 'git worktree remove --force "$WT" >/dev/null 2>&1 || true' EXIT
 git worktree add --quiet --detach "$WT" HEAD
 (cd "$WT" && zig build)
-case "$STALE" in *zig-hocon-python*) (cd "$WT" && zig build python) ;; esac
 
-# the spec and the typesafe/config release, every run at once; the adapters
-# are HEAD's own, so the Python one loads HEAD's package
-for impl in $STALE; do
-    for mode in spec java; do
-        HOCON_BIN="$WT/zig-out/bin/hocon" conformance/run.sh "--$mode" --impl "$impl" -- "$WT/conformance/adapters/$impl.sh" \
-            > "conformance/reports/$impl.$mode.json" 2>/dev/null &
-    done
+# the spec and the typesafe/config release
+for run in "spec:--spec" "java:--java"; do
+    # shellcheck disable=SC2086
+    HOCON_BIN="$WT/zig-out/bin/hocon" conformance/run.sh ${run#*:} --impl zig-hocon -- "$ADAPTER" \
+        > "conformance/reports/zig-hocon.${run%%:*}.json" 2>/dev/null || true
 done
-# run.sh exits 1 when a case fails, which java mode always does; the results say
-wait || true
 # its warnings, such as results of another library that predate the cases, are for the one pushing
 python3 conformance/maintaining/report.py >&2
 

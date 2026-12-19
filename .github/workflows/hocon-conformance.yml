@@ -1,0 +1,91 @@
+name: HOCON conformance
+
+# zig-hocon on the newest release of the conformance suite, through the
+# action as anyone else runs it (conformance/README.md, "Run it in CI"): the
+# CLI and the Python package, against the spec and against lightbend/config.
+# The steps only measure. The badges they write go to GitHub Pages as an
+# artifact, from main, and the README shows them from there; nothing is
+# committed. conformance.yml is the other side: the action's own tests, on
+# the code in this checkout before it is released.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # a new release of the suite is a new latest, measured within a week
+  schedule:
+    - cron: "17 5 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Zig and Python at the versions in mise.toml
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: zig python
+      - run: zig build && zig build python
+
+      # zig-hocon passes every case of the spec: one that fails fails the job
+      - name: Zig against the spec
+        uses: lejmr/zig-hocon/conformance@conformance-latest
+        with:
+          command: conformance/adapters/zig-hocon.sh
+          implementation: zig-hocon
+          badge: badges/zig-hocon.spec.json
+          badge-label: HOCON (Zig)
+      # where it departs from lightbend/config it does so on purpose: measured, not gated
+      - name: Zig against lightbend/config
+        if: ${{ !cancelled() }}
+        uses: lejmr/zig-hocon/conformance@conformance-latest
+        with:
+          command: conformance/adapters/zig-hocon.sh
+          implementation: zig-hocon
+          mode: java
+          min-percent: 0
+          badge: badges/zig-hocon.java.json
+          badge-label: HOCON (Zig)
+      - name: Python against the spec
+        if: ${{ !cancelled() }}
+        uses: lejmr/zig-hocon/conformance@conformance-latest
+        with:
+          command: conformance/adapters/zig-hocon-python.sh
+          implementation: zig-hocon-python
+          badge: badges/zig-hocon-python.spec.json
+          badge-label: HOCON (Python)
+      - name: Python against lightbend/config
+        if: ${{ !cancelled() }}
+        uses: lejmr/zig-hocon/conformance@conformance-latest
+        with:
+          command: conformance/adapters/zig-hocon-python.sh
+          implementation: zig-hocon-python
+          mode: java
+          min-percent: 0
+          badge: badges/zig-hocon-python.java.json
+          badge-label: HOCON (Python)
+
+      # a score that fell is a badge too
+      - uses: actions/upload-pages-artifact@v5
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        with:
+          path: badges
+
+  # Pages, set to "GitHub Actions" in the repository's settings, serves the
+  # badges at https://lejmr.github.io/zig-hocon/<file>
+  badges:
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    needs: conformance
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

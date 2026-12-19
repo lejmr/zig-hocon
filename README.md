@@ -20,10 +20,10 @@
   <a href="#conformance">Conformance</a>
 </p>
 <p align="center">
-  <a href="conformance/README.md#badges"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/zig-hocon.spec.json&label=HOCON%20%28Zig%29" alt="Zig: HOCON conformance against the specification"></a>
-  <a href="conformance/README.md#badges"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/zig-hocon.java.json&label=HOCON%20%28Zig%29" alt="Zig: HOCON conformance against lightbend/config"></a>
-  <a href="conformance/README.md#badges"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/zig-hocon-python.spec.json&label=HOCON%20%28Python%29" alt="Python: HOCON conformance against the specification"></a>
-  <a href="conformance/README.md#badges"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/zig-hocon-python.java.json&label=HOCON%20%28Python%29" alt="Python: HOCON conformance against lightbend/config"></a>
+  <a href=".github/workflows/hocon-conformance.yml"><img src="https://img.shields.io/endpoint?url=https://lejmr.github.io/zig-hocon/zig-hocon.spec.json" alt="Zig: HOCON conformance against the specification"></a>
+  <a href=".github/workflows/hocon-conformance.yml"><img src="https://img.shields.io/endpoint?url=https://lejmr.github.io/zig-hocon/zig-hocon.java.json" alt="Zig: HOCON conformance against lightbend/config"></a>
+  <a href=".github/workflows/hocon-conformance.yml"><img src="https://img.shields.io/endpoint?url=https://lejmr.github.io/zig-hocon/zig-hocon-python.spec.json" alt="Python: HOCON conformance against the specification"></a>
+  <a href=".github/workflows/hocon-conformance.yml"><img src="https://img.shields.io/endpoint?url=https://lejmr.github.io/zig-hocon/zig-hocon-python.java.json" alt="Python: HOCON conformance against lightbend/config"></a>
 </p>
 
 **Beta**: the API can change before 1.0 ([CHANGELOG.md](CHANGELOG.md)).

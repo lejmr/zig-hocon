@@ -277,20 +277,6 @@ class Action(unittest.TestCase):
         self.assertIn("mode must be spec or java", log)
 
 
-class PublishedBadges(unittest.TestCase):
-    """badges/ is what report.py makes of reports/: one badge per result, and
-    nothing else, so a URL that names a result shows its score."""
-
-    def test_one_per_report(self):
-        sys.path.insert(0, str(PACKAGE / "ci"))
-        import gate
-        reports = sorted(p.name for p in (PACKAGE / "reports").glob("*.json"))
-        self.assertEqual(sorted(p.name for p in (PACKAGE / "badges").glob("*.json")), reports)
-        for name in reports:
-            report = json.loads((PACKAGE / "reports" / name).read_text())
-            self.assertEqual(json.loads((PACKAGE / "badges" / name).read_text()), gate.badge(report), name)
-
-
 class Release(unittest.TestCase):
     def setUp(self):
         self.tmp = pathlib.Path(tempfile.mkdtemp())
