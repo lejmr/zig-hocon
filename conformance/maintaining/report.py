@@ -295,7 +295,7 @@ def main(argv):
            for i in impls]
         + footnote
         + ["", "Which parsers the table has:", "",
-           "- lightbend/config and zig-hocon",
+           "- lightbend/config and zig-hocon, the latter also through its Python package (zig-hocon-python)",
            "- pyhocon",
            "- every other Python library with a HOCON parser of its own, not a wrapper around pyhocon, "
            "above 60 % against the spec",

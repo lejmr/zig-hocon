@@ -1,5 +1,8 @@
 <img src="https://raw.githubusercontent.com/lejmr/zig-hocon/main/docs/brand/zig-Hocon-badge-master-1650x500.png" width="600" alt="zig-hocon">
 
+[![HOCON conformance against the specification](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/zig-hocon-python.spec.json)](https://github.com/lejmr/zig-hocon/blob/main/conformance/README.md#badges)
+[![HOCON conformance against lightbend/config](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/zig-hocon-python.java.json)](https://github.com/lejmr/zig-hocon/blob/main/conformance/README.md#badges)
+
 Read [HOCON](https://github.com/lightbend/config/blob/main/HOCON.md) config files in Python, to the spec. An alternative to pyhocon that follows the spec, with a check that shows what changes for your configs when you switch.
 
 ```hocon
