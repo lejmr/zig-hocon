@@ -40,6 +40,7 @@ jobs:
       - run: zig build
 
       - name: Against the spec
+        id: spec
         uses: ./conformance
         with:
           command: conformance/adapters/zig-hocon.sh
@@ -53,6 +54,13 @@ jobs:
           implementation: zig-hocon
           mode: java
           baseline: conformance/reports/zig-hocon.java.json
+
+      - name: The spec run wrote its badge
+        env:
+          BADGE: ${{ steps.spec.outputs.badge }}
+        run: |
+          cat "$BADGE"
+          python3 -c 'import json, sys; b = json.load(open(sys.argv[1])); sys.exit(b["message"] != "100% spec")' "$BADGE"
 
       - name: A parser that rejects everything
         id: broken

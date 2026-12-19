@@ -19,6 +19,10 @@
   ·
   <a href="#conformance">Conformance</a>
 </p>
+<p align="center">
+  <a href="conformance/README.md#badges"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/zig-hocon.spec.json" alt="HOCON conformance against the specification"></a>
+  <a href="conformance/README.md#badges"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/zig-hocon.java.json" alt="HOCON conformance against lightbend/config"></a>
+</p>
 
 **Beta**: the API can change before 1.0 ([CHANGELOG.md](CHANGELOG.md)).
 

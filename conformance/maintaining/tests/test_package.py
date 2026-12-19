@@ -148,6 +148,22 @@ class Gate(unittest.TestCase):
         self.assertEqual(status, 2)
         self.assertIn("compare runs of one mode", log)
 
+    def test_a_badge(self):
+        def badge(passed, failed, **extra):
+            (self.tmp / "r.json").write_text(json.dumps(report_of(passed, failed, **extra)))
+            subprocess.run(GATE + [str(self.tmp / "r.json"), "--min-percent", "0", "--badge", str(self.tmp / "b.json")]
+                           + (["--badge-label", "my parser"] if extra.get("mode") == "java" else []), check=True, capture_output=True)
+            return json.loads((self.tmp / "b.json").read_text())
+        self.assertEqual(badge(["a"], []), {"schemaVersion": 1, "label": "HOCON", "message": "100% spec", "color": "brightgreen"})
+        # 9999 of 10000 is not 100 %, however it rounds
+        nearly = badge([str(i) for i in range(9999)], ["x"])
+        self.assertEqual((nearly["message"], nearly["color"]), ("99.9% spec", "green"))
+        self.assertEqual(badge(["a", "b", "c"], ["d"])["color"], "yellow")
+        self.assertEqual(badge(["a"], ["b", "c"])["color"], "red")
+        java = badge(["a"], ["b"], mode="java", extra={"java_version": "1.4.9"})
+        self.assertEqual((java["label"], java["message"], java["color"]), ("my parser", "50.0% java", "orange"))
+        self.assertEqual(badge(["a"], [], mode="java", extra={"java_version": "main"})["message"], "100% java main")
+
     def test_not_a_report(self):
         (self.tmp / "r.json").write_text("")
         p = subprocess.run(GATE + [str(self.tmp / "r.json")], capture_output=True, text=True)
@@ -210,7 +226,8 @@ class Action(unittest.TestCase):
         if status:
             return status, run_out, log
         status, gate_out, log = self.step("gate", {"REPORT": run_out["report"], "BASELINE": env.get("BASELINE", ""),
-                                                   "MIN_PERCENT": env.get("MIN_PERCENT", "")})
+                                                   "MIN_PERCENT": env.get("MIN_PERCENT", ""), "BADGE": env.get("BADGE", ""),
+                                                   "BADGE_LABEL": env.get("BADGE_LABEL", "HOCON")})
         return status, dict(run_out, **gate_out), log
 
     def test_has_the_two_steps(self):
@@ -223,6 +240,15 @@ class Action(unittest.TestCase):
         report = json.loads(pathlib.Path(out["report"]).read_text())
         self.assertEqual((report["implementation"], report["version"], report["mode"]), ("mine", "2.0", "spec"))
         self.assertIn("HOCON conformance: mine (2.0), spec mode", (self.tmp / "summary.md").read_text())
+        self.assertEqual(out["badge"], out["report"][:-len(".json")] + ".badge.json")
+        self.assertEqual(json.loads(pathlib.Path(out["badge"]).read_text())["message"], "100% spec")
+
+    def test_a_badge_where_it_is_asked_for(self):
+        status, out, log = self.action("false", min_percent="0", badge="badges/hocon.spec.json", badge_label="mine")
+        self.assertEqual(status, 0, log)
+        self.assertEqual(out["badge"], str(self.tmp / "badges" / "hocon.spec.json"))
+        self.assertEqual(json.loads(pathlib.Path(out["badge"]).read_text()),
+                         {"schemaVersion": 1, "label": "mine", "message": "0.0% spec", "color": "red"})
 
     def test_a_regression_against_a_baseline_fails(self):
         status, out, log = self.action("'./my adapter.sh'", report="out/base.json")
@@ -248,6 +274,20 @@ class Action(unittest.TestCase):
         status, _, log = self.action("false", mode="lenient")
         self.assertEqual(status, 2)
         self.assertIn("mode must be spec or java", log)
+
+
+class PublishedBadges(unittest.TestCase):
+    """badges/ is what report.py makes of reports/: one badge per result, and
+    nothing else, so a URL that names a result shows its score."""
+
+    def test_one_per_report(self):
+        sys.path.insert(0, str(PACKAGE / "ci"))
+        import gate
+        reports = sorted(p.name for p in (PACKAGE / "reports").glob("*.json"))
+        self.assertEqual(sorted(p.name for p in (PACKAGE / "badges").glob("*.json")), reports)
+        for name in reports:
+            report = json.loads((PACKAGE / "reports" / name).read_text())
+            self.assertEqual(json.loads((PACKAGE / "badges" / name).read_text()), gate.badge(report), name)
 
 
 class Release(unittest.TestCase):
@@ -276,7 +316,8 @@ class Release(unittest.TestCase):
         for name in ("run.sh", "VERSION", "LICENSE", "README.md", "CHANGELOG.md", "adapters/example.sh",
                      "ci/gate.py", "maintaining/suite.py", "maintaining/PROCESS.md"):
             self.assertIn(root + name, names)
-        self.assertFalse([n for n in names if "/reports/" in n or n.endswith("report.html") or "oracle.sh" in n or "/tests/" in n])
+        self.assertFalse([n for n in names if "/reports/" in n or "/badges/" in n or n.endswith("report.html")
+                          or "oracle.sh" in n or "/tests/" in n])
         self.assertEqual(len([n for n in names if n.startswith(root + "suite/") and n.endswith(".json")]),
                          len(list((PACKAGE / "suite").rglob("*.json"))))
         unpacked = self.tmp / "x" / "hocon-conformance-1.2.3"

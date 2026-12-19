@@ -51,6 +51,12 @@ inputs:
   report:
     description: "Where to write the JSON report. Empty: a file in the runner's temp directory."
     default: ""
+  badge:
+    description: "Where to write the score as a shields.io endpoint badge, `HOCON | 97.3% spec`. Empty: beside the report."
+    default: ""
+  badge-label:
+    description: The badge's left half.
+    default: HOCON
 
 outputs:
   passed:
@@ -74,6 +80,9 @@ outputs:
   report:
     description: The absolute path of the JSON report.
     value: ${{ steps.run.outputs.report }}
+  badge:
+    description: "The absolute path of the badge: published at a URL, https://img.shields.io/endpoint?url=<that URL> shows it."
+    value: ${{ steps.gate.outputs.badge }}
 
 runs:
   using: composite
@@ -128,9 +137,17 @@ runs:
         REPORT: ${{ steps.run.outputs.report }}
         BASELINE: ${{ inputs.baseline }}
         MIN_PERCENT: ${{ inputs.min-percent }}
+        BADGE: ${{ inputs.badge }}
+        BADGE_LABEL: ${{ inputs.badge-label }}
       run: |
         set -eu
-        set -- "$REPORT" --summary "$GITHUB_STEP_SUMMARY" --outputs "$GITHUB_OUTPUT" --annotations github
+        # the badge is written whether the job passes or not: a score that fell is news too
+        badge=${BADGE:-${REPORT%.json}.badge.json}
+        mkdir -p "$(dirname "$badge")"
+        badge=$(cd "$(dirname "$badge")" && pwd)/$(basename "$badge")
+        echo "badge=$badge" >> "$GITHUB_OUTPUT"
+        set -- "$REPORT" --summary "$GITHUB_STEP_SUMMARY" --outputs "$GITHUB_OUTPUT" --annotations github \
+          --badge "$badge" --badge-label "${BADGE_LABEL:-HOCON}"
         [ -z "$BASELINE" ] || set -- "$@" --baseline "$BASELINE"
         [ -z "$MIN_PERCENT" ] || set -- "$@" --min-percent "$MIN_PERCENT"
         python3 "$SUITE/ci/gate.py" "$@"

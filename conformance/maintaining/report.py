@@ -4,7 +4,8 @@
 
 Reads every conformance/reports/*.json — the output of `conformance/run.sh` —
 and writes conformance/report.html plus a one-table summary in conformance/README.md, which
-links to the page. An implementation
+links to the page, and conformance/badges/<the report's name>, a shields.io badge of its
+score (conformance/README.md, "Badges"). An implementation
 appears because its result file is committed; leaving a file out is how a
 column stays off the published page.
 
@@ -16,6 +17,8 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "ci"))
+import gate
 import page
 import suite
 
@@ -27,6 +30,7 @@ COVERAGE = ROOT / "conformance" / "maintaining" / "COVERAGE.md"
 SPEC_PAGE = ROOT / "conformance" / "maintaining" / "COVERAGE.html"
 SPEC = ROOT / "spec" / "HOCON.md"
 SECTIONS_MD = ROOT / "conformance" / "maintaining" / "SECTIONS.md"
+BADGES = ROOT / "conformance" / "badges"
 # sections whose rules live in typed accessors the oracle protocol never calls;
 # their cases pin only that the value survives the parse
 NOT_MEASURED = {"units-format", "duration-format", "period-format", "size-in-bytes-format"}
@@ -311,10 +315,16 @@ def main(argv):
                       {i: runs[i]["version"] for i in impls}, now)
 
     spec_page = spec_coverage(rules, tagged)
+    # one badge per committed result, named as it is: the URL picks the
+    # implementation and the mode
+    badges = {BADGES / f.name: json.dumps(gate.badge(json.loads(f.read_text()))) + "\n"
+              for f in sorted(REPORTS.glob("*.json"))}
+    gone = sorted(set(BADGES.glob("*.json")) - set(badges))
     stale = [str(p.relative_to(ROOT)) for p, content in
              ((README, readme), (PAGE, html), (COVERAGE, coverage), (SECTIONS_MD, sections_md),
-              (SPEC_PAGE, spec_page))
+              (SPEC_PAGE, spec_page), *badges.items())
              if not p.exists() or p.read_text() != content]
+    stale += [str(p.relative_to(ROOT)) + " (no report any more)" for p in gone]
     if orphans:
         print("no sidecar, skipped:\n  " + "\n  ".join(str(o.relative_to(ROOT)) for o in orphans))
     if check:
@@ -328,6 +338,11 @@ def main(argv):
     COVERAGE.write_text(coverage)
     SECTIONS_MD.write_text(sections_md)
     SPEC_PAGE.write_text(spec_page)
+    BADGES.mkdir(exist_ok=True)
+    for p, content in badges.items():
+        p.write_text(content)
+    for p in gone:
+        p.unlink()
     print("{} cases, {} sections, {} implementations".format(len(all_rows), len(sections), len(impls)))
     return 0
 

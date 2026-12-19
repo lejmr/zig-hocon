@@ -11,6 +11,7 @@ adapters/     ten-line shims; example.sh is the one to copy
 action.yml    the GitHub Action: the suite as a step of your CI
 ci/           gate.py, the pass-or-fail of a CI job, for any CI
 reports/      results we publish, one file per implementation and mode
+badges/       a shields.io badge of each of those results
 maintaining/  how the suite is built and kept honest — you can ignore this
 VERSION       the release this is; CHANGELOG.md says what each one changed
 ```
@@ -92,8 +93,10 @@ A case the suite marks as an open question never fails a job. A first baseline i
 | `min-percent` | the share of cases that must pass |
 | `working-directory` | where `command`, `baseline` and `report` are taken from; default `.` |
 | `report` | where the JSON report goes; by default the runner's temp directory |
+| `badge` | where the badge goes; by default beside the report |
+| `badge-label` | the badge's left half; default `HOCON` |
 
-Outputs: `passed`, `total`, `percent`, `failed`, `regressions`, `improvements` and `report`, the report's absolute path. The step needs `sh` and `python3`, which the Linux and macOS runners have; in a `container:` job the image needs them too. Windows runners are not supported.
+Outputs: `passed`, `total`, `percent`, `failed`, `regressions`, `improvements`, `report`, the report's absolute path, and `badge`, the score as a badge (below). The step needs `sh` and `python3`, which the Linux and macOS runners have; in a `container:` job the image needs them too. Windows runners are not supported.
 
 The ref after `@` picks the suite: `conformance-v1` follows every 1.x release, so new cases reach you as they are released; `conformance-v1.0.0` stays on one set of cases.
 
@@ -108,6 +111,61 @@ python3 hocon-conformance-1.0.0/ci/gate.py result.json --baseline ci/hocon-confo
 ```
 
 `gate.py` exits 1 when the job should fail and 0 when not, takes `--baseline` and `--min-percent` as the action does, and writes a Markdown summary with `--summary <file>`. `python3 ci/gate.py --help` has the rest.
+
+## Badges
+
+A score as a [shields.io](https://shields.io) badge, `HOCON | 97.3% spec` or `HOCON | 84.6% java`: a small JSON file, and a URL that names it. Every result in `reports/` has its badge in `badges/`, under the same name, so the URL picks the implementation and the bar:
+
+```
+https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/<implementation>.<spec|java>.json
+```
+
+| | spec | java |
+|---|---|---|
+| zig-hocon | ![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/zig-hocon.spec.json) | ![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/zig-hocon.java.json) |
+| lightbend/config | ![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/Java.spec.json) | ![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/Java.java.json) |
+| pyhocon | ![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/pyhocon.spec.json) | ![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-hocon/main/conformance/badges/pyhocon.java.json) |
+
+`maintaining/report.py` writes them with the rest, so a result committed here brings its badge along.
+
+The action writes the same badge from your own run (`badge`, `badge-label`). Publish it where shields.io can read it — a branch of a public repository will do — and the URL is yours:
+
+```yaml
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write                  # to push the badges branch
+    steps:
+      - uses: actions/checkout@v7
+      - run: make
+      - uses: lejmr/zig-hocon/conformance@conformance-v1
+        with:
+          command: ./ci/hocon-adapter.sh
+          min-percent: 0
+          badge: badges/hocon.spec.json
+      - uses: lejmr/zig-hocon/conformance@conformance-v1
+        with:
+          command: ./ci/hocon-adapter.sh
+          mode: java
+          min-percent: 0
+          badge: badges/hocon.java.json
+      # one commit on a branch of its own, replaced on every run of main
+      - if: github.ref == 'refs/heads/main'
+        working-directory: badges
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q -b badges
+          git add .
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "HOCON conformance"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" badges
+```
+
+```markdown
+![HOCON spec](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/<owner>/<repo>/badges/hocon.spec.json)
+![HOCON java](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/<owner>/<repo>/badges/hocon.java.json)
+```
 
 ## Versions
 

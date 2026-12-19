@@ -18,6 +18,9 @@ neither a pass nor a failure and never fails a job.
 --summary appends a Markdown report to FILE (a job summary), --outputs appends
 `name=value` lines (passed, total, percent, failed, regressions, improvements)
 to FILE, and --annotations github prints a workflow command for each regression.
+--badge writes FILE as a shields.io endpoint badge: `HOCON | 97.3% spec`, its
+label --badge-label. Served from a URL, it is a badge in a README:
+https://img.shields.io/endpoint?url=<the URL of FILE>
 Exit 0 when the job passes, 1 when it does not, 2 when the input is unusable.
 
 Needs python3 (3.8 or later) and nothing else: the same gate serves any CI.
@@ -167,6 +170,24 @@ def markdown(report, ok, reasons, baseline=None, min_percent=None):
     return "\n".join(out) + "\n"
 
 
+def badge(report, label="HOCON"):
+    """A shields.io endpoint badge of the score: `HOCON | 97.3% spec`, or
+    `84.6% java` against lightbend/config, with the release when it is not the
+    one --java scores against by default."""
+    score = percent(report["passed"], report["total"])
+    mode = report["mode"]
+    if mode == "java" and report.get("java_version") not in (None, "1.4.9"):
+        mode += " " + report["java_version"]
+    colours = ((100, "brightgreen"), (95, "green"), (85, "yellowgreen"), (70, "yellow"), (50, "orange"), (0, "red"))
+    return {
+        "schemaVersion": 1,
+        "label": label,
+        "message": "{}% {}".format("100" if report["passed"] == report["total"] and report["total"] else
+                                   "{:.1f}".format(min(score, 99.9)), mode),
+        "color": next(c for floor, c in colours if score >= floor),
+    }
+
+
 def escape_annotation(text):
     return str(text).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
@@ -179,6 +200,8 @@ def main(argv=None):
     p.add_argument("--summary")
     p.add_argument("--outputs")
     p.add_argument("--annotations", choices=["github"])
+    p.add_argument("--badge")
+    p.add_argument("--badge-label", default="HOCON")
     args = p.parse_args(argv)
 
     report = load(args.report, "report")
@@ -203,6 +226,10 @@ def main(argv=None):
                                 ("failed", failed), ("regressions", len(regressions)),
                                 ("improvements", len(improvements))):
                 f.write("{}={}\n".format(name, value))
+    if args.badge:
+        with open(args.badge, "w", encoding="utf-8") as f:
+            json.dump(badge(report, args.badge_label), f)
+            f.write("\n")
     if args.annotations == "github":
         failures = {f["case"]: f for f in report["failures"]}
         # GitHub shows ten error annotations a step; the summary has the rest
