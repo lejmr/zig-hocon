@@ -15,9 +15,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: mlugg/setup-zig@v2
+      # Zig and Python at the versions in mise.toml
+      - uses: jdx/mise-action@v5
         with:
-          version: "0.16.0"
+          install_args: zig python
       - name: Build the CLI as it ships
         run: zig build -Doptimize=ReleaseSafe
       # Without java: what zig shows on its own, a crash, a hang, a broken

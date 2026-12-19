@@ -19,6 +19,12 @@
   ·
   <a href="#conformance">Conformance</a>
 </p>
+<p align="center">
+  <a href=".github/workflows/hocon-conformance.yml"><img src="https://img.shields.io/endpoint?url=https://lejmr.github.io/zig-hocon/zig-hocon.spec.json" alt="Zig: HOCON conformance against the specification"></a>
+  <a href=".github/workflows/hocon-conformance.yml"><img src="https://img.shields.io/endpoint?url=https://lejmr.github.io/zig-hocon/zig-hocon.java.json" alt="Zig: HOCON conformance against lightbend/config"></a>
+  <a href=".github/workflows/hocon-conformance.yml"><img src="https://img.shields.io/endpoint?url=https://lejmr.github.io/zig-hocon/zig-hocon-python.spec.json" alt="Python: HOCON conformance against the specification"></a>
+  <a href=".github/workflows/hocon-conformance.yml"><img src="https://img.shields.io/endpoint?url=https://lejmr.github.io/zig-hocon/zig-hocon-python.java.json" alt="Python: HOCON conformance against lightbend/config"></a>
+</p>
 
 **Beta**: the API can change before 1.0 ([CHANGELOG.md](CHANGELOG.md)).
 
@@ -121,7 +127,7 @@ The `hocon` command, C and Python read the process environment by default, where
 
 HOCON had no shared, implementation-neutral test suite, the way JSON has [JSONTestSuite](https://github.com/nst/JSONTestSuite) and TOML [toml-test](https://github.com/toml-lang/toml-test), so this repository carries one, meant as a reference for any HOCON implementation: cases derived from the sentences of the prose spec, each a config file, with its includes and environment, and the JSON it must resolve to, or a rejection. It checks end to end, text in and resolved value out, so any parser can be scored through a ten-line adapter. Where the spec leaves room, the suite takes one reading and [says so](conformance/README.md#readings-the-suite-takes).
 
-zig-hocon is the first parser built against it, and passes all of them. lightbend/config, the reference implementation, departs from the spec in places, through bugs (several reported upstream), deliberate choices and leniency; each such case records what it does, so `conformance/run.sh --java` scores a parser against lightbend/config instead. How other parsers score: [conformance/README.md](conformance/README.md#published-results); every case: [the report](https://htmlpreview.github.io/?https://github.com/lejmr/zig-hocon/blob/main/conformance/report.html).
+zig-hocon is the first parser built against it, and passes all of them. lightbend/config, the reference implementation, departs from the spec in places, through bugs (several reported upstream), deliberate choices and leniency; each such case records what it does, so `conformance/run.sh --java` scores a parser against lightbend/config instead. How other parsers score: [conformance/README.md](conformance/README.md#published-results); every case: [the report](https://htmlpreview.github.io/?https://github.com/lejmr/zig-hocon/blob/main/conformance/report.html). The suite has releases of its own, `conformance-vX.Y.Z`, and a GitHub Action that runs it in your CI: [conformance/README.md](conformance/README.md#run-it-in-ci).
 
 ## AI disclosure
 

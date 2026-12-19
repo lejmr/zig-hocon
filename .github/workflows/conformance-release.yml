@@ -1,0 +1,124 @@
+name: Conformance release
+
+# Actions -> Conformance release -> Run workflow, with the version to release.
+# The conformance suite is released apart from zig-hocon, under versions of its
+# own (conformance/README.md, "Versions"):
+#
+#   1. refuse a version that shipped already, is older than the newest, or
+#      that conformance/CHANGELOG.md has nothing for
+#      (conformance/maintaining/release.sh --check)
+#   2. the package's tests and the action on zig-hocon (conformance.yml)
+#   3. conformance/CHANGELOG.md's [Unreleased] becomes the version and
+#      conformance/VERSION says it; committed to main as
+#      `chore(conformance): release conformance-vX.Y.Z`, tagged
+#      conformance-vX.Y.Z, and conformance-vX and conformance-latest moved
+#      onto it: the tags the action's users name when they do not pin one
+#   4. hocon-conformance-X.Y.Z.tar.gz and its SHA-256, built from that commit
+#   5. the GitHub release, never marked latest: that stays zig-hocon's
+#
+# With dry_run nothing is pushed and no release is made; the tarball is an
+# artifact of the run and the notes are in the job summary.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Suite version to release, e.g. 1.0.0"
+        required: true
+      dry_run:
+        description: "Push nothing, release nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: sh conformance/maintaining/release.sh --check "$VERSION"
+        env:
+          VERSION: ${{ inputs.version }}
+      - name: Run from main
+        if: ${{ !inputs.dry_run && github.ref != 'refs/heads/main' }}
+        run: echo "::error::a release runs from main, not ${{ github.ref }}" && exit 1
+
+  test:
+    needs: check
+    uses: ./.github/workflows/conformance.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: The version in conformance/CHANGELOG.md and conformance/VERSION
+        run: sh conformance/maintaining/release.sh "$VERSION"
+
+      - name: Commit and tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(conformance): release conformance-v$VERSION"
+          git tag -a "conformance-v$VERSION" -m "HOCON conformance suite $VERSION"
+          git tag -fa "conformance-v${VERSION%%.*}" -m "HOCON conformance suite $VERSION"
+          git tag -fa conformance-latest -m "HOCON conformance suite $VERSION"
+
+      - name: The tarball
+        run: |
+          sh conformance/maintaining/release.sh --dist "$VERSION" dist
+          ls -l dist
+
+      - name: Release notes
+        run: |
+          sh conformance/maintaining/release.sh --notes "$VERSION" > notes.md
+          test -s notes.md
+          cat >> notes.md <<EOF
+
+          ### Use it
+
+          In a GitHub Actions job, after your parser is built:
+
+          \`\`\`yaml
+          - uses: lejmr/zig-hocon/conformance@conformance-v$VERSION
+            with:
+              command: ./your-adapter.sh
+          \`\`\`
+
+          \`@conformance-v$VERSION\` stays on this release, \`@conformance-v${VERSION%%.*}\` follows every ${VERSION%%.*}.x, \`@conformance-latest\` every release.
+
+          Anywhere else: \`hocon-conformance-$VERSION.tar.gz\` below, then \`sh hocon-conformance-$VERSION/run.sh --text -- ./your-adapter.sh\`. The [README](https://github.com/lejmr/zig-hocon/blob/conformance-v$VERSION/conformance/README.md) has the rest.
+          EOF
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      # ---- nothing above left the runner; from here on it does ----
+
+      - name: Push the release commit and the tags
+        if: ${{ !inputs.dry_run }}
+        run: |
+          major="conformance-v${VERSION%%.*}"
+          git push --atomic origin HEAD:main "conformance-v$VERSION" "+refs/tags/$major:refs/tags/$major" \
+            "+refs/tags/conformance-latest:refs/tags/conformance-latest"
+
+      - name: GitHub release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "conformance-v$VERSION" --verify-tag --latest=false
+          --title "HOCON conformance suite $VERSION" --notes-file notes.md dist/*
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hocon-conformance
+          path: dist/

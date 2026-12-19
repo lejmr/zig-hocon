@@ -1,0 +1,158 @@
+# Score a HOCON parser against the conformance suite in a GitHub Actions job.
+#
+#   - uses: lejmr/zig-hocon/conformance@conformance-latest
+#     with:
+#       command: ./ci/hocon-adapter.sh
+#
+# The suite, run.sh and the gate come from this directory at the ref named in
+# `uses:`, so the ref picks the suite version: conformance-v1.2.0 stays on one
+# release, conformance-v1 follows every 1.x, conformance-latest every release;
+# the output suite-version says which one ran. The step only measures: it
+# writes files on the runner and commits, pushes or publishes nothing.
+# conformance/README.md, "Run it in CI", has the inputs worked through.
+name: HOCON conformance
+description: Score a HOCON parser against the HOCON conformance suite, and fail the job on a regression or below a score.
+author: lejmr
+branding:
+  icon: check-square
+  color: green
+
+inputs:
+  command:
+    description: >-
+      The adapter: a command that takes the path of a .conf file, prints the
+      parsed config as JSON and exits 0, or exits non-zero to reject it. Split
+      into words as a shell would, so quote a path with spaces in it.
+    required: true
+  mode:
+    description: "`spec` to score against what HOCON requires, `java` against what lightbend/config does."
+    default: spec
+  java-version:
+    description: "With mode `java`: the lightbend/config release to score against, e.g. 1.4.9, or `main`. Empty: the suite's default."
+    default: ""
+  only:
+    description: Only the cases whose path contains this text, e.g. a section of the suite.
+    default: ""
+  implementation:
+    description: "The name the result carries. Empty: the last word of `command`."
+    default: ""
+  version:
+    description: "The version the result carries. Empty: what `command --version` prints."
+    default: ""
+  baseline:
+    description: >-
+      An earlier report of the same mode, e.g. one committed to your repository.
+      A case that passes there and fails now fails the job; new cases do not.
+    default: ""
+  min-percent:
+    description: Fail the job when fewer than this many percent of the cases pass.
+    default: ""
+  working-directory:
+    description: Where `command`, `baseline` and `report` are taken from.
+    default: "."
+  report:
+    description: "Where to write the JSON report. Empty: a file in the runner's temp directory."
+    default: ""
+  badge:
+    description: "Where to write the score as a shields.io endpoint badge, `HOCON | 97.3% spec`. Empty: beside the report."
+    default: ""
+  badge-label:
+    description: The badge's left half.
+    default: HOCON
+
+outputs:
+  passed:
+    description: Cases that passed.
+    value: ${{ steps.gate.outputs.passed }}
+  total:
+    description: Cases run.
+    value: ${{ steps.gate.outputs.total }}
+  percent:
+    description: The share that passed, one decimal.
+    value: ${{ steps.gate.outputs.percent }}
+  failed:
+    description: Cases that failed, open questions left out.
+    value: ${{ steps.gate.outputs.failed }}
+  regressions:
+    description: With a baseline, the cases that passed there and fail now.
+    value: ${{ steps.gate.outputs.regressions }}
+  improvements:
+    description: With a baseline, the cases that failed there and pass now.
+    value: ${{ steps.gate.outputs.improvements }}
+  report:
+    description: The absolute path of the JSON report.
+    value: ${{ steps.run.outputs.report }}
+  suite-version:
+    description: "The release of the suite that ran, e.g. 1.2.0: what @conformance-latest or @conformance-v1 stood for."
+    value: ${{ steps.gate.outputs.suite-version }}
+  badge:
+    description: "The absolute path of the badge: published at a URL, https://img.shields.io/endpoint?url=<that URL> shows it."
+    value: ${{ steps.gate.outputs.badge }}
+
+runs:
+  using: composite
+  steps:
+    # Inputs reach the scripts as environment variables, never spliced into
+    # them, so nothing in an input is run as code but `command` itself.
+    - id: run
+      shell: sh
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        SUITE: ${{ github.action_path }}
+        COMMAND: ${{ inputs.command }}
+        MODE: ${{ inputs.mode }}
+        JAVA_VERSION: ${{ inputs.java-version }}
+        ONLY: ${{ inputs.only }}
+        IMPL: ${{ inputs.implementation }}
+        VERSION: ${{ inputs.version }}
+        REPORT: ${{ inputs.report }}
+      run: |
+        set -eu
+        command -v python3 >/dev/null || { echo "::error title=HOCON conformance::the suite needs python3 on the runner"; exit 2; }
+        [ -n "$COMMAND" ] || { echo "::error title=HOCON conformance::no command given"; exit 2; }
+
+        report=${REPORT:-${RUNNER_TEMP:-/tmp}/hocon-conformance.$MODE.json}
+        mkdir -p "$(dirname "$report")"
+        report=$(cd "$(dirname "$report")" && pwd)/$(basename "$report")
+
+        # the adapter's words, then run.sh's options in front of them
+        eval "set -- $COMMAND"
+        set -- -- "$@"
+        [ -z "$VERSION" ] || set -- --version "$VERSION" "$@"
+        [ -z "$IMPL" ] || set -- --impl "$IMPL" "$@"
+        [ -z "$ONLY" ] || set -- --only "$ONLY" "$@"
+        case "$MODE" in
+          spec) set -- --spec "$@" ;;
+          java) if [ -n "$JAVA_VERSION" ]; then set -- --java-version "$JAVA_VERSION" "$@"; else set -- --java "$@"; fi ;;
+          *) echo "::error title=HOCON conformance::mode must be spec or java, not '$MODE'"; exit 2 ;;
+        esac
+
+        # 1 is run.sh saying a case failed, which the gate weighs; more is a crash
+        status=0
+        sh "$SUITE/run.sh" "$@" > "$report" || status=$?
+        [ "$status" -le 1 ] || { echo "::error title=HOCON conformance::run.sh stopped with exit $status"; exit "$status"; }
+        echo "report=$report" >> "$GITHUB_OUTPUT"
+        echo "report: $report"
+
+    - id: gate
+      shell: sh
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        SUITE: ${{ github.action_path }}
+        REPORT: ${{ steps.run.outputs.report }}
+        BASELINE: ${{ inputs.baseline }}
+        MIN_PERCENT: ${{ inputs.min-percent }}
+        BADGE: ${{ inputs.badge }}
+        BADGE_LABEL: ${{ inputs.badge-label }}
+      run: |
+        set -eu
+        # the badge is written whether the job passes or not: a score that fell is news too
+        badge=${BADGE:-${REPORT%.json}.badge.json}
+        mkdir -p "$(dirname "$badge")"
+        badge=$(cd "$(dirname "$badge")" && pwd)/$(basename "$badge")
+        echo "badge=$badge" >> "$GITHUB_OUTPUT"
+        set -- "$REPORT" --summary "$GITHUB_STEP_SUMMARY" --outputs "$GITHUB_OUTPUT" --annotations github \
+          --badge "$badge" --badge-label "${BADGE_LABEL:-HOCON}"
+        [ -z "$BASELINE" ] || set -- "$@" --baseline "$BASELINE"
+        [ -z "$MIN_PERCENT" ] || set -- "$@" --min-percent "$MIN_PERCENT"
+        python3 "$SUITE/ci/gate.py" "$@"
