@@ -16,7 +16,7 @@ Both given, both apply. A case marked as an open question in the suite is
 neither a pass nor a failure and never fails a job.
 
 --summary appends a Markdown report to FILE (a job summary), --outputs appends
-`name=value` lines (passed, total, percent, failed, regressions, improvements)
+`name=value` lines (passed, total, percent, failed, regressions, improvements, suite-version)
 to FILE, and --annotations github prints a workflow command for each regression.
 --badge writes FILE as a shields.io endpoint badge: `HOCON | 97.3% spec`, its
 label --badge-label. Served from a URL, it is a badge in a README:
@@ -224,7 +224,8 @@ def main(argv=None):
             for name, value in (("passed", report["passed"]), ("total", report["total"]),
                                 ("percent", "{:.1f}".format(percent(report["passed"], report["total"]))),
                                 ("failed", failed), ("regressions", len(regressions)),
-                                ("improvements", len(improvements))):
+                                ("improvements", len(improvements)),
+                                ("suite-version", report.get("suite_version", "unknown"))):
                 f.write("{}={}\n".format(name, value))
     if args.badge:
         with open(args.badge, "w", encoding="utf-8") as f:

@@ -11,8 +11,9 @@
 #                                                               checksum, into <dir>
 #
 # The suite has versions of its own, apart from zig-hocon's: tags are
-# conformance-vX.Y.Z, and conformance-vX follows the newest X.y.z, which is
-# what the GitHub Action's users name. conformance/README.md, "Versions", says
+# conformance-vX.Y.Z, conformance-vX follows the newest X.y.z and
+# conformance-latest the newest release: what the GitHub Action's users name
+# when they do not pin one. conformance/README.md, "Versions", says
 # what each part of the number promises.
 set -eu
 caller=$(pwd)
@@ -77,7 +78,8 @@ echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || fail "'$v' is not a version l
 if git rev-parse -q --verify "refs/tags/conformance-v$v" >/dev/null; then
     fail "tag conformance-v$v exists: $v was released already"
 fi
-# a release never goes backwards: 1.2.0 after 1.3.0 would move conformance-v1 back
+# a release never goes backwards: 1.2.0 after 1.3.0 would move conformance-v1
+# and conformance-latest back
 last=$(git tag -l 'conformance-v*.*.*' | sed 's/^conformance-v//' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
 if [ -n "$last" ]; then
     newest=$(printf '%s\n%s\n' "$last" "$v" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)

@@ -16,7 +16,7 @@ maintaining/  how the suite is built and kept honest — you can ignore this
 VERSION       the release this is; CHANGELOG.md says what each one changed
 ```
 
-The suite is released on its own, apart from zig-hocon: a release is a tag `conformance-vX.Y.Z` and [a GitHub release](https://github.com/lejmr/zig-hocon/releases) with `hocon-conformance-X.Y.Z.tar.gz`, which holds everything above but `reports/`.
+The suite is released on its own, apart from zig-hocon: a release is a tag `conformance-vX.Y.Z`, followed by `conformance-vX` and `conformance-latest`, and [a GitHub release](https://github.com/lejmr/zig-hocon/releases) with `hocon-conformance-X.Y.Z.tar.gz`, which holds everything above but `reports/`.
 
 ## Check your implementation
 
@@ -56,7 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: make                      # build your parser
-      - uses: lejmr/zig-hocon/conformance@conformance-v1
+      - uses: lejmr/zig-hocon/conformance@conformance-v1.0.0
         with:
           command: ./ci/hocon-adapter.sh
           baseline: ci/hocon-conformance.spec.json
@@ -71,7 +71,7 @@ The step runs the suite on your adapter, puts the score, the sections below 100 
 A case the suite marks as an open question never fails a job. A first baseline is a run with `min-percent: 0` and its report committed; `outputs.report` is where it was written:
 
 ```yaml
-      - uses: lejmr/zig-hocon/conformance@conformance-v1
+      - uses: lejmr/zig-hocon/conformance@conformance-v1.0.0
         id: hocon
         with:
           command: ./ci/hocon-adapter.sh
@@ -96,18 +96,37 @@ A case the suite marks as an open question never fails a job. A first baseline i
 | `badge` | where the badge goes; by default beside the report |
 | `badge-label` | the badge's left half; default `HOCON` |
 
-Outputs: `passed`, `total`, `percent`, `failed`, `regressions`, `improvements`, `report`, the report's absolute path, and `badge`, the score as a badge (below). The step needs `sh` and `python3`, which the Linux and macOS runners have; in a `container:` job the image needs them too. Windows runners are not supported.
+Outputs: `passed`, `total`, `percent`, `failed`, `regressions`, `improvements`, `report`, the report's absolute path, `badge`, the score as a badge (below), and `suite-version`, the release that ran. The step only measures: it writes the report and the badge on the runner and commits, pushes or publishes nothing; what happens to them is up to the steps after it. The step needs `sh` and `python3`, which the Linux and macOS runners have; in a `container:` job the image needs them too. Windows runners are not supported.
 
-The ref after `@` picks the suite: `conformance-v1` follows every 1.x release, so new cases reach you as they are released; `conformance-v1.0.0` stays on one set of cases.
+#### Which release
+
+The ref after `@` picks the suite, pinned or not:
+
+| ref | runs |
+|---|---|
+| `@conformance-v1.0.0` | that release: the same cases on every run, so a baseline stays comparable |
+| `@conformance-v1` | the newest 1.x: new cases as they are released, nothing that changes what a case expects |
+| `@conformance-latest` | the newest release, a new major one included |
+| `@<commit>` | the strictest pin: a tag can be moved, a commit cannot |
+
+`suite-version` and the report's `suite_version` say which release a floating ref stood for. With a `baseline`, a pinned release is the safe choice: a new major release can change what a case expects ([Versions](#versions)).
 
 ### Any other CI
 
-The tarball of a release holds the same runner and gate:
+The tarball of a release holds the same runner and gate. Pinned:
 
 ```sh
 curl -fsSL https://github.com/lejmr/zig-hocon/releases/download/conformance-v1.0.0/hocon-conformance-1.0.0.tar.gz | tar xz
 sh hocon-conformance-1.0.0/run.sh -- ./ci/hocon-adapter.sh > result.json || [ $? -eq 1 ]
 python3 hocon-conformance-1.0.0/ci/gate.py result.json --baseline ci/hocon-conformance.spec.json
+```
+
+The newest release, from the repository at the tag `conformance-latest` (or `conformance-v1`):
+
+```sh
+mkdir hocon && curl -fsSL https://github.com/lejmr/zig-hocon/archive/refs/tags/conformance-latest.tar.gz | tar xz -C hocon --strip-components=1
+sh hocon/conformance/run.sh -- ./ci/hocon-adapter.sh > result.json || [ $? -eq 1 ]
+python3 hocon/conformance/ci/gate.py result.json --min-percent 90
 ```
 
 `gate.py` exits 1 when the job should fail and 0 when not, takes `--baseline` and `--min-percent` as the action does, and writes a Markdown summary with `--summary <file>`. `python3 ci/gate.py --help` has the rest.
@@ -129,44 +148,49 @@ https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/lejmr/zig-
 
 `maintaining/report.py` writes them with the rest, so a result committed here brings its badge along. The badge's left half is the URL's too: `&label=HOCON%20(Python)` writes that instead of `HOCON`.
 
-The action writes the same badge from your own run (`badge`, `badge-label`). Publish it where shields.io can read it — a branch of a public repository will do — and the URL is yours:
+The action writes the same badge from your own run (`badge`, `badge-label`), and commits it nowhere. To show it, serve the file where shields.io can read it. GitHub Pages does that without a commit: the measuring job hands the badges on as an artifact, and a job of its own on `main` deploys them.
 
 ```yaml
 jobs:
   conformance:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write                  # to push the badges branch
     steps:
       - uses: actions/checkout@v7
       - run: make
-      - uses: lejmr/zig-hocon/conformance@conformance-v1
+      - uses: lejmr/zig-hocon/conformance@conformance-latest
         with:
           command: ./ci/hocon-adapter.sh
           min-percent: 0
           badge: badges/hocon.spec.json
-      - uses: lejmr/zig-hocon/conformance@conformance-v1
+      - uses: lejmr/zig-hocon/conformance@conformance-latest
         with:
           command: ./ci/hocon-adapter.sh
           mode: java
           min-percent: 0
           badge: badges/hocon.java.json
-      # one commit on a branch of its own, replaced on every run of main
-      - if: github.ref == 'refs/heads/main'
-        working-directory: badges
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git init -q -b badges
-          git add .
-          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "HOCON conformance"
-          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" badges
+      - uses: actions/upload-pages-artifact@v5
+        if: ${{ !cancelled() }}           # a score that fell is a badge too
+        with:
+          path: badges
+
+  badges:
+    if: github.ref == 'refs/heads/main'
+    needs: conformance
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v5
 ```
 
 ```markdown
-![HOCON spec](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/<owner>/<repo>/badges/hocon.spec.json)
-![HOCON java](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/<owner>/<repo>/badges/hocon.java.json)
+![HOCON spec](https://img.shields.io/endpoint?url=https://<owner>.github.io/<repo>/hocon.spec.json)
+![HOCON java](https://img.shields.io/endpoint?url=https://<owner>.github.io/<repo>/hocon.java.json)
 ```
+
+This needs Pages set to "GitHub Actions" in the repository's settings, and it replaces what Pages served before: a repository that has a site there puts the badges into that site's build instead.
 
 ## Versions
 

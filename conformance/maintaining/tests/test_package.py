@@ -237,6 +237,7 @@ class Action(unittest.TestCase):
         status, out, log = self.action("'./my adapter.sh'", impl="mine", version="2.0")
         self.assertEqual(status, 0, log)
         self.assertEqual(out["percent"], "100.0")
+        self.assertEqual(out["suite-version"], (PACKAGE / "VERSION").read_text().strip())
         report = json.loads(pathlib.Path(out["report"]).read_text())
         self.assertEqual((report["implementation"], report["version"], report["mode"]), ("mine", "2.0", "spec"))
         self.assertIn("HOCON conformance: mine (2.0), spec mode", (self.tmp / "summary.md").read_text())

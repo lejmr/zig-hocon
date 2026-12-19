@@ -1,13 +1,15 @@
 # Score a HOCON parser against the conformance suite in a GitHub Actions job.
 #
-#   - uses: lejmr/zig-hocon/conformance@conformance-v1
+#   - uses: lejmr/zig-hocon/conformance@conformance-latest
 #     with:
 #       command: ./ci/hocon-adapter.sh
 #
 # The suite, run.sh and the gate come from this directory at the ref named in
-# `uses:`, so the ref picks the suite version: conformance-v1 follows every 1.x
-# release, conformance-v1.2.0 stays on one. conformance/README.md, "Run it in
-# CI", has the inputs worked through.
+# `uses:`, so the ref picks the suite version: conformance-v1.2.0 stays on one
+# release, conformance-v1 follows every 1.x, conformance-latest every release;
+# the output suite-version says which one ran. The step only measures: it
+# writes files on the runner and commits, pushes or publishes nothing.
+# conformance/README.md, "Run it in CI", has the inputs worked through.
 name: HOCON conformance
 description: Score a HOCON parser against the HOCON conformance suite, and fail the job on a regression or below a score.
 author: lejmr
@@ -80,6 +82,9 @@ outputs:
   report:
     description: The absolute path of the JSON report.
     value: ${{ steps.run.outputs.report }}
+  suite-version:
+    description: "The release of the suite that ran, e.g. 1.2.0: what @conformance-latest or @conformance-v1 stood for."
+    value: ${{ steps.gate.outputs.suite-version }}
   badge:
     description: "The absolute path of the badge: published at a URL, https://img.shields.io/endpoint?url=<that URL> shows it."
     value: ${{ steps.gate.outputs.badge }}
