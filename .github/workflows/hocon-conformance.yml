@@ -33,7 +33,8 @@ jobs:
       # zig-hocon passes every case of the spec: one that fails fails the job.
       # Where it departs from lightbend/config it does so on purpose: measured,
       # not gated, and the badge, `HOCON 1.0.0 (Zig) | java 84.6% · spec 100%`,
-      # carries both. One badge per lightbend/config: its release, and main.
+      # carries both. One badge per lightbend/config: its release, and main;
+      # and one of the spec alone, `HOCON 1.0.0 (Zig) | 100%`.
       - name: Zig against the spec
         id: zig-spec
         if: ${{ !cancelled() }}
@@ -41,6 +42,8 @@ jobs:
         with:
           command: conformance/adapters/zig-hocon.sh
           implementation: zig-hocon
+          badge: badges/zig-hocon.spec.json
+          badge-label: HOCON {version} (Zig)
 
       - name: Zig against lightbend/config 1.4.9
         if: ${{ !cancelled() && steps.zig-spec.outputs.report != '' }}
@@ -74,6 +77,8 @@ jobs:
         with:
           command: conformance/adapters/zig-hocon-python.sh
           implementation: zig-hocon-python
+          badge: badges/zig-hocon-python.spec.json
+          badge-label: HOCON {version} (Python)
 
       - name: Python against lightbend/config 1.4.9
         if: ${{ !cancelled() && steps.python-spec.outputs.report != '' }}

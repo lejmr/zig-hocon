@@ -159,10 +159,10 @@ class Gate(unittest.TestCase):
 
     def test_a_badge_of_one_run(self):
         self.assertEqual(self.badge(report_of(["a"], [])),
-                         {"schemaVersion": 1, "label": "HOCON 1.0.0", "message": "spec 100%", "color": "brightgreen"})
+                         {"schemaVersion": 1, "label": "HOCON 1.0.0", "message": "100%", "color": "brightgreen"})
         # 9999 of 10000 is not 100 %, however it rounds
         nearly = self.badge(report_of([str(i) for i in range(9999)], ["x"]))
-        self.assertEqual((nearly["message"], nearly["color"]), ("spec 99.9%", "green"))
+        self.assertEqual((nearly["message"], nearly["color"]), ("99.9%", "green"))
         self.assertEqual(self.badge(report_of(["a", "b", "c"], ["d"]))["color"], "yellow")
         self.assertEqual(self.badge(report_of(["a"], ["b", "c"]))["color"], "red")
         java = self.badge(report_of(["a"], ["b"], mode="java", extra={"java_version": "1.4.9"}), "--badge-label", "my parser")
@@ -191,8 +191,8 @@ class Gate(unittest.TestCase):
         self.assertEqual(url, "https://img.shields.io/badge/HOCON%201.0.0%20(Zig)-java%20main--x__y%2084.6%25%20%C2%B7%20spec%20100%25-brightgreen")
         status, _, summary, log = self.gate(report_of(["a"], []), "--badge", str(self.tmp / "b.json"))
         self.assertEqual(status, 0)
-        preview = "https://img.shields.io/badge/HOCON%201.0.0-spec%20100%25-brightgreen"
-        self.assertIn("![HOCON 1.0.0 | spec 100%]({})".format(preview), summary)
+        preview = "https://img.shields.io/badge/HOCON%201.0.0-100%25-brightgreen"
+        self.assertIn("![HOCON 1.0.0 | 100%]({})".format(preview), summary)
         self.assertIn("badge: {} ({})".format(self.tmp / "b.json", preview), log)
 
     def test_not_a_report(self):
@@ -273,14 +273,14 @@ class Action(unittest.TestCase):
         self.assertEqual((report["implementation"], report["version"], report["mode"]), ("mine", "2.0", "spec"))
         self.assertIn("HOCON conformance: mine (2.0), spec mode", (self.tmp / "summary.md").read_text())
         self.assertEqual(out["badge"], out["report"][:-len(".json")] + ".badge.json")
-        self.assertEqual(json.loads(pathlib.Path(out["badge"]).read_text())["message"], "spec 100%")
+        self.assertEqual(json.loads(pathlib.Path(out["badge"]).read_text())["message"], "100%")
 
     def test_a_badge_where_it_is_asked_for(self):
         status, out, log = self.action("false", min_percent="0", badge="badges/hocon.spec.json", badge_label="mine")
         self.assertEqual(status, 0, log)
         self.assertEqual(out["badge"], str(self.tmp / "badges" / "hocon.spec.json"))
         self.assertEqual(json.loads(pathlib.Path(out["badge"]).read_text()),
-                         {"schemaVersion": 1, "label": "mine", "message": "spec 0.0%", "color": "red"})
+                         {"schemaVersion": 1, "label": "mine", "message": "0.0%", "color": "red"})
 
     def test_a_badge_of_java_beside_the_spec_run(self):
         status, spec, log = self.action("'./my adapter.sh'")

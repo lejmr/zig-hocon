@@ -150,7 +150,8 @@ The action writes the score as a [shields.io](https://shields.io) badge, a small
 |---|---|
 | `HOCON 1.0.0 \| java 84.6% · spec 97.3%` | `mode: java` with `badge-spec` |
 | `HOCON 1.0.0 \| java main 85.1% · spec 97.3%` | the same with `java-version: main` |
-| `HOCON 1.0.0 \| spec 97.3%`, `HOCON 1.0.0 \| java 84.6%` | one run |
+| `HOCON 1.0.0 \| 97.3%` | a spec run on its own: the spec is what the score means |
+| `HOCON 1.0.0 \| java 84.6%` | a java run on its own |
 
 One file per lightbend/config release, so the URL picks it. Every run's job summary shows its badge, drawn by shields.io from a URL of its own: that is how to see what the published one will look like before anything is published. `python3 ci/gate.py result.json --badge b.json` prints the same URL.
 
@@ -199,7 +200,7 @@ jobs:
 
 This needs Pages set to "GitHub Actions" in the repository's settings, and it replaces what Pages served before: a repository that has a site there puts the badges into that site's build instead.
 
-zig-hocon runs it this way itself, on `@conformance-latest`, for its CLI and its Python package, against lightbend/config 1.4.9 and main: [hocon-conformance.yml](../.github/workflows/hocon-conformance.yml), and the badges at the top of [its README](../README.md).
+zig-hocon runs it this way itself, on `@conformance-latest`, for its CLI and its Python package, against lightbend/config 1.4.9 and main, and the spec alone (`zig-hocon.spec.json`): [hocon-conformance.yml](../.github/workflows/hocon-conformance.yml), and the badges at the top of [its README](../README.md).
 
 ## Versions
 
