@@ -21,8 +21,7 @@ to FILE, each name after --outputs-prefix, and --annotations github prints a wor
 --badge writes FILE as a shields.io endpoint badge: `HOCON 1.0.0 | 97.3%`,
 its label --badge-label, in which `{version}` is the suite's release. For a java
 run, --badge-spec SPEC puts the spec run SPEC beside it:
-`HOCON 1.0.0 | java 84.6% · spec 97.3%`. --badge-format nums has the cases in
-place of the share: `HOCON 1.0.0 | 573/589`. Served from a URL, it is a badge in a README:
+`HOCON 1.0.0 | java 84.6% · spec 97.3%`. Served from a URL, it is a badge in a README:
 https://img.shields.io/endpoint?url=<the URL of FILE>
 The same badge, drawn from its URL alone, is printed and shown in --summary:
 open it to see what the published one will look like.
@@ -187,7 +186,7 @@ def score_text(report):
     return "{:.1f}".format(min(percent(report["passed"], report["total"]), 99.9))
 
 
-def badge(report, label=None, spec=None, form="percentage"):
+def badge(report, label=None, spec=None):
     """A shields.io endpoint badge of the score, the suite's release in the label.
 
     A spec run: `HOCON 1.0.0 | 97.3%`, the spec being what the score means. A
@@ -196,31 +195,27 @@ def badge(report, label=None, spec=None, form="percentage"):
     spec 97.3%`. A lightbend/config other than the release --java scores
     against by default is named: `java main 85.1%`, one badge per release, so a
     URL picks it. `{version}` in `label` is the suite's release, left out
-    between releases; the colour is the spec's score where there is one. With
-    `form` "nums" the cases stand in place of the share: `java 498/589`."""
+    between releases; the colour is the spec's score where there is one."""
     if spec is not None and (report["mode"] != "java" or spec["mode"] != "spec"):
         raise ValueError("a badge of two runs is a java run with a spec run beside it")
-
-    def score(run):
-        return "{}/{}".format(run["passed"], run["total"]) if form == "nums" else score_text(run) + "%"
 
     def part(run):
         java = run.get("java_version", "1.4.9")
         name = "java" + ("" if java == "1.4.9" else " " + java) if run["mode"] == "java" else "spec"
-        return "{} {}".format(name, score(run))
+        return "{} {}%".format(name, score_text(run))
 
     version = report.get("suite_version", "")
     label = "HOCON {version}" if label is None else label
     label = label.replace("{version}", "" if version in ("", "unreleased", "unknown") else version)
     scored = spec if spec is not None else report
-    share = percent(scored["passed"], scored["total"])
+    score = percent(scored["passed"], scored["total"])
     colours = ((100, "brightgreen"), (95, "green"), (85, "yellowgreen"), (70, "yellow"), (50, "orange"), (0, "red"))
     return {
         "schemaVersion": 1,
         "label": " ".join(label.split()),
-        "message": (score(report) if report["mode"] == "spec" else part(report))
+        "message": (score_text(report) + "%" if report["mode"] == "spec" else part(report))
                    + ("" if spec is None else " · " + part(spec)),
-        "color": next(c for floor, c in colours if share >= floor),
+        "color": next(c for floor, c in colours if score >= floor),
     }
 
 
@@ -247,7 +242,6 @@ def main(argv=None):
     p.add_argument("--badge")
     p.add_argument("--badge-label")
     p.add_argument("--badge-spec")
-    p.add_argument("--badge-format", choices=["percentage", "nums"], default="percentage")
     args = p.parse_args(argv)
 
     report = load(args.report, "report")
@@ -262,7 +256,7 @@ def main(argv=None):
     if spec is not None and (report["mode"] != "java" or spec["mode"] != "spec"):
         die("--badge-spec puts a spec run beside a java run: this run is {}, {} is {}".format(
             mode_of(report), args.badge_spec, mode_of(spec)))
-    the_badge = badge(report, args.badge_label, spec, args.badge_format) if args.badge else None
+    the_badge = badge(report, args.badge_label, spec) if args.badge else None
 
     ok, reasons = verdict(report, baseline, args.min_percent)
     regressions, improvements, _ = compare(report, baseline) if baseline is not None else ([], [], [])

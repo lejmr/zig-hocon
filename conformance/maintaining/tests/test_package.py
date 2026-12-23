@@ -258,8 +258,7 @@ class Action(unittest.TestCase):
             return status, run_out, log
         status, gate_out, log = self.step("gate", {"REPORT": run_out["report"], "JAVA_REPORT": run_out.get("java-report", ""), "BASELINE": env.get("BASELINE", ""),
                                                    "MIN_PERCENT": env.get("MIN_PERCENT", ""), "BADGE": env.get("BADGE", ""),
-                                                   "BADGE_LABEL": env.get("BADGE_LABEL", ""), "BADGE_SPEC": env.get("BADGE_SPEC", ""),
-                                                   "BADGE_FORMAT": env.get("BADGE_FORMAT", "")})
+                                                   "BADGE_LABEL": env.get("BADGE_LABEL", ""), "BADGE_SPEC": env.get("BADGE_SPEC", "")})
         return status, dict(run_out, **gate_out), log
 
     def test_has_the_two_steps(self):
@@ -297,16 +296,6 @@ class Action(unittest.TestCase):
         summary = (self.tmp / "summary.md").read_text()
         self.assertIn("spec mode", summary)
         self.assertIn("java 1.4.9 mode", summary)
-
-    def test_a_badge_of_the_cases_counted(self):
-        status, out, log = self.action("'./my adapter.sh'", mode="both", badge_format="nums")
-        self.assertEqual(status, 0, log)
-        n = "{0}/{0}".format(out["total"])
-        self.assertEqual(json.loads(pathlib.Path(out["badge"]).read_text())["message"], "java {0} · spec {0}".format(n))
-        self.assertEqual(json.loads(pathlib.Path(out["spec-badge"]).read_text())["message"], n)
-        status, _, log = self.action("'./my adapter.sh'", badge_format="stars")
-        self.assertEqual(status, 2)
-        self.assertIn("nums", log)
 
     def test_both_modes_gate_the_spec_alone(self):
         # every case fails: the spec run fails the job, the java run is only measured

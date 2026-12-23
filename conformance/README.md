@@ -115,7 +115,6 @@ A case the suite marks as an open question never fails a job. A first baseline i
 | `working-directory` | where `command`, `baseline` and `report` are taken from; default `.` |
 | `report` | where the JSON report goes; by default the runner's temp directory. With `both` this is the spec run's, and the java run's goes beside it: `result.json` and `result.java.json` |
 | `badge` | where the badge goes; by default beside the report. With `both` it carries both scores, and one of the spec alone goes beside it: `hocon.json` and `hocon.spec.json` |
-| `badge-format` | `percentage` (default), `97.3%`, or `nums`, the cases that pass of those run, `573/589` |
 | `badge-label` | the badge's left half; `{version}` is the suite's release; default `HOCON {version}` |
 | `badge-spec` | with `java`: a spec run's `report`, shown beside this one in the badge |
 
@@ -164,7 +163,6 @@ The action writes the score as a [shields.io](https://shields.io) badge, a small
 | `HOCON 1.0.0 \| java main 85.1% · spec 97.3%` | the same with `java-version: main` |
 | `HOCON 1.0.0 \| 97.3%` | `mode: spec`, and `mode: both` beside the first: the spec is what the score means |
 | `HOCON 1.0.0 \| java 84.6%` | `mode: java` |
-| `HOCON 1.0.0 \| java 498/589 · spec 573/589` | `mode: both` with `badge-format: nums`, which any `mode` takes |
 
 One file per badge, so the URL picks it. A second lightbend/config needs no second spec run: a step with `mode: java`, its `java-version`, and `badge-spec` set to the first step's `report` output puts the spec score it already has beside it. Every run's job summary shows its badge, drawn by shields.io from a URL of its own: that is how to see what the published one will look like before anything is published. `python3 ci/gate.py result.json --badge b.json` prints the same URL.
 

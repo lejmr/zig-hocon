@@ -61,9 +61,6 @@ inputs:
   badge:
     description: "Where to write the score as a shields.io endpoint badge, `HOCON 1.0.0 | 97.3%`; with mode `both`, `HOCON 1.0.0 | java 84.6% · spec 97.3%`, and the spec alone beside it, `hocon.json` and `hocon.spec.json`. Empty: beside the report."
     default: ""
-  badge-format:
-    description: "What the badge shows: `percentage`, `HOCON 1.0.0 | 97.3%`, or `nums`, the cases that pass of those run, `HOCON 1.0.0 | 573/589`."
-    default: percentage
   badge-label:
     description: "The badge's left half; `{version}` is the suite's release. Empty: `HOCON {version}`."
     default: ""
@@ -188,7 +185,6 @@ runs:
         MIN_PERCENT: ${{ inputs.min-percent }}
         BADGE: ${{ inputs.badge }}
         BADGE_LABEL: ${{ inputs.badge-label }}
-        BADGE_FORMAT: ${{ inputs.badge-format }}
         BADGE_SPEC: ${{ inputs.badge-spec }}
       run: |
         set -eu
@@ -198,7 +194,7 @@ runs:
         badge=$(cd "$(dirname "$badge")" && pwd)/$(basename "$badge")
         echo "badge=$badge" >> "$GITHUB_OUTPUT"
         set -- "$REPORT" --summary "$GITHUB_STEP_SUMMARY" --outputs "$GITHUB_OUTPUT" --annotations github \
-          --badge "$badge" --badge-format "${BADGE_FORMAT:-percentage}"
+          --badge "$badge"
         [ -z "$BADGE_LABEL" ] || set -- "$@" --badge-label "$BADGE_LABEL"
         [ -z "$BADGE_SPEC" ] || set -- "$@" --badge-spec "$BADGE_SPEC"
         [ -z "$BASELINE" ] || set -- "$@" --baseline "$BASELINE"
@@ -213,7 +209,7 @@ runs:
         status=0
         python3 "$SUITE/ci/gate.py" "$@" --badge "$spec_badge" || status=$?
         set -- "$JAVA_REPORT" --summary "$GITHUB_STEP_SUMMARY" --outputs "$GITHUB_OUTPUT" --outputs-prefix java- \
-          --min-percent 0 --badge "$badge" --badge-spec "$REPORT" --badge-format "${BADGE_FORMAT:-percentage}"
+          --min-percent 0 --badge "$badge" --badge-spec "$REPORT"
         [ -z "$BADGE_LABEL" ] || set -- "$@" --badge-label "$BADGE_LABEL"
         python3 "$SUITE/ci/gate.py" "$@"
         exit "$status"
