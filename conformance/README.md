@@ -45,6 +45,7 @@ Your adapter is called with one argument, the path to a `.conf` file. It prints 
 ../zig-hocon/conformance/run.sh --spec -- ./ci/hocon-adapter.sh   # default: what HOCON requires
 ../zig-hocon/conformance/run.sh --java -- ./ci/hocon-adapter.sh   # what lightbend/config 1.4.9 does
 ../zig-hocon/conformance/run.sh --java-version main -- ./ci/hocon-adapter.sh   # what its unreleased main does
+HOCON_JAVA_JAR=config.jar ../zig-hocon/conformance/run.sh --java-version main -- ../zig-hocon/conformance/adapters/oracle.sh hocon-java   # a lightbend/config build of your own
 ```
 
 They ask the same question on every row but the 91 that carry a `java` kind — the ones where the specification and the reference implementation genuinely part ways. Aim at `--spec` if you want to be correct, at `--java` if you need configs that parse in the JVM world today to keep parsing. To see both, run both: `run.sh` scores one bar at a time, and the GitHub Action does the two in one step. `maintaining/PROCESS.md` explains the difference and lists every row where it matters.
