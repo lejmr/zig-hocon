@@ -164,6 +164,16 @@ class Gate(unittest.TestCase):
         self.assertEqual((java["label"], java["message"], java["color"]), ("my parser", "50.0% java", "orange"))
         self.assertEqual(badge(["a"], [], mode="java", extra={"java_version": "main"})["message"], "100% java main")
 
+    def test_a_badge_previewed_from_its_url(self):
+        sys.path.insert(0, str(PACKAGE / "ci"))
+        import gate
+        url = gate.badge_url({"label": "HOCON (Zig)", "message": "84.6% java-main_x", "color": "yellow"})
+        self.assertEqual(url, "https://img.shields.io/badge/HOCON%20(Zig)-84.6%25%20java--main__x-yellow")
+        status, _, summary, log = self.gate(report_of(["a"], []), "--badge", str(self.tmp / "b.json"), "--badge-label", "HOCON (Zig)")
+        self.assertEqual(status, 0)
+        self.assertIn("![HOCON (Zig) | 100% spec](https://img.shields.io/badge/HOCON%20(Zig)-100%25%20spec-brightgreen)", summary)
+        self.assertIn("badge: {} (https://img.shields.io/badge/HOCON%20(Zig)-100%25%20spec-brightgreen)".format(self.tmp / "b.json"), log)
+
     def test_not_a_report(self):
         (self.tmp / "r.json").write_text("")
         p = subprocess.run(GATE + [str(self.tmp / "r.json")], capture_output=True, text=True)

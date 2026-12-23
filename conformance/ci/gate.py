@@ -19,8 +19,12 @@ neither a pass nor a failure and never fails a job.
 `name=value` lines (passed, total, percent, failed, regressions, improvements, suite-version)
 to FILE, and --annotations github prints a workflow command for each regression.
 --badge writes FILE as a shields.io endpoint badge: `HOCON | 97.3% spec`, its
-label --badge-label. Served from a URL, it is a badge in a README:
+label --badge-label. For a java run, --badge-spec SPEC puts the spec run SPEC
+beside it: `HOCON 1.4.9 | 84.6/97.3%`, lightbend/config's release first; `{java}`
+in --badge-label stands for that release. Served from a URL, it is a badge in a README:
 https://img.shields.io/endpoint?url=<the URL of FILE>
+The same badge, drawn from its URL alone, is printed and shown in --summary:
+open it to see what the published one will look like.
 Exit 0 when the job passes, 1 when it does not, 2 when the input is unusable.
 
 Needs python3 (3.8 or later) and nothing else: the same gate serves any CI.
@@ -29,6 +33,7 @@ Needs python3 (3.8 or later) and nothing else: the same gate serves any CI.
 import argparse
 import json
 import sys
+import urllib.parse
 
 MAX_LISTED = 50
 
@@ -98,11 +103,15 @@ def code(text):
     return "{0} {1} {0}".format(fence, text) if fence == "``" else "`{}`".format(text)
 
 
-def markdown(report, ok, reasons, baseline=None, min_percent=None):
+def markdown(report, ok, reasons, baseline=None, min_percent=None, preview=None):
     out = []
     title = "HOCON conformance: {} ({}), {} mode".format(report["implementation"], report["version"], mode_of(report))
     out.append("### {} {}".format("✅" if ok else "❌", title))
     out.append("")
+    if preview is not None:
+        b = preview
+        out.append("![{} | {}]({})".format(b["label"], b["message"], badge_url(b)))
+        out.append("")
     out.append("**{:.1f} %** — {} of {} cases pass. Suite {}, cases {}.".format(
         percent(report["passed"], report["total"]), report["passed"], report["total"],
         report.get("suite_version", "unknown"), code(report.get("suite_digest", "?"))))
@@ -170,22 +179,46 @@ def markdown(report, ok, reasons, baseline=None, min_percent=None):
     return "\n".join(out) + "\n"
 
 
-def badge(report, label="HOCON"):
-    """A shields.io endpoint badge of the score: `HOCON | 97.3% spec`, or
-    `84.6% java` against lightbend/config, with the release when it is not the
-    one --java scores against by default."""
-    score = percent(report["passed"], report["total"])
-    mode = report["mode"]
-    if mode == "java" and report.get("java_version") not in (None, "1.4.9"):
-        mode += " " + report["java_version"]
+def score_text(report):
+    """97.3, or 100 only when every case passed: 9999 of 10000 is 99.9."""
+    if report["total"] and report["passed"] == report["total"]:
+        return "100"
+    return "{:.1f}".format(min(percent(report["passed"], report["total"]), 99.9))
+
+
+def badge(report, label=None, spec=None):
+    """A shields.io endpoint badge of the score.
+
+    One run: `HOCON | 97.3% spec`, or `HOCON | 84.6% java`.
+    A java run with the spec run beside it (`spec`): `HOCON 1.4.9 | 84.6/97.3%`,
+    lightbend/config's release in the label, its score first and the spec's
+    second; one badge per release of lightbend/config, so a URL picks it.
+    `{java}` in `label` is that release. The colour is the spec's score."""
+    java = report.get("java_version", "1.4.9") if report["mode"] == "java" else ""
+    if spec is not None:
+        if report["mode"] != "java" or spec["mode"] != "spec":
+            raise ValueError("a badge of two runs is a java run with a spec run beside it")
+        label = "HOCON {java}" if label is None else label
+        message, scored = "{}/{}%".format(score_text(report), score_text(spec)), spec
+    else:
+        label = "HOCON" if label is None else label
+        mode = report["mode"] + (" " + java if java not in ("", "1.4.9") else "")
+        message, scored = "{}% {}".format(score_text(report), mode), report
+    score = percent(scored["passed"], scored["total"])
     colours = ((100, "brightgreen"), (95, "green"), (85, "yellowgreen"), (70, "yellow"), (50, "orange"), (0, "red"))
     return {
         "schemaVersion": 1,
-        "label": label,
-        "message": "{}% {}".format("100" if report["passed"] == report["total"] and report["total"] else
-                                   "{:.1f}".format(min(score, 99.9)), mode),
+        "label": " ".join(label.replace("{java}", java).split()),
+        "message": message,
         "color": next(c for floor, c in colours if score >= floor),
     }
+
+
+def badge_url(b):
+    """The badge drawn by shields.io from its URL alone, the way an endpoint
+    file is drawn: a preview of the published one, nothing to host."""
+    part = lambda text: urllib.parse.quote(text.replace("-", "--").replace("_", "__"), safe="()")
+    return "https://img.shields.io/badge/{}-{}-{}".format(part(b["label"]), part(b["message"]), b["color"])
 
 
 def escape_annotation(text):
@@ -201,7 +234,8 @@ def main(argv=None):
     p.add_argument("--outputs")
     p.add_argument("--annotations", choices=["github"])
     p.add_argument("--badge")
-    p.add_argument("--badge-label", default="HOCON")
+    p.add_argument("--badge-label")
+    p.add_argument("--badge-spec")
     args = p.parse_args(argv)
 
     report = load(args.report, "report")
@@ -212,12 +246,18 @@ def main(argv=None):
     if args.min_percent is not None and not 0 <= args.min_percent <= 100:
         die("--min-percent must be between 0 and 100")
 
+    spec = load(args.badge_spec, "spec report") if args.badge_spec else None
+    if spec is not None and (report["mode"] != "java" or spec["mode"] != "spec"):
+        die("--badge-spec puts a spec run beside a java run: this run is {}, {} is {}".format(
+            mode_of(report), args.badge_spec, mode_of(spec)))
+    the_badge = badge(report, args.badge_label, spec) if args.badge else None
+
     ok, reasons = verdict(report, baseline, args.min_percent)
     regressions, improvements, _ = compare(report, baseline) if baseline is not None else ([], [], [])
 
     if args.summary:
         with open(args.summary, "a", encoding="utf-8") as f:
-            f.write(markdown(report, ok, reasons, baseline, args.min_percent))
+            f.write(markdown(report, ok, reasons, baseline, args.min_percent, the_badge))
     if args.outputs:
         failed = sum(1 for f in report["failures"] if "open_question" not in f)
         with open(args.outputs, "a", encoding="utf-8") as f:
@@ -229,7 +269,7 @@ def main(argv=None):
                 f.write("{}={}\n".format(name, value))
     if args.badge:
         with open(args.badge, "w", encoding="utf-8") as f:
-            json.dump(badge(report, args.badge_label), f)
+            json.dump(the_badge, f)
             f.write("\n")
     if args.annotations == "github":
         failures = {f["case"]: f for f in report["failures"]}
@@ -246,6 +286,8 @@ def main(argv=None):
             len(regressions), "" if len(regressions) == 1 else "s", len(improvements), "" if len(improvements) == 1 else "s")))
     for reason in reasons:
         print("fails: " + reason)
+    if args.badge:
+        print("badge: {} ({})".format(args.badge, badge_url(the_badge)))
     return 0 if ok else 1
 
 
