@@ -57,7 +57,7 @@ if [ "$mode" = dist ]; then
     cp run.sh README.md CHANGELOG.md "$stage/$name/"
     cp ../LICENSE "$stage/$name/LICENSE"
     cp adapters/example.sh "$stage/$name/adapters/"
-    cp ci/gate.py "$stage/$name/ci/"
+    cp ci/gate.py ci/github-init.py "$stage/$name/ci/"
     cp maintaining/suite.py maintaining/*.md "$stage/$name/maintaining/"
     echo "$v" > "$stage/$name/VERSION"
     find "$stage" -name __pycache__ -prune -exec rm -rf {} +

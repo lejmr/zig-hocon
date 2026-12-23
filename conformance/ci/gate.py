@@ -18,10 +18,10 @@ neither a pass nor a failure and never fails a job.
 --summary appends a Markdown report to FILE (a job summary), --outputs appends
 `name=value` lines (passed, total, percent, failed, regressions, improvements, suite-version)
 to FILE, and --annotations github prints a workflow command for each regression.
---badge writes FILE as a shields.io endpoint badge: `HOCON | 97.3% spec`, its
-label --badge-label. For a java run, --badge-spec SPEC puts the spec run SPEC
-beside it: `HOCON 1.4.9 | 84.6/97.3%`, lightbend/config's release first; `{java}`
-in --badge-label stands for that release. Served from a URL, it is a badge in a README:
+--badge writes FILE as a shields.io endpoint badge: `HOCON 1.0.0 | spec 97.3%`,
+its label --badge-label, in which `{version}` is the suite's release. For a java
+run, --badge-spec SPEC puts the spec run SPEC beside it:
+`HOCON 1.0.0 | java 84.6% · spec 97.3%`. Served from a URL, it is a badge in a README:
 https://img.shields.io/endpoint?url=<the URL of FILE>
 The same badge, drawn from its URL alone, is printed and shown in --summary:
 open it to see what the published one will look like.
@@ -187,29 +187,32 @@ def score_text(report):
 
 
 def badge(report, label=None, spec=None):
-    """A shields.io endpoint badge of the score.
+    """A shields.io endpoint badge of the score, the suite's release in the label.
 
-    One run: `HOCON | 97.3% spec`, or `HOCON | 84.6% java`.
-    A java run with the spec run beside it (`spec`): `HOCON 1.4.9 | 84.6/97.3%`,
-    lightbend/config's release in the label, its score first and the spec's
-    second; one badge per release of lightbend/config, so a URL picks it.
-    `{java}` in `label` is that release. The colour is the spec's score."""
-    java = report.get("java_version", "1.4.9") if report["mode"] == "java" else ""
-    if spec is not None:
-        if report["mode"] != "java" or spec["mode"] != "spec":
-            raise ValueError("a badge of two runs is a java run with a spec run beside it")
-        label = "HOCON {java}" if label is None else label
-        message, scored = "{}/{}%".format(score_text(report), score_text(spec)), spec
-    else:
-        label = "HOCON" if label is None else label
-        mode = report["mode"] + (" " + java if java not in ("", "1.4.9") else "")
-        message, scored = "{}% {}".format(score_text(report), mode), report
+    One run: `HOCON 1.0.0 | spec 97.3%`, or `HOCON 1.0.0 | java 84.6%`.
+    A java run with the spec run beside it (`spec`): `HOCON 1.0.0 | java 84.6% ·
+    spec 97.3%`. A lightbend/config other than the release --java scores
+    against by default is named: `java main 85.1%`, one badge per release, so a
+    URL picks it. `{version}` in `label` is the suite's release, left out
+    between releases; the colour is the spec's score where there is one."""
+    if spec is not None and (report["mode"] != "java" or spec["mode"] != "spec"):
+        raise ValueError("a badge of two runs is a java run with a spec run beside it")
+
+    def part(run):
+        java = run.get("java_version", "1.4.9")
+        name = "java" + ("" if java == "1.4.9" else " " + java) if run["mode"] == "java" else "spec"
+        return "{} {}%".format(name, score_text(run))
+
+    version = report.get("suite_version", "")
+    label = "HOCON {version}" if label is None else label
+    label = label.replace("{version}", "" if version in ("", "unreleased", "unknown") else version)
+    scored = spec if spec is not None else report
     score = percent(scored["passed"], scored["total"])
     colours = ((100, "brightgreen"), (95, "green"), (85, "yellowgreen"), (70, "yellow"), (50, "orange"), (0, "red"))
     return {
         "schemaVersion": 1,
-        "label": " ".join(label.replace("{java}", java).split()),
-        "message": message,
+        "label": " ".join(label.split()),
+        "message": part(report) + ("" if spec is None else " · " + part(spec)),
         "color": next(c for floor, c in colours if score >= floor),
     }
 

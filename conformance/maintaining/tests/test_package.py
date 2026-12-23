@@ -148,31 +148,52 @@ class Gate(unittest.TestCase):
         self.assertEqual(status, 2)
         self.assertIn("compare runs of one mode", log)
 
-    def test_a_badge(self):
-        def badge(passed, failed, **extra):
-            (self.tmp / "r.json").write_text(json.dumps(report_of(passed, failed, **extra)))
-            subprocess.run(GATE + [str(self.tmp / "r.json"), "--min-percent", "0", "--badge", str(self.tmp / "b.json")]
-                           + (["--badge-label", "my parser"] if extra.get("mode") == "java" else []), check=True, capture_output=True)
-            return json.loads((self.tmp / "b.json").read_text())
-        self.assertEqual(badge(["a"], []), {"schemaVersion": 1, "label": "HOCON", "message": "100% spec", "color": "brightgreen"})
+    def badge(self, report, *args, spec=None):
+        (self.tmp / "r.json").write_text(json.dumps(report))
+        if spec is not None:
+            (self.tmp / "s.json").write_text(json.dumps(spec))
+            args = args + ("--badge-spec", str(self.tmp / "s.json"))
+        p = subprocess.run(GATE + [str(self.tmp / "r.json"), "--min-percent", "0", "--badge", str(self.tmp / "b.json")] + list(args),
+                           capture_output=True, text=True)
+        return json.loads((self.tmp / "b.json").read_text()) if p.returncode == 0 else p
+
+    def test_a_badge_of_one_run(self):
+        self.assertEqual(self.badge(report_of(["a"], [])),
+                         {"schemaVersion": 1, "label": "HOCON 1.0.0", "message": "spec 100%", "color": "brightgreen"})
         # 9999 of 10000 is not 100 %, however it rounds
-        nearly = badge([str(i) for i in range(9999)], ["x"])
-        self.assertEqual((nearly["message"], nearly["color"]), ("99.9% spec", "green"))
-        self.assertEqual(badge(["a", "b", "c"], ["d"])["color"], "yellow")
-        self.assertEqual(badge(["a"], ["b", "c"])["color"], "red")
-        java = badge(["a"], ["b"], mode="java", extra={"java_version": "1.4.9"})
-        self.assertEqual((java["label"], java["message"], java["color"]), ("my parser", "50.0% java", "orange"))
-        self.assertEqual(badge(["a"], [], mode="java", extra={"java_version": "main"})["message"], "100% java main")
+        nearly = self.badge(report_of([str(i) for i in range(9999)], ["x"]))
+        self.assertEqual((nearly["message"], nearly["color"]), ("spec 99.9%", "green"))
+        self.assertEqual(self.badge(report_of(["a", "b", "c"], ["d"]))["color"], "yellow")
+        self.assertEqual(self.badge(report_of(["a"], ["b", "c"]))["color"], "red")
+        java = self.badge(report_of(["a"], ["b"], mode="java", extra={"java_version": "1.4.9"}), "--badge-label", "my parser")
+        self.assertEqual((java["label"], java["message"], java["color"]), ("my parser", "java 50.0%", "orange"))
+        main = self.badge(report_of(["a"], [], mode="java", extra={"java_version": "main"}))
+        self.assertEqual(main["message"], "java main 100%")
+
+    def test_a_badge_of_java_beside_the_spec(self):
+        java, spec = report_of(["a"] * 0 + ["a", "b", "c"], ["d"], mode="java", extra={"java_version": "1.4.9"}), report_of(["a"], [])
+        self.assertEqual(self.badge(java, spec=spec),
+                         {"schemaVersion": 1, "label": "HOCON 1.0.0", "message": "java 75.0% · spec 100%", "color": "brightgreen"})
+        main = dict(java, java_version="main")
+        b = self.badge(main, "--badge-label", "HOCON {version} (Zig)", spec=spec)
+        self.assertEqual((b["label"], b["message"]), ("HOCON 1.0.0 (Zig)", "java main 75.0% · spec 100%"))
+        # between releases the label has no version to name
+        b = self.badge(dict(java, suite_version="unreleased"), spec=dict(spec, suite_version="unreleased"))
+        self.assertEqual(b["label"], "HOCON")
+        refused = self.badge(spec, spec=spec)
+        self.assertEqual(refused.returncode, 2)
+        self.assertIn("puts a spec run beside a java run", refused.stderr)
 
     def test_a_badge_previewed_from_its_url(self):
         sys.path.insert(0, str(PACKAGE / "ci"))
         import gate
-        url = gate.badge_url({"label": "HOCON (Zig)", "message": "84.6% java-main_x", "color": "yellow"})
-        self.assertEqual(url, "https://img.shields.io/badge/HOCON%20(Zig)-84.6%25%20java--main__x-yellow")
-        status, _, summary, log = self.gate(report_of(["a"], []), "--badge", str(self.tmp / "b.json"), "--badge-label", "HOCON (Zig)")
+        url = gate.badge_url({"label": "HOCON 1.0.0 (Zig)", "message": "java main-x_y 84.6% · spec 100%", "color": "brightgreen"})
+        self.assertEqual(url, "https://img.shields.io/badge/HOCON%201.0.0%20(Zig)-java%20main--x__y%2084.6%25%20%C2%B7%20spec%20100%25-brightgreen")
+        status, _, summary, log = self.gate(report_of(["a"], []), "--badge", str(self.tmp / "b.json"))
         self.assertEqual(status, 0)
-        self.assertIn("![HOCON (Zig) | 100% spec](https://img.shields.io/badge/HOCON%20(Zig)-100%25%20spec-brightgreen)", summary)
-        self.assertIn("badge: {} (https://img.shields.io/badge/HOCON%20(Zig)-100%25%20spec-brightgreen)".format(self.tmp / "b.json"), log)
+        preview = "https://img.shields.io/badge/HOCON%201.0.0-spec%20100%25-brightgreen"
+        self.assertIn("![HOCON 1.0.0 | spec 100%]({})".format(preview), summary)
+        self.assertIn("badge: {} ({})".format(self.tmp / "b.json", preview), log)
 
     def test_not_a_report(self):
         (self.tmp / "r.json").write_text("")
@@ -237,7 +258,7 @@ class Action(unittest.TestCase):
             return status, run_out, log
         status, gate_out, log = self.step("gate", {"REPORT": run_out["report"], "BASELINE": env.get("BASELINE", ""),
                                                    "MIN_PERCENT": env.get("MIN_PERCENT", ""), "BADGE": env.get("BADGE", ""),
-                                                   "BADGE_LABEL": env.get("BADGE_LABEL", "HOCON")})
+                                                   "BADGE_LABEL": env.get("BADGE_LABEL", ""), "BADGE_SPEC": env.get("BADGE_SPEC", "")})
         return status, dict(run_out, **gate_out), log
 
     def test_has_the_two_steps(self):
@@ -252,14 +273,23 @@ class Action(unittest.TestCase):
         self.assertEqual((report["implementation"], report["version"], report["mode"]), ("mine", "2.0", "spec"))
         self.assertIn("HOCON conformance: mine (2.0), spec mode", (self.tmp / "summary.md").read_text())
         self.assertEqual(out["badge"], out["report"][:-len(".json")] + ".badge.json")
-        self.assertEqual(json.loads(pathlib.Path(out["badge"]).read_text())["message"], "100% spec")
+        self.assertEqual(json.loads(pathlib.Path(out["badge"]).read_text())["message"], "spec 100%")
 
     def test_a_badge_where_it_is_asked_for(self):
         status, out, log = self.action("false", min_percent="0", badge="badges/hocon.spec.json", badge_label="mine")
         self.assertEqual(status, 0, log)
         self.assertEqual(out["badge"], str(self.tmp / "badges" / "hocon.spec.json"))
         self.assertEqual(json.loads(pathlib.Path(out["badge"]).read_text()),
-                         {"schemaVersion": 1, "label": "mine", "message": "0.0% spec", "color": "red"})
+                         {"schemaVersion": 1, "label": "mine", "message": "spec 0.0%", "color": "red"})
+
+    def test_a_badge_of_java_beside_the_spec_run(self):
+        status, spec, log = self.action("'./my adapter.sh'")
+        self.assertEqual(status, 0, log)
+        status, out, log = self.action("'./my adapter.sh'", mode="java", min_percent="0", badge="badges/hocon.json",
+                                       badge_spec=spec["report"])
+        self.assertEqual(status, 0, log)
+        b = json.loads(pathlib.Path(out["badge"]).read_text())
+        self.assertEqual(b["message"], "java 100% · spec 100%")
 
     def test_a_regression_against_a_baseline_fails(self):
         status, out, log = self.action("'./my adapter.sh'", report="out/base.json")
@@ -287,6 +317,53 @@ class Action(unittest.TestCase):
         self.assertIn("mode must be spec or java", log)
 
 
+class GithubInit(unittest.TestCase):
+    """ci/github-init.py: an adapter to edit first, then the workflow and a
+    measured baseline, on @conformance-latest or a given release."""
+
+    def setUp(self):
+        self.tmp = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def init(self, *args):
+        return subprocess.run([sys.executable, str(PACKAGE / "ci" / "github-init.py"), "--into", str(self.tmp)] + list(args),
+                              capture_output=True, text=True)
+
+    def test_an_adapter_first(self):
+        self.assertEqual(self.init().returncode, 0)
+        adapter = self.tmp / "ci" / "hocon-adapter.sh"
+        self.assertEqual(adapter.read_text(), (PACKAGE / "adapters" / "example.sh").read_text())
+        self.assertTrue(os.access(adapter, os.X_OK))
+        self.assertFalse((self.tmp / ".github").exists())
+
+    def test_the_workflow_and_its_baseline(self):
+        shutil.copy(HERE / "oracle.py", self.tmp / "parse.py")
+        p = self.init("--build", "make all", "--only", "size-in-bytes-format", "--", "python3", "parse.py")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        flow = (self.tmp / ".github" / "workflows" / "hocon-conformance.yml").read_text()
+        self.assertEqual(flow.count("uses: lejmr/zig-hocon/conformance@conformance-latest"), 2)
+        self.assertIn('      - run: "make all"', flow)
+        self.assertEqual(flow.count('command: "python3 parse.py"'), 2)
+        self.assertIn("baseline: ci/hocon-conformance.spec.json", flow)
+        self.assertIn("badge-spec: ${{ steps.spec.outputs.report }}", flow)
+        baseline = json.loads((self.tmp / "ci" / "hocon-conformance.spec.json").read_text())
+        self.assertEqual((baseline["mode"], baseline["passed"]), ("spec", baseline["total"]))
+        # nothing is replaced without --force
+        (self.tmp / "ci" / "hocon-conformance.spec.json").write_text("mine")
+        self.assertEqual(self.init("--version", "1.2.3", "--", "x").returncode, 0)
+        self.assertEqual((self.tmp / "ci" / "hocon-conformance.spec.json").read_text(), "mine")
+        self.assertIn("@conformance-latest", (self.tmp / ".github" / "workflows" / "hocon-conformance.yml").read_text())
+
+    def test_a_given_release(self):
+        shutil.copy(HERE / "oracle.py", self.tmp / "parse.py")
+        p = self.init("--version", "1.2.3", "--only", "size-in-bytes-format", "--", "python3", "parse.py")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        flow = (self.tmp / ".github" / "workflows" / "hocon-conformance.yml").read_text()
+        self.assertEqual(flow.count("uses: lejmr/zig-hocon/conformance@conformance-v1.2.3"), 2)
+        self.assertNotIn("run:", flow)
+        self.assertEqual(self.init("--version", "1.2", "--", "x").returncode, 2)
+
+
 class Release(unittest.TestCase):
     def setUp(self):
         self.tmp = pathlib.Path(tempfile.mkdtemp())
@@ -311,7 +388,7 @@ class Release(unittest.TestCase):
             t.extractall(self.tmp / "x")
         root = "hocon-conformance-1.2.3/"
         for name in ("run.sh", "VERSION", "LICENSE", "README.md", "CHANGELOG.md", "adapters/example.sh",
-                     "ci/gate.py", "maintaining/suite.py", "maintaining/PROCESS.md"):
+                     "ci/gate.py", "ci/github-init.py", "maintaining/suite.py", "maintaining/PROCESS.md"):
             self.assertIn(root + name, names)
         self.assertFalse([n for n in names if "/reports/" in n or "/badges/" in n or n.endswith("report.html")
                           or "oracle.sh" in n or "/tests/" in n])

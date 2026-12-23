@@ -45,6 +45,17 @@ They ask the same question on every row but the 91 that carry a `java` kind — 
 
 ### GitHub Actions
 
+For another parser's repository, the fewest files that do it: `ci/github-init.py` writes them from a checkout of this one.
+
+```sh
+python3 conformance/ci/github-init.py --into ../their-parser                  # ci/hocon-adapter.sh, from example.sh, to edit
+python3 conformance/ci/github-init.py --into ../their-parser --build "make" -- ./ci/hocon-adapter.sh
+```
+
+The second writes `.github/workflows/hocon-conformance.yml`, one step against the spec and one against lightbend/config, and measures `ci/hocon-conformance.spec.json`, the baseline: the job fails only on a case that passed there and fails now, and its summary shows both scores. It runs on `@conformance-latest`; `--version 1.0.0` names a release instead. A file that is there already stays, unless `--force`.
+
+Written by hand, with more of the inputs:
+
 ```yaml
 name: HOCON conformance
 on: [push, pull_request]
@@ -93,7 +104,8 @@ A case the suite marks as an open question never fails a job. A first baseline i
 | `working-directory` | where `command`, `baseline` and `report` are taken from; default `.` |
 | `report` | where the JSON report goes; by default the runner's temp directory |
 | `badge` | where the badge goes; by default beside the report |
-| `badge-label` | the badge's left half; default `HOCON` |
+| `badge-label` | the badge's left half; `{version}` is the suite's release; default `HOCON {version}` |
+| `badge-spec` | with `java`: a spec run's `report`, shown beside this one in the badge |
 
 Outputs: `passed`, `total`, `percent`, `failed`, `regressions`, `improvements`, `report`, the report's absolute path, `badge`, the score as a badge (below), and `suite-version`, the release that ran. The step only measures: it writes the report and the badge on the runner and commits, pushes or publishes nothing; what happens to them is up to the steps after it. The step needs `sh` and `python3`, which the Linux and macOS runners have; in a `container:` job the image needs them too. Windows runners are not supported.
 
@@ -132,7 +144,15 @@ python3 hocon/conformance/ci/gate.py result.json --min-percent 90
 
 ## Badges
 
-The action writes the score as a [shields.io](https://shields.io) badge, `HOCON | 97.3% spec` or `HOCON | 84.6% java`: a small JSON file (`badge`, `badge-label`), and a URL that names it. One file per bar, so the URL picks spec or java.
+The action writes the score as a [shields.io](https://shields.io) badge, a small JSON file and a URL that names it. A java run with the spec run beside it (`badge-spec`) shows both, lightbend/config first:
+
+| badge | from |
+|---|---|
+| `HOCON 1.0.0 \| java 84.6% · spec 97.3%` | `mode: java` with `badge-spec` |
+| `HOCON 1.0.0 \| java main 85.1% · spec 97.3%` | the same with `java-version: main` |
+| `HOCON 1.0.0 \| spec 97.3%`, `HOCON 1.0.0 \| java 84.6%` | one run |
+
+One file per lightbend/config release, so the URL picks it. Every run's job summary shows its badge, drawn by shields.io from a URL of its own: that is how to see what the published one will look like before anything is published. `python3 ci/gate.py result.json --badge b.json` prints the same URL.
 
 The action commits it nowhere. To show it, serve the file where shields.io can read it. GitHub Pages does that without a commit: the measuring job hands the badges on as an artifact, and a job of its own on `main` deploys them.
 
@@ -144,17 +164,18 @@ jobs:
       - uses: actions/checkout@v7
       - run: make
       - uses: lejmr/zig-hocon/conformance@conformance-latest
+        id: spec
         with:
           command: ./ci/hocon-adapter.sh
           min-percent: 0
-          badge: badges/hocon.spec.json
       - uses: lejmr/zig-hocon/conformance@conformance-latest
         if: ${{ !cancelled() }}
         with:
           command: ./ci/hocon-adapter.sh
           mode: java
           min-percent: 0
-          badge: badges/hocon.java.json
+          badge: badges/hocon.json
+          badge-spec: ${{ steps.spec.outputs.report }}
       - uses: actions/upload-pages-artifact@v5
         if: ${{ !cancelled() }}           # a score that fell is a badge too
         with:
@@ -173,13 +194,12 @@ jobs:
 ```
 
 ```markdown
-![HOCON spec](https://img.shields.io/endpoint?url=https://<owner>.github.io/<repo>/hocon.spec.json)
-![HOCON java](https://img.shields.io/endpoint?url=https://<owner>.github.io/<repo>/hocon.java.json)
+![HOCON conformance](https://img.shields.io/endpoint?url=https://<owner>.github.io/<repo>/hocon.json)
 ```
 
 This needs Pages set to "GitHub Actions" in the repository's settings, and it replaces what Pages served before: a repository that has a site there puts the badges into that site's build instead.
 
-zig-hocon runs it this way itself, on `@conformance-latest`, for its CLI and its Python package: [hocon-conformance.yml](../.github/workflows/hocon-conformance.yml), and the badges at the top of [its README](../README.md).
+zig-hocon runs it this way itself, on `@conformance-latest`, for its CLI and its Python package, against lightbend/config 1.4.9 and main: [hocon-conformance.yml](../.github/workflows/hocon-conformance.yml), and the badges at the top of [its README](../README.md).
 
 ## Versions
 
