@@ -5,9 +5,9 @@
 Writes, in the repository --into names:
 
   .github/workflows/hocon-conformance.yml
-        their parser on the suite through the GitHub Action: against the spec,
-        failing only on a case that passed in the baseline and fails now, and
-        against lightbend/config beside it in the job summary and the badge.
+        their parser on the suite through the GitHub Action, `mode: both`:
+        against the spec, failing only on a case that passed in the baseline and
+        fails now, and against lightbend/config beside it, measured only.
         `@conformance-latest`, or `@conformance-vX.Y.Z` with --version.
   ci/hocon-conformance.spec.json
         the baseline: the suite run on the parser now, with the command given.
@@ -60,17 +60,10 @@ def workflow(command, ref, build=None):
         lines.append("      - run: " + q(build))
     lines += [
         "      - uses: lejmr/zig-hocon/conformance@" + ref,
-        "        id: spec",
         "        with:",
         "          command: " + q(command),
+        "          mode: both",
         "          baseline: " + BASELINE,
-        "      - uses: lejmr/zig-hocon/conformance@" + ref,
-        "        if: ${{ !cancelled() && steps.spec.outputs.report != '' }}",
-        "        with:",
-        "          command: " + q(command),
-        "          mode: java",
-        "          min-percent: 0",
-        "          badge-spec: ${{ steps.spec.outputs.report }}",
     ]
     return "\n".join(lines) + "\n"
 

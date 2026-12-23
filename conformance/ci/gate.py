@@ -17,7 +17,7 @@ neither a pass nor a failure and never fails a job.
 
 --summary appends a Markdown report to FILE (a job summary), --outputs appends
 `name=value` lines (passed, total, percent, failed, regressions, improvements, suite-version)
-to FILE, and --annotations github prints a workflow command for each regression.
+to FILE, each name after --outputs-prefix, and --annotations github prints a workflow command for each regression.
 --badge writes FILE as a shields.io endpoint badge: `HOCON 1.0.0 | 97.3%`,
 its label --badge-label, in which `{version}` is the suite's release. For a java
 run, --badge-spec SPEC puts the spec run SPEC beside it:
@@ -237,6 +237,7 @@ def main(argv=None):
     p.add_argument("--min-percent", type=float)
     p.add_argument("--summary")
     p.add_argument("--outputs")
+    p.add_argument("--outputs-prefix", default="")
     p.add_argument("--annotations", choices=["github"])
     p.add_argument("--badge")
     p.add_argument("--badge-label")
@@ -271,7 +272,7 @@ def main(argv=None):
                                 ("failed", failed), ("regressions", len(regressions)),
                                 ("improvements", len(improvements)),
                                 ("suite-version", report.get("suite_version", "unknown"))):
-                f.write("{}={}\n".format(name, value))
+                f.write("{}{}={}\n".format(args.outputs_prefix, name, value))
     if args.badge:
         with open(args.badge, "w", encoding="utf-8") as f:
             json.dump(the_badge, f)

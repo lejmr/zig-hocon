@@ -256,7 +256,7 @@ class Action(unittest.TestCase):
         status, run_out, log = self.step("run", env)
         if status:
             return status, run_out, log
-        status, gate_out, log = self.step("gate", {"REPORT": run_out["report"], "BASELINE": env.get("BASELINE", ""),
+        status, gate_out, log = self.step("gate", {"REPORT": run_out["report"], "JAVA_REPORT": run_out.get("java-report", ""), "BASELINE": env.get("BASELINE", ""),
                                                    "MIN_PERCENT": env.get("MIN_PERCENT", ""), "BADGE": env.get("BADGE", ""),
                                                    "BADGE_LABEL": env.get("BADGE_LABEL", ""), "BADGE_SPEC": env.get("BADGE_SPEC", "")})
         return status, dict(run_out, **gate_out), log
@@ -281,6 +281,33 @@ class Action(unittest.TestCase):
         self.assertEqual(out["badge"], str(self.tmp / "badges" / "hocon.spec.json"))
         self.assertEqual(json.loads(pathlib.Path(out["badge"]).read_text()),
                          {"schemaVersion": 1, "label": "mine", "message": "0.0%", "color": "red"})
+
+    def test_both_modes_in_one_step(self):
+        status, out, log = self.action("'./my adapter.sh'", mode="both", badge="badges/hocon.json")
+        self.assertEqual(status, 0, log)
+        spec, java = (json.loads(pathlib.Path(out[k]).read_text()) for k in ("report", "java-report"))
+        self.assertEqual((spec["mode"], java["mode"]), ("spec", "java"))
+        self.assertEqual([pathlib.Path(out[k]).name for k in ("report", "java-report")],
+                         ["hocon-conformance.json", "hocon-conformance.java.json"])
+        self.assertEqual((out["percent"], out["java-percent"], out["java-total"]), ("100.0", "100.0", out["total"]))
+        self.assertEqual(json.loads(pathlib.Path(out["badge"]).read_text())["message"], "java 100% · spec 100%")
+        self.assertEqual(out["spec-badge"], str(self.tmp / "badges" / "hocon.spec.json"))
+        self.assertEqual(json.loads(pathlib.Path(out["spec-badge"]).read_text())["message"], "100%")
+        summary = (self.tmp / "summary.md").read_text()
+        self.assertIn("spec mode", summary)
+        self.assertIn("java 1.4.9 mode", summary)
+
+    def test_both_modes_gate_the_spec_alone(self):
+        # every case fails: the spec run fails the job, the java run is only measured
+        status, out, log = self.action("false", mode="both")
+        self.assertEqual(status, 1, log)
+        self.assertEqual((out["percent"], out["java-percent"]), ("0.0", "0.0"))
+        self.assertTrue(pathlib.Path(out["badge"]).exists())
+        status, out, log = self.action("false", mode="both", min_percent="0")
+        self.assertEqual(status, 0, log)
+        status, _, log = self.action("'./my adapter.sh'", mode="both", badge_spec="x.json")
+        self.assertEqual(status, 2)
+        self.assertIn("badge-spec is for mode java", log)
 
     def test_a_badge_of_java_beside_the_spec_run(self):
         status, spec, log = self.action("'./my adapter.sh'")
@@ -314,7 +341,7 @@ class Action(unittest.TestCase):
     def test_a_bad_mode(self):
         status, _, log = self.action("false", mode="lenient")
         self.assertEqual(status, 2)
-        self.assertIn("mode must be spec or java", log)
+        self.assertIn("mode must be spec, java or both", log)
 
 
 class GithubInit(unittest.TestCase):
@@ -341,11 +368,11 @@ class GithubInit(unittest.TestCase):
         p = self.init("--build", "make all", "--only", "size-in-bytes-format", "--", "python3", "parse.py")
         self.assertEqual(p.returncode, 0, p.stderr)
         flow = (self.tmp / ".github" / "workflows" / "hocon-conformance.yml").read_text()
-        self.assertEqual(flow.count("uses: lejmr/zig-hocon/conformance@conformance-latest"), 2)
+        self.assertEqual(flow.count("uses: lejmr/zig-hocon/conformance@conformance-latest"), 1)
+        self.assertIn("mode: both", flow)
         self.assertIn('      - run: "make all"', flow)
-        self.assertEqual(flow.count('command: "python3 parse.py"'), 2)
+        self.assertEqual(flow.count('command: "python3 parse.py"'), 1)
         self.assertIn("baseline: ci/hocon-conformance.spec.json", flow)
-        self.assertIn("badge-spec: ${{ steps.spec.outputs.report }}", flow)
         baseline = json.loads((self.tmp / "ci" / "hocon-conformance.spec.json").read_text())
         self.assertEqual((baseline["mode"], baseline["passed"]), ("spec", baseline["total"]))
         # nothing is replaced without --force
@@ -359,7 +386,7 @@ class GithubInit(unittest.TestCase):
         p = self.init("--version", "1.2.3", "--only", "size-in-bytes-format", "--", "python3", "parse.py")
         self.assertEqual(p.returncode, 0, p.stderr)
         flow = (self.tmp / ".github" / "workflows" / "hocon-conformance.yml").read_text()
-        self.assertEqual(flow.count("uses: lejmr/zig-hocon/conformance@conformance-v1.2.3"), 2)
+        self.assertEqual(flow.count("uses: lejmr/zig-hocon/conformance@conformance-v1.2.3"), 1)
         self.assertNotIn("run:", flow)
         self.assertEqual(self.init("--version", "1.2", "--", "x").returncode, 2)
 

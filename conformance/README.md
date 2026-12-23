@@ -52,7 +52,7 @@ python3 conformance/ci/github-init.py --into ../their-parser                  # 
 python3 conformance/ci/github-init.py --into ../their-parser --build "make" -- ./ci/hocon-adapter.sh
 ```
 
-The second writes `.github/workflows/hocon-conformance.yml`, one step against the spec and one against lightbend/config, and measures `ci/hocon-conformance.spec.json`, the baseline: the job fails only on a case that passed there and fails now, and its summary shows both scores. It runs on `@conformance-latest`; `--version 1.0.0` names a release instead. A file that is there already stays, unless `--force`.
+The second writes `.github/workflows/hocon-conformance.yml`, one step that scores the parser against the spec and against lightbend/config (`mode: both`), and measures `ci/hocon-conformance.spec.json`, the baseline: the job fails only on a case that passed there and fails now, and its summary shows both scores. It runs on `@conformance-latest`; `--version 1.0.0` names a release instead. A file that is there already stays, unless `--force`.
 
 Written by hand, with more of the inputs:
 
@@ -69,6 +69,7 @@ jobs:
       - uses: lejmr/zig-hocon/conformance@conformance-v1.0.0
         with:
           command: ./ci/hocon-adapter.sh
+          mode: both                   # or spec, the default, or java
           baseline: ci/hocon-conformance.spec.json
 ```
 
@@ -77,6 +78,16 @@ The step runs the suite on your adapter, puts the score, the sections below 100 
 - with `baseline`, a report you committed: when a case that passes there fails now. A case that fails there and passes now, or that the baseline does not have, does not fail the job; the summary lists them, so you know to bring the baseline up to date.
 - with `min-percent`: when fewer cases pass than that.
 - with neither: when any case fails. Use this once your parser passes all of them.
+
+`mode` picks the bar, one of the [two above](#two-bars-one-suite) or both in one step:
+
+| `mode` | runs | fails the job on |
+|---|---|---|
+| `spec` (default) | against what HOCON requires | the spec run |
+| `java` | against what lightbend/config does | the java run |
+| `both` | the two, one after the other | the spec run only; the java run is measured, and never fails the job |
+
+With `both`, `baseline` is a spec report and `min-percent` counts for the spec run. The job summary has both scores, the badge shows them side by side, and the java run has outputs of its own, `java-percent` and the others below.
 
 A case the suite marks as an open question never fails a job. A first baseline is a run with `min-percent: 0` and its report committed; `outputs.report` is where it was written:
 
@@ -95,19 +106,19 @@ A case the suite marks as an open question never fails a job. A first baseline i
 | input | |
 |---|---|
 | `command` | your adapter, split into words as a shell would; required |
-| `mode` | `spec` (default) or `java`, the two bars above |
-| `java-version` | with `java`: the lightbend/config release, e.g. `1.4.9`, or `main` |
+| `mode` | `spec` (default), `java` or `both`, as above |
+| `java-version` | with `java` or `both`: the lightbend/config release, e.g. `1.4.9`, or `main` |
 | `only` | the cases whose path contains this text |
 | `implementation`, `version` | what the report calls your parser; by default the last word of `command` and what `command --version` prints |
-| `baseline` | an earlier report of the same mode; a case that passed there and fails now fails the job |
+| `baseline` | an earlier report of the same mode, with `both` a spec one; a case that passed there and fails now fails the job |
 | `min-percent` | the share of cases that must pass |
 | `working-directory` | where `command`, `baseline` and `report` are taken from; default `.` |
-| `report` | where the JSON report goes; by default the runner's temp directory |
-| `badge` | where the badge goes; by default beside the report |
+| `report` | where the JSON report goes; by default the runner's temp directory. With `both` this is the spec run's, and the java run's goes beside it: `result.json` and `result.java.json` |
+| `badge` | where the badge goes; by default beside the report. With `both` it carries both scores, and one of the spec alone goes beside it: `hocon.json` and `hocon.spec.json` |
 | `badge-label` | the badge's left half; `{version}` is the suite's release; default `HOCON {version}` |
 | `badge-spec` | with `java`: a spec run's `report`, shown beside this one in the badge |
 
-Outputs: `passed`, `total`, `percent`, `failed`, `regressions`, `improvements`, `report`, the report's absolute path, `badge`, the score as a badge (below), and `suite-version`, the release that ran. The step only measures: it writes the report and the badge on the runner and commits, pushes or publishes nothing; what happens to them is up to the steps after it. The step needs `sh` and `python3`, which the Linux and macOS runners have; in a `container:` job the image needs them too. Windows runners are not supported.
+Outputs: `passed`, `total`, `percent`, `failed`, `regressions`, `improvements`, `report`, the report's absolute path, `badge`, the score as a badge (below), and `suite-version`, the release that ran. With `both` these are the spec run's, and there are `java-passed`, `java-total`, `java-percent`, `java-failed`, `java-report`, and `spec-badge`, the badge of the spec alone. The step only measures: it writes the report and the badge on the runner and commits, pushes or publishes nothing; what happens to them is up to the steps after it. The step needs `sh` and `python3`, which the Linux and macOS runners have; in a `container:` job the image needs them too. Windows runners are not supported.
 
 #### Which release
 
@@ -144,16 +155,16 @@ python3 hocon/conformance/ci/gate.py result.json --min-percent 90
 
 ## Badges
 
-The action writes the score as a [shields.io](https://shields.io) badge, a small JSON file and a URL that names it. A java run with the spec run beside it (`badge-spec`) shows both, lightbend/config first:
+The action writes the score as a [shields.io](https://shields.io) badge, a small JSON file and a URL that names it. `mode: both` shows both scores, lightbend/config first:
 
 | badge | from |
 |---|---|
-| `HOCON 1.0.0 \| java 84.6% · spec 97.3%` | `mode: java` with `badge-spec` |
+| `HOCON 1.0.0 \| java 84.6% · spec 97.3%` | `mode: both` |
 | `HOCON 1.0.0 \| java main 85.1% · spec 97.3%` | the same with `java-version: main` |
-| `HOCON 1.0.0 \| 97.3%` | a spec run on its own: the spec is what the score means |
-| `HOCON 1.0.0 \| java 84.6%` | a java run on its own |
+| `HOCON 1.0.0 \| 97.3%` | `mode: spec`, and `mode: both` beside the first: the spec is what the score means |
+| `HOCON 1.0.0 \| java 84.6%` | `mode: java` |
 
-One file per lightbend/config release, so the URL picks it. Every run's job summary shows its badge, drawn by shields.io from a URL of its own: that is how to see what the published one will look like before anything is published. `python3 ci/gate.py result.json --badge b.json` prints the same URL.
+One file per badge, so the URL picks it. A second lightbend/config needs no second spec run: a step with `mode: java`, its `java-version`, and `badge-spec` set to the first step's `report` output puts the spec score it already has beside it. Every run's job summary shows its badge, drawn by shields.io from a URL of its own: that is how to see what the published one will look like before anything is published. `python3 ci/gate.py result.json --badge b.json` prints the same URL.
 
 The action commits it nowhere. To show it, serve the file where shields.io can read it. GitHub Pages does that without a commit: the measuring job hands the badges on as an artifact, and a job of its own on `main` deploys them.
 
@@ -165,18 +176,11 @@ jobs:
       - uses: actions/checkout@v7
       - run: make
       - uses: lejmr/zig-hocon/conformance@conformance-latest
-        id: spec
         with:
           command: ./ci/hocon-adapter.sh
+          mode: both
           min-percent: 0
-      - uses: lejmr/zig-hocon/conformance@conformance-latest
-        if: ${{ !cancelled() }}
-        with:
-          command: ./ci/hocon-adapter.sh
-          mode: java
-          min-percent: 0
-          badge: badges/hocon.json
-          badge-spec: ${{ steps.spec.outputs.report }}
+          badge: badges/hocon.json        # and badges/hocon.spec.json
       - uses: actions/upload-pages-artifact@v5
         if: ${{ !cancelled() }}           # a score that fell is a badge too
         with:
@@ -196,6 +200,7 @@ jobs:
 
 ```markdown
 ![HOCON conformance](https://img.shields.io/endpoint?url=https://<owner>.github.io/<repo>/hocon.json)
+![HOCON conformance, the specification alone](https://img.shields.io/endpoint?url=https://<owner>.github.io/<repo>/hocon.spec.json)
 ```
 
 This needs Pages set to "GitHub Actions" in the repository's settings, and it replaces what Pages served before: a repository that has a site there puts the badges into that site's build instead.

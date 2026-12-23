@@ -3,6 +3,7 @@
 #   - uses: lejmr/zig-hocon/conformance@conformance-latest
 #     with:
 #       command: ./ci/hocon-adapter.sh
+#       mode: both
 #
 # The suite, run.sh and the gate come from this directory at the ref named in
 # `uses:`, so the ref picks the suite version: conformance-v1.2.0 stays on one
@@ -25,10 +26,14 @@ inputs:
       into words as a shell would, so quote a path with spaces in it.
     required: true
   mode:
-    description: "`spec` to score against what HOCON requires, `java` against what lightbend/config does."
+    description: >-
+      `spec` to score against what HOCON requires, `java` against what
+      lightbend/config does, `both` for the two in one step: the spec run is
+      gated, as `baseline` and `min-percent` say, and the java run measured
+      beside it, in the summary, the `java-` outputs and the badge.
     default: spec
   java-version:
-    description: "With mode `java`: the lightbend/config release to score against, e.g. 1.4.9, or `main`. Empty: the suite's default."
+    description: "With mode `java` or `both`: the lightbend/config release to score against, e.g. 1.4.9, or `main`. Empty: the suite's default."
     default: ""
   only:
     description: Only the cases whose path contains this text, e.g. a section of the suite.
@@ -51,10 +56,10 @@ inputs:
     description: Where `command`, `baseline` and `report` are taken from.
     default: "."
   report:
-    description: "Where to write the JSON report. Empty: a file in the runner's temp directory."
+    description: "Where to write the JSON report. Empty: a file in the runner's temp directory. With mode `both`, the spec run's; the java run's goes beside it, `result.json` and `result.java.json`."
     default: ""
   badge:
-    description: "Where to write the score as a shields.io endpoint badge, `HOCON 1.0.0 | spec 97.3%`. Empty: beside the report."
+    description: "Where to write the score as a shields.io endpoint badge, `HOCON 1.0.0 | 97.3%`; with mode `both`, `HOCON 1.0.0 | java 84.6% · spec 97.3%`, and the spec alone beside it, `hocon.json` and `hocon.spec.json`. Empty: beside the report."
     default: ""
   badge-label:
     description: "The badge's left half; `{version}` is the suite's release. Empty: `HOCON {version}`."
@@ -83,14 +88,32 @@ outputs:
     description: With a baseline, the cases that failed there and pass now.
     value: ${{ steps.gate.outputs.improvements }}
   report:
-    description: The absolute path of the JSON report.
+    description: The absolute path of the JSON report; with mode `both`, the spec run's.
     value: ${{ steps.run.outputs.report }}
+  java-report:
+    description: With mode `both`, the absolute path of the java run's report.
+    value: ${{ steps.run.outputs.java-report }}
+  java-passed:
+    description: With mode `both`, the cases that passed against lightbend/config.
+    value: ${{ steps.gate.outputs.java-passed }}
+  java-total:
+    description: With mode `both`, the cases run against lightbend/config.
+    value: ${{ steps.gate.outputs.java-total }}
+  java-percent:
+    description: With mode `both`, the share that passed against lightbend/config, one decimal.
+    value: ${{ steps.gate.outputs.java-percent }}
+  java-failed:
+    description: With mode `both`, the cases that failed against lightbend/config, open questions left out.
+    value: ${{ steps.gate.outputs.java-failed }}
   suite-version:
     description: "The release of the suite that ran, e.g. 1.2.0: what @conformance-latest or @conformance-v1 stood for."
     value: ${{ steps.gate.outputs.suite-version }}
   badge:
     description: "The absolute path of the badge: published at a URL, https://img.shields.io/endpoint?url=<that URL> shows it."
     value: ${{ steps.gate.outputs.badge }}
+  spec-badge:
+    description: With mode `both`, the absolute path of the badge of the spec alone.
+    value: ${{ steps.gate.outputs.spec-badge }}
 
 runs:
   using: composite
@@ -114,28 +137,42 @@ runs:
         command -v python3 >/dev/null || { echo "::error title=HOCON conformance::the suite needs python3 on the runner"; exit 2; }
         [ -n "$COMMAND" ] || { echo "::error title=HOCON conformance::no command given"; exit 2; }
 
-        report=${REPORT:-${RUNNER_TEMP:-/tmp}/hocon-conformance.$MODE.json}
+        case "$MODE" in
+          spec|java|both) ;;
+          *) echo "::error title=HOCON conformance::mode must be spec, java or both, not '$MODE'"; exit 2 ;;
+        esac
+        # with both, the spec run is hocon-conformance.json, the java one .java.json beside it
+        case "$MODE" in both) first=spec name=hocon-conformance ;; *) first=$MODE name=hocon-conformance.$MODE ;; esac
+        report=${REPORT:-${RUNNER_TEMP:-/tmp}/$name.json}
         mkdir -p "$(dirname "$report")"
         report=$(cd "$(dirname "$report")" && pwd)/$(basename "$report")
 
-        # the adapter's words, then run.sh's options in front of them
-        eval "set -- $COMMAND"
-        set -- -- "$@"
-        [ -z "$VERSION" ] || set -- --version "$VERSION" "$@"
-        [ -z "$IMPL" ] || set -- --impl "$IMPL" "$@"
-        [ -z "$ONLY" ] || set -- --only "$ONLY" "$@"
-        case "$MODE" in
-          spec) set -- --spec "$@" ;;
-          java) if [ -n "$JAVA_VERSION" ]; then set -- --java-version "$JAVA_VERSION" "$@"; else set -- --java "$@"; fi ;;
-          *) echo "::error title=HOCON conformance::mode must be spec or java, not '$MODE'"; exit 2 ;;
-        esac
+        # run.sh in one mode, its report to a file
+        measure() {
+          bar=$1 out=$2
+          # the adapter's words, then run.sh's options in front of them
+          eval "set -- $COMMAND"
+          set -- -- "$@"
+          [ -z "$VERSION" ] || set -- --version "$VERSION" "$@"
+          [ -z "$IMPL" ] || set -- --impl "$IMPL" "$@"
+          [ -z "$ONLY" ] || set -- --only "$ONLY" "$@"
+          case "$bar" in
+            spec) set -- --spec "$@" ;;
+            java) if [ -n "$JAVA_VERSION" ]; then set -- --java-version "$JAVA_VERSION" "$@"; else set -- --java "$@"; fi ;;
+          esac
+          # 1 is run.sh saying a case failed, which the gate weighs; more is a crash
+          status=0
+          sh "$SUITE/run.sh" "$@" > "$out" || status=$?
+          [ "$status" -le 1 ] || { echo "::error title=HOCON conformance::run.sh stopped with exit $status"; exit "$status"; }
+          echo "report: $out"
+        }
 
-        # 1 is run.sh saying a case failed, which the gate weighs; more is a crash
-        status=0
-        sh "$SUITE/run.sh" "$@" > "$report" || status=$?
-        [ "$status" -le 1 ] || { echo "::error title=HOCON conformance::run.sh stopped with exit $status"; exit "$status"; }
+        measure "$first" "$report"
         echo "report=$report" >> "$GITHUB_OUTPUT"
-        echo "report: $report"
+        if [ "$MODE" = both ]; then
+          measure java "${report%.json}.java.json"
+          echo "java-report=${report%.json}.java.json" >> "$GITHUB_OUTPUT"
+        fi
 
     - id: gate
       shell: sh
@@ -143,6 +180,7 @@ runs:
       env:
         SUITE: ${{ github.action_path }}
         REPORT: ${{ steps.run.outputs.report }}
+        JAVA_REPORT: ${{ steps.run.outputs.java-report }}
         BASELINE: ${{ inputs.baseline }}
         MIN_PERCENT: ${{ inputs.min-percent }}
         BADGE: ${{ inputs.badge }}
@@ -161,4 +199,17 @@ runs:
         [ -z "$BADGE_SPEC" ] || set -- "$@" --badge-spec "$BADGE_SPEC"
         [ -z "$BASELINE" ] || set -- "$@" --baseline "$BASELINE"
         [ -z "$MIN_PERCENT" ] || set -- "$@" --min-percent "$MIN_PERCENT"
+        [ -n "$JAVA_REPORT" ] || exec python3 "$SUITE/ci/gate.py" "$@"
+
+        # mode both: the spec run is gated; the java run is measured beside it,
+        # and the badge carries the two
+        [ -z "$BADGE_SPEC" ] || { echo "::error title=HOCON conformance::badge-spec is for mode java: mode both puts its own spec run beside the java one"; exit 2; }
+        spec_badge=${badge%.json}.spec.json
+        echo "spec-badge=$spec_badge" >> "$GITHUB_OUTPUT"
+        status=0
+        python3 "$SUITE/ci/gate.py" "$@" --badge "$spec_badge" || status=$?
+        set -- "$JAVA_REPORT" --summary "$GITHUB_STEP_SUMMARY" --outputs "$GITHUB_OUTPUT" --outputs-prefix java- \
+          --min-percent 0 --badge "$badge" --badge-spec "$REPORT"
+        [ -z "$BADGE_LABEL" ] || set -- "$@" --badge-label "$BADGE_LABEL"
         python3 "$SUITE/ci/gate.py" "$@"
+        exit "$status"
