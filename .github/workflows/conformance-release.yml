@@ -22,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Suite version to release, e.g. 1.0.0"
+        description: "Suite version to release, e.g. 0.9.0"
         required: true
       dry_run:
         description: "Push nothing, release nothing"
@@ -90,12 +90,12 @@ jobs:
           In a GitHub Actions job, after your parser is built:
 
           \`\`\`yaml
-          - uses: lejmr/zig-hocon/conformance@conformance-v$VERSION
+          - uses: lejmr/zig-hocon/conformance@conformance-latest
             with:
               command: ./your-adapter.sh
           \`\`\`
 
-          \`@conformance-v$VERSION\` stays on this release, \`@conformance-v${VERSION%%.*}\` follows every ${VERSION%%.*}.x, \`@conformance-latest\` every release.
+          \`@conformance-latest\` follows every release, \`@conformance-v${VERSION%%.*}\` every ${VERSION%%.*}.x, \`@conformance-v$VERSION\` stays on this one.
 
           Anywhere else: \`hocon-conformance-$VERSION.tar.gz\` below, then \`sh hocon-conformance-$VERSION/run.sh --text -- ./your-adapter.sh\`. The [README](https://github.com/lejmr/zig-hocon/blob/conformance-v$VERSION/conformance/README.md) has the rest.
           EOF

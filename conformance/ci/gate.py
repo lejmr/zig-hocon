@@ -18,10 +18,10 @@ neither a pass nor a failure and never fails a job.
 --summary appends a Markdown report to FILE (a job summary), --outputs appends
 `name=value` lines (passed, total, percent, failed, regressions, improvements, suite-version)
 to FILE, each name after --outputs-prefix, and --annotations github prints a workflow command for each regression.
---badge writes FILE as a shields.io endpoint badge: `HOCON 1.0.0 | 97.3%`,
+--badge writes FILE as a shields.io endpoint badge: `HOCON 0.9.0 | 97.3%`,
 its label --badge-label, in which `{version}` is the suite's release. For a java
 run, --badge-spec SPEC puts the spec run SPEC beside it:
-`HOCON 1.0.0 | java 84.6% · spec 97.3%`. Served from a URL, it is a badge in a README:
+`HOCON 0.9.0 | java 84.6% · spec 97.3%`. Served from a URL, it is a badge in a README:
 https://img.shields.io/endpoint?url=<the URL of FILE>
 The same badge, drawn from its URL alone, is printed and shown in --summary:
 open it to see what the published one will look like.
@@ -190,9 +190,9 @@ def score_text(report):
 def badge(report, label=None, spec=None):
     """A shields.io endpoint badge of the score, the suite's release in the label.
 
-    A spec run: `HOCON 1.0.0 | 97.3%`, the spec being what the score means. A
-    java run: `HOCON 1.0.0 | java 84.6%`.
-    A java run with the spec run beside it (`spec`): `HOCON 1.0.0 | java 84.6% ·
+    A spec run: `HOCON 0.9.0 | 97.3%`, the spec being what the score means. A
+    java run: `HOCON 0.9.0 | java 84.6%`.
+    A java run with the spec run beside it (`spec`): `HOCON 0.9.0 | java 84.6% ·
     spec 97.3%`. A lightbend/config other than the release --java scores
     against by default is named: `java main 85.1%`, one badge per release, so a
     URL picks it. `{version}` in `label` is the suite's release, left out

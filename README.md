@@ -20,8 +20,8 @@
   <a href="#conformance">Conformance</a>
 </p>
 <p align="center">
-  <a href=".github/workflows/hocon-conformance.yml"><img src="https://img.shields.io/endpoint?url=https://lejmr.github.io/zig-hocon/zig-hocon.json" alt="Zig: HOCON conformance against lightbend/config and the specification"></a>
-  <a href=".github/workflows/hocon-conformance.yml"><img src="https://img.shields.io/endpoint?url=https://lejmr.github.io/zig-hocon/zig-hocon-python.json" alt="Python: HOCON conformance against lightbend/config and the specification"></a>
+  <a href=".github/workflows/hocon-conformance.yml"><img src="https://img.shields.io/endpoint?url=https://lejmr.github.io/zig-hocon/zig-hocon.json" alt="Zig: HOCON conformance against the specification"></a>
+  <a href=".github/workflows/hocon-conformance.yml"><img src="https://img.shields.io/endpoint?url=https://lejmr.github.io/zig-hocon/zig-hocon-python.json" alt="Python: HOCON conformance against the specification"></a>
 </p>
 
 **Beta**: the API can change before 1.0 ([CHANGELOG.md](CHANGELOG.md)).

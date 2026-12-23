@@ -6,8 +6,8 @@
 #       mode: both
 #
 # The suite, run.sh and the gate come from this directory at the ref named in
-# `uses:`, so the ref picks the suite version: conformance-v1.2.0 stays on one
-# release, conformance-v1 follows every 1.x, conformance-latest every release;
+# `uses:`, so the ref picks the suite version: conformance-v0.9.0 stays on one
+# release, conformance-v0 follows every 0.x, conformance-latest every release;
 # the output suite-version says which one ran. The step only measures: it
 # writes files on the runner and commits, pushes or publishes nothing.
 # conformance/README.md, "Run it in CI", has the inputs worked through.
@@ -59,13 +59,13 @@ inputs:
     description: "Where to write the JSON report. Empty: a file in the runner's temp directory. With mode `both`, the spec run's; the java run's goes beside it, `result.json` and `result.java.json`."
     default: ""
   badge:
-    description: "Where to write the score as a shields.io endpoint badge, `HOCON 1.0.0 | 97.3%`; with mode `both`, `HOCON 1.0.0 | java 84.6% · spec 97.3%`, and the spec alone beside it, `hocon.json` and `hocon.spec.json`. Empty: beside the report."
+    description: "Where to write the score as a shields.io endpoint badge, `HOCON 0.9.0 | 97.3%`; with mode `both`, `HOCON 0.9.0 | java 84.6% · spec 97.3%`, and the spec alone beside it, `hocon.json` and `hocon.spec.json`. Empty: beside the report."
     default: ""
   badge-label:
     description: "The badge's left half; `{version}` is the suite's release. Empty: `HOCON {version}`."
     default: ""
   badge-spec:
-    description: "With mode `java`: the report of a spec run, e.g. that step's `report` output, put beside this run in the badge: `HOCON 1.0.0 | java 84.6% · spec 97.3%`."
+    description: "With mode `java`: the report of a spec run, e.g. that step's `report` output, put beside this run in the badge: `HOCON 0.9.0 | java 84.6% · spec 97.3%`."
     default: ""
 
 outputs:
@@ -106,7 +106,7 @@ outputs:
     description: With mode `both`, the cases that failed against lightbend/config, open questions left out.
     value: ${{ steps.gate.outputs.java-failed }}
   suite-version:
-    description: "The release of the suite that ran, e.g. 1.2.0: what @conformance-latest or @conformance-v1 stood for."
+    description: "The release of the suite that ran, e.g. 0.9.0: what @conformance-latest or @conformance-v0 stood for."
     value: ${{ steps.gate.outputs.suite-version }}
   badge:
     description: "The absolute path of the badge: published at a URL, https://img.shields.io/endpoint?url=<that URL> shows it."

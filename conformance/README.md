@@ -63,7 +63,7 @@ python3 ../zig-hocon/conformance/ci/github-init.py                              
 python3 ../zig-hocon/conformance/ci/github-init.py --build "make" -- ./ci/hocon-adapter.sh
 ```
 
-`--build` is the command that builds or installs your parser in CI. The second line writes `.github/workflows/hocon-conformance.yml`, one step that scores the parser against the spec and against lightbend/config (`mode: both`), and measures `ci/hocon-conformance.spec.json`, the baseline: the job fails only on a case that passed there and fails now, and its summary shows both scores. It runs on `@conformance-latest`; `--version 1.0.0` names a release instead. A file that is there already stays, unless `--force`.
+`--build` is the command that builds or installs your parser in CI. The second line writes `.github/workflows/hocon-conformance.yml`, one step that scores the parser against the spec and against lightbend/config (`mode: both`), and measures `ci/hocon-conformance.spec.json`, the baseline: the job fails only on a case that passed there and fails now, and its summary shows both scores. It runs on `@conformance-latest`; `--version 0.9.0` names a release instead. A file that is there already stays, unless `--force`.
 
 Written by hand, with more of the inputs:
 
@@ -146,24 +146,24 @@ The ref after `@` picks the suite, pinned or not:
 
 | ref | runs |
 |---|---|
-| `@conformance-v1.0.0` | that release: the same cases on every run, so a baseline stays comparable |
-| `@conformance-v1` | the newest 1.x: new cases as they are released, nothing that changes what a case expects |
+| `@conformance-v0.9.0` | that release: the same cases on every run, so a baseline stays comparable |
+| `@conformance-v0` | the newest 0.x; from 1.0 on, `@conformance-v1` is the newest 1.x: new cases as they are released, nothing that changes what a case expects |
 | `@conformance-latest` | the newest release, a new major one included |
 | `@<commit>` | the strictest pin: a tag can be moved, a commit cannot |
 
-`suite-version` and the report's `suite_version` say which release a floating ref stood for. A `baseline` works with any of them, whichever release measured it: a case it does not have never fails the job. The one thing `@conformance-latest` can bring is a new major release that changes what a case expects ([Versions](#versions)), and a job that goes red without a change of yours; measure the baseline again then, or pin a release and choose when.
+`suite-version` and the report's `suite_version` say which release a floating ref stood for. A `baseline` works with any of them, whichever release measured it: a case it does not have never fails the job. The one thing `@conformance-latest` can bring is a release that changes what a case expects ([Versions](#versions)), and a job that goes red without a change of yours; measure the baseline again then, or pin a release and choose when.
 
 ### Any other CI
 
 The tarball of a release holds the same runner and gate. Pinned:
 
 ```sh
-curl -fsSL https://github.com/lejmr/zig-hocon/releases/download/conformance-v1.0.0/hocon-conformance-1.0.0.tar.gz | tar xz
-sh hocon-conformance-1.0.0/run.sh -- ./ci/hocon-adapter.sh > result.json || [ $? -eq 1 ]
-python3 hocon-conformance-1.0.0/ci/gate.py result.json --baseline ci/hocon-conformance.spec.json
+curl -fsSL https://github.com/lejmr/zig-hocon/releases/download/conformance-v0.9.0/hocon-conformance-0.9.0.tar.gz | tar xz
+sh hocon-conformance-0.9.0/run.sh -- ./ci/hocon-adapter.sh > result.json || [ $? -eq 1 ]
+python3 hocon-conformance-0.9.0/ci/gate.py result.json --baseline ci/hocon-conformance.spec.json
 ```
 
-The newest release, from the repository at the tag `conformance-latest` (or `conformance-v1`):
+The newest release, from the repository at the tag `conformance-latest` (or `conformance-v0`):
 
 ```sh
 mkdir hocon && curl -fsSL https://github.com/lejmr/zig-hocon/archive/refs/tags/conformance-latest.tar.gz | tar xz -C hocon --strip-components=1
@@ -179,10 +179,10 @@ The action writes the score as a [shields.io](https://shields.io) badge, a small
 
 | badge | from |
 |---|---|
-| `HOCON 1.0.0 \| java 84.6% · spec 97.3%` | `mode: both` |
-| `HOCON 1.0.0 \| java main 85.1% · spec 97.3%` | the same with `java-version: main` |
-| `HOCON 1.0.0 \| 97.3%` | `mode: spec`, and `mode: both` beside the first: the spec is what the score means |
-| `HOCON 1.0.0 \| java 84.6%` | `mode: java` |
+| `HOCON 0.9.0 \| java 84.6% · spec 97.3%` | `mode: both` |
+| `HOCON 0.9.0 \| java main 85.1% · spec 97.3%` | the same with `java-version: main` |
+| `HOCON 0.9.0 \| 97.3%` | `mode: spec`, and `mode: both` beside the first: the spec is what the score means |
+| `HOCON 0.9.0 \| java 84.6%` | `mode: java` |
 
 One file per badge, so the URL picks it. A second lightbend/config needs no second spec run: a step with `mode: java`, its `java-version`, and `badge-spec` set to the first step's `report` output puts the spec score it already has beside it. Every run's job summary shows its badge, drawn by shields.io from a URL of its own: that is how to see what the published one will look like before anything is published. `python3 ci/gate.py result.json --badge b.json` prints the same URL.
 
@@ -225,7 +225,7 @@ jobs:
 
 This needs Pages set to "GitHub Actions" in the repository's settings, and it replaces what Pages served before: a repository that has a site there puts the badges into that site's build instead.
 
-zig-hocon runs it this way itself, on `@conformance-latest`, for its CLI and its Python package, against lightbend/config 1.4.9 and main, and the spec alone (`zig-hocon.spec.json`): [hocon-conformance.yml](../.github/workflows/hocon-conformance.yml), and the badges at the top of [its README](../README.md).
+zig-hocon runs it this way itself, on `@conformance-latest`, for its CLI and its Python package, against the spec: [hocon-conformance.yml](../.github/workflows/hocon-conformance.yml), and the badges at the top of [its README](../README.md).
 
 ## Versions
 
@@ -234,6 +234,8 @@ A version of the suite says what a run of the same parser can do to its score:
 - **patch** (1.0.0 → 1.0.1): nothing a run scores changes. Wording, a `why`, the documents, a fix to the runner that no verdict depends on.
 - **minor** (1.0 → 1.1): new cases, new options for `run.sh` and the action, new fields in the report, and an `also_valid` that admits another answer. A passing case keeps passing; a baseline still compares.
 - **major** (1 → 2): an existing case expects something else, or is renamed or removed; an option, an input or a field of the report changes or goes; the adapter's contract changes. A score can move either way and a baseline should be measured again.
+
+Until 1.0.0 the suite is still settling: a 0.x minor release (0.9 → 0.10) may do what a major one does, and CHANGELOG.md says when it did.
 
 `suite_version` in a report names the release it was scored against, and `suite_digest` the exact cases. CHANGELOG.md has what each release changed.
 
