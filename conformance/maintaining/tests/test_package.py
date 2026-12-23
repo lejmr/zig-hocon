@@ -64,9 +64,15 @@ def report_of(passed, failed, mode="spec", extra=None):
     return report
 
 
+def temp_dir():
+    """A new directory by its real path: macOS's /var is a symlink, and the action
+    reports where it ended up."""
+    return pathlib.Path(tempfile.mkdtemp()).resolve()
+
+
 class RunSh(unittest.TestCase):
     def setUp(self):
-        self.tmp = pathlib.Path(tempfile.mkdtemp())
+        self.tmp = temp_dir()
         self.addCleanup(shutil.rmtree, self.tmp)
 
     def script(self, body):
@@ -130,7 +136,7 @@ class RunSh(unittest.TestCase):
 
 class Gate(unittest.TestCase):
     def setUp(self):
-        self.tmp = pathlib.Path(tempfile.mkdtemp())
+        self.tmp = temp_dir()
         self.addCleanup(shutil.rmtree, self.tmp)
 
     def gate(self, report, *args, baseline=None):
@@ -274,7 +280,7 @@ class Action(unittest.TestCase):
     environment, GITHUB_OUTPUT and GITHUB_STEP_SUMMARY files."""
 
     def setUp(self):
-        self.tmp = pathlib.Path(tempfile.mkdtemp())
+        self.tmp = temp_dir()
         self.addCleanup(shutil.rmtree, self.tmp)
         self.steps = action_steps()
         self.adapter = self.tmp / "my adapter.sh"
@@ -389,7 +395,7 @@ class GithubInit(unittest.TestCase):
     measured baseline, on @conformance-latest or a given release."""
 
     def setUp(self):
-        self.tmp = pathlib.Path(tempfile.mkdtemp())
+        self.tmp = temp_dir()
         self.addCleanup(shutil.rmtree, self.tmp)
 
     def init(self, *args):
@@ -433,7 +439,7 @@ class GithubInit(unittest.TestCase):
 
 class Release(unittest.TestCase):
     def setUp(self):
-        self.tmp = pathlib.Path(tempfile.mkdtemp())
+        self.tmp = temp_dir()
         self.addCleanup(shutil.rmtree, self.tmp)
 
     def release(self, *args):
