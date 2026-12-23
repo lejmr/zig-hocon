@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -67,6 +68,45 @@ class RunSh(unittest.TestCase):
     def setUp(self):
         self.tmp = pathlib.Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
+
+    def script(self, body):
+        path = self.tmp / "parser.sh"
+        path.write_text("#!/bin/sh\n" + body + "\n")
+        path.chmod(0o755)
+        return str(path)
+
+    def test_a_parser_that_hangs_is_stopped_and_fails(self):
+        # what it started is stopped too, or the run would wait for it; and a
+        # hang is no rejection: reject/001 fails
+        hang = self.script('case "$1" in *reject*) sleep 60 & wait ;; *) echo \'{"a":1}\' ;; esac')
+        started = time.monotonic()
+        status, report, err = run_sh("--timeout", "1", "--", hang, suite=fixture_suite(self.tmp))
+        self.assertEqual(status, 1)
+        self.assertEqual([(f["case"], f["got"]) for f in report["failures"] if "open_question" not in f],
+                         [("reject/001-unclosed.conf", "timed out after 1 s")])
+        self.assertIn("stopped after 1 s: reject/001-unclosed.conf", err)
+        self.assertLess(time.monotonic() - started, 30)
+        self.assertEqual(run_sh("--timeout", "soon", "--", "true")[0], 1)
+
+    def test_a_parser_that_does_not_run_has_no_score(self):
+        suite = fixture_suite(self.tmp)
+        status, report, err = run_sh("--", "./no-such-parser", suite=suite)
+        self.assertEqual((status, report), (2, None))
+        self.assertIn("the command does not run", err)
+        for command in ("false", "true"):
+            status, _, err = run_sh("--", command, suite=suite)
+            self.assertEqual(status, 2, command)
+            self.assertIn("JSON for none of the 3 cases", err)
+        # one case a real parser may well reject: that is a score
+        self.assertEqual(run_sh("--only", "parse/", "--", "false", suite=suite)[0], 1)
+
+    def test_help_has_every_option(self):
+        out = subprocess.run(["sh", str(PACKAGE / "run.sh"), "--help"], capture_output=True, text=True).stdout
+        for option in ("--java-version", "--timeout", "--only", "--text", "Exits 0"):
+            self.assertIn(option, out)
+        self.assertNotIn("set -eu", out)
+        out = subprocess.run(GATE + ["--help"], capture_output=True, text=True).stdout
+        self.assertIn("fewer than N % of the cases pass", out)
 
     def test_scores_a_fixture_suite(self):
         status, report, _ = run_sh("--", *ORACLE, suite=fixture_suite(self.tmp))

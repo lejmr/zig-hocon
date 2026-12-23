@@ -29,7 +29,7 @@ case "$1" in
 esac
 
 # pyhocon loops forever on some hidden-substitution inputs; a hang counts as a
-# rejection. ponytail: perl alarm, since macOS ships no timeout(1)
-out=$(printf '%s\n' "$line" | perl -e 'alarm 30; exec @ARGV' "$ORACLE")
+# rejection, before run.sh's own limit fails it. ponytail: perl alarm, since macOS ships no timeout(1)
+out=$(printf '%s\n' "$line" | perl -e 'alarm 20; exec @ARGV' "$ORACLE")
 case "$out" in ERROR*) printf '%s\n' "$out" >&2; exit 1 ;; esac
 printf '%s\n' "$out"

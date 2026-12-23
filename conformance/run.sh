@@ -28,7 +28,17 @@
 # A case that includes other files is a directory: you are handed
 # <case>/main.conf and its includes sit beside it, so resolve them relative to
 # the file. A case that needs environment variables gets them set in your
-# command's environment before it runs.
+# command's environment before it runs. Besides those your command gets PATH and
+# HOME and nothing else, so the shell this runs in cannot change a score: what
+# it needs beyond that, a PYTHONPATH say, it sets itself.
+#
+# A case your command does not finish in 30 seconds (--timeout) is stopped and
+# fails, also where the input should be rejected.
+#
+# Exits 0 when every case passes, 1 when one fails, 2 when the command does not
+# run: it is not found, or in a run of the whole suite it prints JSON for none
+# of the cases that have a value. That is no score, though every case that must
+# be rejected would count as passed.
 #
 # Modes:
 #   --spec (default)  score against what the HOCON specification requires
@@ -43,12 +53,14 @@ set -eu
 MODE=spec
 JAVA_VERSION=1.4.9
 FORMAT=json
+TIMEOUT=30
 ONLY=
 IMPL=
 VERSION=
 DIR=$(cd "$(dirname "$0")" && pwd)/suite
 
-usage() { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+# the comment this file starts with
+usage() { sed -n '2,/^set -eu/p' "$0" | sed -e '$d' -e 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -58,6 +70,7 @@ while [ $# -gt 0 ]; do
         --java-version) MODE=java; JAVA_VERSION=$2; shift 2 ;;
         --only) ONLY=$2; shift 2 ;;
         --text) FORMAT=text; shift ;;
+        --timeout) TIMEOUT=$2; shift 2 ;;
         --impl) IMPL=$2; shift 2 ;;
         --version) VERSION=$2; shift 2 ;;
         --dir)  DIR=$2; shift 2 ;;
@@ -69,6 +82,7 @@ done
 
 [ $# -gt 0 ] || { echo "no command given" >&2; usage 1 >&2; }
 case "$MODE" in spec|java) ;; *) echo "mode must be spec or java" >&2; exit 1 ;; esac
+case "$TIMEOUT" in ''|*[!0-9]*|0) echo "--timeout takes whole seconds, 1 or more" >&2; exit 1 ;; esac
 [ -d "$DIR" ] || { echo "no suite at $DIR" >&2; exit 1; }
 
 # the last word names the thing better than the first: `oracle.sh hocon-py` is
@@ -81,7 +95,28 @@ for word in "$@"; do :; done
 # Results go to a temp file as NUL-delimited records, so a config file containing
 # newlines or quotes cannot corrupt the stream.
 RESULTS=$(mktemp)
-trap 'rm -f "$RESULTS"' EXIT INT TERM
+trap 'rm -f "$RESULTS" "$RESULTS.timeout"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# Runs a command with a time limit, and stops all it started when that is up:
+# macOS ships no timeout(1). Leaves <marker> behind when it had to.
+LIMITED='import os, signal, sys
+seconds, marker, command = int(sys.argv[1]), sys.argv[2], sys.argv[3:]
+pid = os.fork()
+if pid == 0:
+    os.setsid()
+    os.execvp(command[0], command)
+def stop(number, _):
+    if number == signal.SIGALRM: open(marker, "w").close()
+    try: os.killpg(pid, signal.SIGKILL)
+    except OSError: os.kill(pid, signal.SIGKILL)
+    os._exit(124 if number == signal.SIGALRM else 128 + number)
+for number in (signal.SIGALRM, signal.SIGINT, signal.SIGTERM): signal.signal(number, stop)
+signal.alarm(seconds)
+status = os.waitpid(pid, 0)[1]
+os._exit(os.WEXITSTATUS(status) if os.WIFEXITED(status) else 128 + os.WTERMSIG(status))'
+count=0
 
 # A case is <name>.conf beside <name>.json, or <name>/main.conf beside main.json;
 # any other .conf inside such a directory is a fixture the case includes.
@@ -110,13 +145,25 @@ for k, v in json.load(open(sys.argv[1])).get("env", {}).items():
             run_file=$(python3 -c 'import pathlib, sys; sys.path.insert(0, sys.argv[1]); import suite; print(suite.materialize(pathlib.Path(sys.argv[2]), cleanup=False))' "$DIR/../maintaining" "$case_file")
         fi ;;
     esac
-    if out=$(env -i PATH="$PATH" HOME="$HOME" ${HOCON_BIN:+HOCON_BIN="$HOCON_BIN"} ${HOCON_JAVA_VERSION:+HOCON_JAVA_VERSION="$HOCON_JAVA_VERSION"} \
+    if out=$(python3 -IS -c "$LIMITED" "$TIMEOUT" "$RESULTS.timeout" env -i PATH="$PATH" HOME="$HOME" ${HOCON_BIN:+HOCON_BIN="$HOCON_BIN"} ${HOCON_JAVA_VERSION:+HOCON_JAVA_VERSION="$HOCON_JAVA_VERSION"} \
         $vars "$@" "$run_file" 2>/dev/null); then status=0; else status=$?; fi
     [ "$run_file" = "$case_file" ] || rm -rf "$(dirname "$run_file")"
+    case "$status" in 126|127)
+        echo "the command does not run, exit $status is the shell not finding it or a program it calls. Try it by hand:" >&2
+        echo "  $* $case_file" >&2
+        exit 2 ;;
+    esac
+    if [ -f "$RESULTS.timeout" ]; then
+        rm -f "$RESULTS.timeout"
+        status=timeout
+        echo "stopped after $TIMEOUT s: ${case_file#"$DIR"/}" >&2
+    fi
+    count=$((count + 1))
+    [ $((count % 100)) -ne 0 ] || echo "$count cases run" >&2
     printf '%s\037%s\037%s\036' "$case_file" "$status" "$out" >> "$RESULTS"
 done
 
-COMMAND="$*" MODE="$MODE" JAVA_VERSION="$JAVA_VERSION" FORMAT="$FORMAT" RESULTS="$RESULTS" DIR="$DIR" IMPL="$IMPL" VERSION="$VERSION" \
+COMMAND="$*" ONLY="$ONLY" TIMEOUT="$TIMEOUT" MODE="$MODE" JAVA_VERSION="$JAVA_VERSION" FORMAT="$FORMAT" RESULTS="$RESULTS" DIR="$DIR" IMPL="$IMPL" VERSION="$VERSION" \
   RAN_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ) python3 - <<'PY'
 import hashlib, json, os, pathlib, re, sys
 
@@ -147,7 +194,9 @@ def same(got, want):
 
 records = [r for r in pathlib.Path(os.environ["RESULTS"]).read_text(errors="replace").split("\036") if r]
 
+timed_out = "timed out after {} s".format(os.environ["TIMEOUT"])
 sections, failures, verdicts, outputs, passed = {}, [], {}, {}, 0
+values, answered, unanswered = 0, 0, None  # cases with a value to print, and those it printed JSON for
 for record in records:
     path, status, out = record.split("\037", 2)
     case = pathlib.Path(path)
@@ -171,13 +220,17 @@ for record in records:
     else:
         want, rejects, also = meta.get("expect"), "error" in meta, meta.get("also_valid", [])
 
-    if rejects:
+    values += not rejects
+    if status == "timeout":
+        ok, got = False, timed_out
+    elif rejects:
         ok, got = status != "0", ("rejected" if status != "0" else out.strip())
     elif status != "0":
         ok, got = "rejected" in also, "rejected (exit {})".format(status)
     else:
         try:
             got_value = json.loads(out)
+            answered += 1
             ok, got = any(same(got_value, w) for w in [want] + also), got_value
         except json.JSONDecodeError:
             ok, got = False, out.strip()[:200]
@@ -189,11 +242,13 @@ for record in records:
     # and the headline number must agree with the per-case verdict
     if "review" in meta:
         ok = False
+    if not rejects and unanswered is None:
+        unanswered = rel
     verdicts[rel] = "open" if "review" in meta else "pass" if ok else "fail"
     # the contested rows are worth keeping verbatim: a report wants to show what
     # each implementation actually did, not only whether it agreed
     if "java" in meta or "review" in meta:
-        outputs[rel] = "rejected" if status != "0" else out.strip()
+        outputs[rel] = timed_out if status == "timeout" else "rejected" if status != "0" else out.strip()
     tally = sections.setdefault(name, {"total": 0, "passed": 0})
     tally["total"] += 1
     tally["passed"] += ok
@@ -267,5 +322,10 @@ else:
     if not failing:
         print("\n  everything this suite can check, checks out")
 
+if values and not answered and not os.environ["ONLY"]:
+    sys.stdout.flush()
+    sys.exit(print("the command printed JSON for none of the {} cases that have a value: it does not run, or prints something else. "
+                   "What passed are inputs it should reject. Try it by hand:\n  {} {}".format(
+                       values, os.environ["COMMAND"], root / unanswered), file=sys.stderr) or 2)
 sys.exit(0 if not any("open_question" not in f for f in failures) else 1)
 PY

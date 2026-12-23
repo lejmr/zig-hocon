@@ -32,6 +32,7 @@ Needs python3 (3.8 or later) and nothing else: the same gate serves any CI.
 
 import argparse
 import json
+import os
 import sys
 import urllib.parse
 
@@ -231,7 +232,7 @@ def escape_annotation(text):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("report")
     p.add_argument("--baseline")
     p.add_argument("--min-percent", type=float)
@@ -274,6 +275,7 @@ def main(argv=None):
                                 ("suite-version", report.get("suite_version", "unknown"))):
                 f.write("{}{}={}\n".format(args.outputs_prefix, name, value))
     if args.badge:
+        os.makedirs(os.path.dirname(args.badge) or ".", exist_ok=True)
         with open(args.badge, "w", encoding="utf-8") as f:
             json.dump(the_badge, f)
             f.write("\n")

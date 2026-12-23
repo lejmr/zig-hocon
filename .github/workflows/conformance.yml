@@ -28,8 +28,8 @@ jobs:
       - run: python3 -m unittest discover -s conformance/maintaining/tests -v
 
   # The action as someone else's workflow uses it, on zig-hocon: both bars
-  # against the results committed in conformance/reports, and a parser that
-  # rejects everything, which must fail the step.
+  # against the results committed in conformance/reports, a parser that got
+  # worse and one that does not run, which must both fail the step.
   action:
     runs-on: ubuntu-latest
     steps:
@@ -60,21 +60,34 @@ jobs:
           BADGE: ${{ steps.spec.outputs.badge }}
         run: |
           cat "$BADGE"
-          python3 -c 'import json, sys; b = json.load(open(sys.argv[1])); sys.exit(b["message"] != "100% spec")' "$BADGE"
+          python3 -c 'import json, sys; b = json.load(open(sys.argv[1])); sys.exit(b["message"] != "100%")' "$BADGE"
 
-      - name: A parser that rejects everything
+      - name: A parser that got worse
         id: broken
         continue-on-error: true
         uses: ./conformance
         with:
-          command: "false"
+          command: python3 conformance/maintaining/tests/oracle.py --fail duplicate-keys
           baseline: conformance/reports/zig-hocon.spec.json
 
-      - name: … fails the step, with every case a regression
+      - name: … fails the step, with those cases as regressions
         env:
           OUTCOME: ${{ steps.broken.outcome }}
           REGRESSIONS: ${{ steps.broken.outputs.regressions }}
-          PASSED: ${{ steps.broken.outputs.passed }}
+          FAILED: ${{ steps.broken.outputs.failed }}
         run: |
-          echo "outcome $OUTCOME, $REGRESSIONS regressions, $PASSED passed"
-          test "$OUTCOME" = failure && test "$REGRESSIONS" -gt 500 && test "$PASSED" -eq 0
+          echo "outcome $OUTCOME, $REGRESSIONS regressions, $FAILED failed"
+          test "$OUTCOME" = failure && test "$REGRESSIONS" -gt 5 && test "$REGRESSIONS" -eq "$FAILED"
+
+      - name: A parser that does not run
+        id: missing
+        continue-on-error: true
+        uses: ./conformance
+        with:
+          command: ./no-such-parser
+          min-percent: 0
+
+      - name: … fails the step, whatever the score asked for
+        env:
+          OUTCOME: ${{ steps.missing.outcome }}
+        run: test "$OUTCOME" = failure

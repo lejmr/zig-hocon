@@ -163,7 +163,7 @@ runs:
           # 1 is run.sh saying a case failed, which the gate weighs; more is a crash
           status=0
           sh "$SUITE/run.sh" "$@" > "$out" || status=$?
-          [ "$status" -le 1 ] || { echo "::error title=HOCON conformance::run.sh stopped with exit $status"; exit "$status"; }
+          [ "$status" -le 1 ] || { echo "::error title=HOCON conformance::run.sh stopped with exit $status, the log above says why"; exit "$status"; }
           echo "report: $out"
         }
 
