@@ -2,7 +2,7 @@
 
 What changed for someone running the HOCON conformance suite on their parser: the cases, `run.sh`, the report it prints and the GitHub Action. The suite is released apart from zig-hocon, as `conformance-vX.Y.Z`; README.md, "Versions", says what a major, a minor and a patch release may change.
 
-## [Unreleased]
+## [0.9.0] - 2026-12-24
 
 ### Added
 
