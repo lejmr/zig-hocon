@@ -1,0 +1,63 @@
+# The toolchain and the everyday commands, in one place for a laptop and for CI.
+#
+#   mise install            # Zig, Python and uv at the versions below
+#   mise run test           # what CI's test job runs
+#   mise tasks              # everything else
+#
+# CI reads this file through jdx/mise-action, so a version changed here is the
+# version every workflow builds with. The wheel tests are the one exception:
+# they cover Python 3.10 to 3.15, PyPy and free-threading, and get each through uv.
+
+[tools]
+zig = "0.16.0"
+python = "3.12"
+uv = "0.13.15"
+
+[tasks.fmt]
+description = "Check the formatting, as CI does"
+run = "zig fmt --check ."
+
+[tasks.build]
+description = "The library, the hocon CLI and libhocon into zig-out/"
+run = "zig build"
+
+[tasks.test]
+description = "The Zig tests and the C API's tests through the C compiler"
+run = "zig build test"
+
+[tasks.test-python]
+description = "The Python package's tests at 100 % coverage"
+run = "zig build test-python"
+
+[tasks.wheels]
+description = "Every wheel, cross-compiled into zig-out/wheels/"
+run = "zig build wheels"
+
+[tasks.hooks]
+description = "Use tools/hooks, which keep zig-hocon's conformance results current (once per clone)"
+run = "git config core.hooksPath tools/hooks"
+
+[tasks."conformance"]
+description = "zig-hocon against the conformance suite, read as text"
+depends = ["build"]
+usage = 'flag "--java" help="Against lightbend/config, where zig-hocon departs from it on purpose"'
+run = """
+if [ "${usage_java:-false}" = true ]; then
+  conformance/run.sh --text --java -- conformance/adapters/zig-hocon.sh || [ $? -eq 1 ]
+else
+  conformance/run.sh --text --spec -- conformance/adapters/zig-hocon.sh
+fi
+"""
+
+[tasks."conformance:report"]
+description = "Re-render conformance/report.html and the table in conformance/README.md from conformance/reports/"
+run = "python3 conformance/maintaining/report.py"
+
+[tasks."conformance:test"]
+description = "The conformance package's own tests: run.sh, the CI gate and the release tarball"
+run = "python3 -m unittest discover -s conformance/maintaining/tests"
+
+[tasks."conformance:dist"]
+description = "The conformance package as a release would ship it, into dist/"
+usage = 'arg "[version]" default="0.0.0-dev" help="The version the tarball is named after"'
+run = 'sh conformance/maintaining/release.sh --dist "$usage_version" dist'

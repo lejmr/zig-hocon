@@ -1,0 +1,95 @@
+name: Conformance suite
+
+# The suite as the package it is released as: run.sh, the CI gate, the
+# release tarball and the GitHub Action, on every change to them.
+# conformance-release.yml runs it before it tags anything.
+on:
+  push:
+    branches: [main]
+    paths: ["conformance/**", ".github/workflows/conformance.yml"]
+  pull_request:
+    paths: ["conformance/**", ".github/workflows/conformance.yml"]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  # The package's own tests, on the python3 each runner has: the suite
+  # promises a POSIX shell and python3, nothing it would install.
+  # macOS on Intel: nothing here is compiled, so the architecture says nothing,
+  # and a release waits for this job, which the arm64 runners' queue can cancel.
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m unittest discover -s conformance/maintaining/tests -v
+
+  # The action as someone else's workflow uses it, on zig-hocon: both bars
+  # against the results committed in conformance/reports, a parser that got
+  # worse and one that does not run, which must both fail the step.
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: zig
+      - run: zig build
+
+      - name: Against the spec
+        id: spec
+        uses: ./conformance
+        with:
+          command: conformance/adapters/zig-hocon.sh
+          implementation: zig-hocon
+          baseline: conformance/reports/zig-hocon.spec.json
+
+      - name: Against lightbend/config
+        uses: ./conformance
+        with:
+          command: conformance/adapters/zig-hocon.sh
+          implementation: zig-hocon
+          mode: java
+          baseline: conformance/reports/zig-hocon.java.json
+
+      - name: The spec run wrote its badge
+        env:
+          BADGE: ${{ steps.spec.outputs.badge }}
+        run: |
+          cat "$BADGE"
+          python3 -c 'import json, sys; b = json.load(open(sys.argv[1])); sys.exit(b["message"] != "100%")' "$BADGE"
+
+      - name: A parser that got worse
+        id: broken
+        continue-on-error: true
+        uses: ./conformance
+        with:
+          command: python3 conformance/maintaining/tests/oracle.py --fail duplicate-keys
+          baseline: conformance/reports/zig-hocon.spec.json
+
+      - name: … fails the step, with those cases as regressions
+        env:
+          OUTCOME: ${{ steps.broken.outcome }}
+          REGRESSIONS: ${{ steps.broken.outputs.regressions }}
+          FAILED: ${{ steps.broken.outputs.failed }}
+        run: |
+          echo "outcome $OUTCOME, $REGRESSIONS regressions, $FAILED failed"
+          test "$OUTCOME" = failure && test "$REGRESSIONS" -gt 5 && test "$REGRESSIONS" -eq "$FAILED"
+
+      - name: A parser that does not run
+        id: missing
+        continue-on-error: true
+        uses: ./conformance
+        with:
+          command: ./no-such-parser
+          min-percent: 0
+
+      - name: … fails the step, whatever the score asked for
+        env:
+          OUTCOME: ${{ steps.missing.outcome }}
+        run: test "$OUTCOME" = failure

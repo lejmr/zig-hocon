@@ -1,6 +1,6 @@
 # HOCON conformance suite
 
-Every case here is one sentence of the [HOCON specification](../spec/HOCON.md), written as a config file and the value it must produce. The suite is data, not code: a runner in any language is a directory walk and a JSON compare.
+Every case here is one sentence of the [HOCON specification](https://github.com/lejmr/zig-hocon/blob/main/spec/HOCON.md), written as a config file and the value it must produce. The suite is data, not code: a runner in any language is a directory walk and a JSON compare.
 
 ## What is in here
 
@@ -8,34 +8,236 @@ Every case here is one sentence of the [HOCON specification](../spec/HOCON.md), 
 suite/        the cases — one directory per heading of the specification
 run.sh        point your parser at the suite, get a result out
 adapters/     ten-line shims; example.sh is the one to copy
+action.yml    the GitHub Action: the suite as a step of your CI
+ci/           gate.py, the pass-or-fail of a CI job, for any CI
 reports/      results we publish, one file per implementation and mode
 maintaining/  how the suite is built and kept honest — you can ignore this
+VERSION       the release this is; CHANGELOG.md says what each one changed
 ```
+
+The suite is released on its own, apart from zig-hocon: a release is a tag `conformance-vX.Y.Z`, followed by `conformance-vX` and `conformance-latest`, and [a GitHub release](https://github.com/lejmr/zig-hocon/releases) with `hocon-conformance-X.Y.Z.tar.gz`, which holds everything above but `reports/`.
 
 ## Check your implementation
 
+In your parser's repository, with this one checked out beside it:
+
 ```sh
-cp conformance/adapters/example.sh my-adapter.sh   # ~10 lines, edit one of them
-conformance/run.sh --text -- ./my-adapter.sh       # read the result
-conformance/run.sh -- ./my-adapter.sh > result.json
+git clone --depth 1 https://github.com/lejmr/zig-hocon ../zig-hocon
+mkdir -p ci && cp ../zig-hocon/conformance/adapters/example.sh ci/hocon-adapter.sh   # ~10 lines, edit one of them
+../zig-hocon/conformance/run.sh --text -- ./ci/hocon-adapter.sh                      # read the result
+../zig-hocon/conformance/run.sh -- ./ci/hocon-adapter.sh > result.json               # or keep it
 ```
+
+The same adapter goes into your CI, [below](#run-it-in-ci), so do this first: what works here works there.
 
 Needs a POSIX shell and python3. Nothing else, and nothing from outside this directory — the suite travels on its own.
 
 Your adapter is called with one argument, the path to a `.conf` file. It prints the parsed config as compact JSON and exits 0, or exits non-zero to reject the input. Substitutions must be resolved; key order and JSON whitespace do not matter; stderr is yours.
 
+- **How long it takes.** The adapter is started once for each of the 589 cases, so a run is 589 times what your parser takes to start: seconds for a binary, two minutes for a Python package. A line on stderr counts every hundred.
+- **A parser that hangs.** A case not finished in 30 seconds is stopped, named on stderr, and fails, also where the input should be rejected. `--timeout 60` gives it a minute.
+- **An adapter that does not run.** When the command is not found, or a run of the whole suite gets JSON out of it for no case at all, `run.sh` says so and exits 2. That is no score: a parser that rejects everything would "pass" the 131 cases that must be rejected.
+- **The environment.** The adapter gets `PATH`, `HOME` and what the case sets, nothing else, so your shell cannot change a score. What it needs beyond that, a `PYTHONPATH` say, it sets itself.
+
 ### Two bars, one suite
 
 ```sh
-conformance/run.sh --spec -- ./my-adapter.sh   # default: what HOCON requires
-conformance/run.sh --java -- ./my-adapter.sh   # what lightbend/config 1.4.9 does
-conformance/run.sh --java-version main -- ./my-adapter.sh   # what its unreleased main does
-HOCON_JAVA_JAR=config.jar conformance/run.sh --java-version main -- conformance/adapters/oracle.sh hocon-java   # a lightbend/config build of your own
+../zig-hocon/conformance/run.sh --spec -- ./ci/hocon-adapter.sh   # default: what HOCON requires
+../zig-hocon/conformance/run.sh --java -- ./ci/hocon-adapter.sh   # what lightbend/config 1.4.9 does
+../zig-hocon/conformance/run.sh --java-version main -- ./ci/hocon-adapter.sh   # what its unreleased main does
+HOCON_JAVA_JAR=config.jar ../zig-hocon/conformance/run.sh --java-version main -- ../zig-hocon/conformance/adapters/oracle.sh hocon-java   # a lightbend/config build of your own
 ```
 
-They ask the same question on every row but the 91 that carry a `java` kind — the ones where the specification and the reference implementation genuinely part ways. Aim at `--spec` if you want to be correct, at `--java` if you need configs that parse in the JVM world today to keep parsing. `maintaining/PROCESS.md` explains the difference and lists every row where it matters.
+They ask the same question on every row but the 91 that carry a `java` kind — the ones where the specification and the reference implementation genuinely part ways. Aim at `--spec` if you want to be correct, at `--java` if you need configs that parse in the JVM world today to keep parsing. To see both, run both: `run.sh` scores one bar at a time, and the GitHub Action does the two in one step. `maintaining/PROCESS.md` explains the difference and lists every row where it matters.
 
 `--only <text>` narrows a run to matching paths, which is how you work through one section at a time.
+
+## Run it in CI
+
+### GitHub Actions
+
+For another parser's repository, the fewest files that do it: `ci/github-init.py` writes them, with this one checked out beside it as above.
+
+```sh
+python3 ../zig-hocon/conformance/ci/github-init.py                                       # ci/hocon-adapter.sh, to edit; skip it if you have one
+python3 ../zig-hocon/conformance/ci/github-init.py --build "make" -- ./ci/hocon-adapter.sh
+```
+
+`--build` is the command that builds or installs your parser in CI. The second line writes `.github/workflows/hocon-conformance.yml`, one step that scores the parser against the spec and against lightbend/config (`mode: both`), and measures `ci/hocon-conformance.spec.json`, the baseline: the job fails only on a case that passed there and fails now, and its summary shows both scores. It runs on `@conformance-latest`; `--version 0.9.0` names a release instead. A file that is there already stays, unless `--force`.
+
+Written by hand, with more of the inputs:
+
+```yaml
+name: HOCON conformance
+on: [push, pull_request]
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: make                      # build your parser
+      - uses: lejmr/zig-hocon/conformance@conformance-latest
+        with:
+          command: ./ci/hocon-adapter.sh
+          mode: both                   # or spec, the default, or java
+          baseline: ci/hocon-conformance.spec.json
+```
+
+The step runs the suite on your adapter, puts the score, the sections below 100 % and the failing cases in the job summary, and fails the job:
+
+- with `baseline`, a report you committed: when a case that passes there fails now. A case that fails there and passes now, or that the baseline does not have, does not fail the job; the summary lists them, so you know to bring the baseline up to date.
+- with `min-percent`: when fewer cases pass than that.
+- with neither: when any case fails. Use this once your parser passes all of them.
+
+`mode` picks the bar, one of the [two above](#two-bars-one-suite) or both in one step:
+
+| `mode` | runs | fails the job on |
+|---|---|---|
+| `spec` (default) | against what HOCON requires | the spec run |
+| `java` | against what lightbend/config does | the java run |
+| `both` | the two, one after the other | the spec run only; the java run is measured, and never fails the job |
+
+With `both`, `baseline` is a spec report and `min-percent` counts for the spec run. To gate both, use two steps, `mode: spec` and `mode: java`, each with its own baseline. The job summary has both scores, the badge shows them side by side, and the java run has outputs of its own, `java-percent` and the others below.
+
+A case the suite marks as an open question never fails a job.
+
+**A baseline** is a report of `run.sh`, committed. `ci/github-init.py` measures the one against the spec; `mode: java` needs one of its own:
+
+```sh
+../zig-hocon/conformance/run.sh --spec -- ./ci/hocon-adapter.sh > ci/hocon-conformance.spec.json
+../zig-hocon/conformance/run.sh --java -- ./ci/hocon-adapter.sh > ci/hocon-conformance.java.json
+```
+
+Measure it with the same dependencies your CI installs: an optional package that is on your machine only is a regression there. If in doubt, take it from CI, a run with `min-percent: 0` whose `outputs.report` you download and commit:
+
+```yaml
+      - uses: lejmr/zig-hocon/conformance@conformance-latest
+        id: hocon
+        with:
+          command: ./ci/hocon-adapter.sh
+          min-percent: 0
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hocon-conformance
+          path: ${{ steps.hocon.outputs.report }}
+```
+
+| input | |
+|---|---|
+| `command` | your adapter, split into words as a shell would; required |
+| `mode` | `spec` (default), `java` or `both`, as above |
+| `java-version` | with `java` or `both`: the lightbend/config release, e.g. `1.4.9`, or `main` |
+| `only` | the cases whose path contains this text |
+| `implementation`, `version` | what the report calls your parser; by default the last word of `command` and what `command --version` prints |
+| `baseline` | an earlier report of the same mode, with `both` a spec one; a case that passed there and fails now fails the job |
+| `min-percent` | the share of cases that must pass |
+| `working-directory` | where `command`, `baseline` and `report` are taken from; default `.` |
+| `report` | where the JSON report goes; by default the runner's temp directory. With `both` this is the spec run's, and the java run's goes beside it: `result.json` and `result.java.json` |
+| `badge` | where the badge goes; by default beside the report. With `both` it carries both scores, and one of the spec alone goes beside it: `hocon.json` and `hocon.spec.json` |
+| `badge-label` | the badge's left half; `{version}` is the suite's release; default `HOCON {version}` |
+| `badge-spec` | with `java`: a spec run's `report`, shown beside this one in the badge |
+
+Outputs: `passed`, `total`, `percent`, `failed`, `regressions`, `improvements`, `report`, the report's absolute path, `badge`, the score as a badge (below), and `suite-version`, the release that ran. With `both` these are the spec run's, and there are `java-passed`, `java-total`, `java-percent`, `java-failed`, `java-report`, and `spec-badge`, the badge of the spec alone. The step only measures: it writes the report and the badge on the runner and commits, pushes or publishes nothing; what happens to them is up to the steps after it. The step needs `sh` and `python3`, which the Linux and macOS runners have; in a `container:` job the image needs them too. Windows runners are not supported.
+
+#### Which release
+
+The ref after `@` picks the suite, pinned or not:
+
+| ref | runs |
+|---|---|
+| `@conformance-v0.9.0` | that release: the same cases on every run, so a baseline stays comparable |
+| `@conformance-v0` | the newest 0.x; from 1.0 on, `@conformance-v1` is the newest 1.x: new cases as they are released, nothing that changes what a case expects |
+| `@conformance-latest` | the newest release, a new major one included |
+| `@<commit>` | the strictest pin: a tag can be moved, a commit cannot |
+
+`suite-version` and the report's `suite_version` say which release a floating ref stood for. A `baseline` works with any of them, whichever release measured it: a case it does not have never fails the job. The one thing `@conformance-latest` can bring is a release that changes what a case expects ([Versions](#versions)), and a job that goes red without a change of yours; measure the baseline again then, or pin a release and choose when.
+
+### Any other CI
+
+The tarball of a release holds the same runner and gate. Pinned:
+
+```sh
+curl -fsSL https://github.com/lejmr/zig-hocon/releases/download/conformance-v0.9.0/hocon-conformance-0.9.0.tar.gz | tar xz
+sh hocon-conformance-0.9.0/run.sh -- ./ci/hocon-adapter.sh > result.json || [ $? -eq 1 ]
+python3 hocon-conformance-0.9.0/ci/gate.py result.json --baseline ci/hocon-conformance.spec.json
+```
+
+The newest release, from the repository at the tag `conformance-latest` (or `conformance-v0`):
+
+```sh
+mkdir hocon && curl -fsSL https://github.com/lejmr/zig-hocon/archive/refs/tags/conformance-latest.tar.gz | tar xz -C hocon --strip-components=1
+sh hocon/conformance/run.sh -- ./ci/hocon-adapter.sh > result.json || [ $? -eq 1 ]
+python3 hocon/conformance/ci/gate.py result.json --min-percent 90
+```
+
+`gate.py` exits 1 when the job should fail and 0 when not, takes `--baseline` and `--min-percent` as the action does, and writes a Markdown summary with `--summary <file>`. `python3 ci/gate.py --help` has the rest.
+
+## Badges
+
+The action writes the score as a [shields.io](https://shields.io) badge, a small JSON file and a URL that names it. `mode: both` shows both scores, lightbend/config first:
+
+| badge | from |
+|---|---|
+| `HOCON 0.9.0 \| java 84.6% · spec 97.3%` | `mode: both` |
+| `HOCON 0.9.0 \| java main 85.1% · spec 97.3%` | the same with `java-version: main` |
+| `HOCON 0.9.0 \| 97.3%` | `mode: spec`, and `mode: both` beside the first: the spec is what the score means |
+| `HOCON 0.9.0 \| java 84.6%` | `mode: java` |
+
+One file per badge, so the URL picks it. A second lightbend/config needs no second spec run: a step with `mode: java`, its `java-version`, and `badge-spec` set to the first step's `report` output puts the spec score it already has beside it. Every run's job summary shows its badge, drawn by shields.io from a URL of its own: that is how to see what the published one will look like before anything is published. `python3 ci/gate.py result.json --badge b.json` prints the same URL.
+
+The action commits it nowhere. To show it, serve the file where shields.io can read it. GitHub Pages does that without a commit: the measuring job hands the badges on as an artifact, and a job of its own on the default branch deploys them. In the workflow above that is the `badge` line, the step after it and the second job:
+
+```yaml
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: make
+      - uses: lejmr/zig-hocon/conformance@conformance-latest
+        with:
+          command: ./ci/hocon-adapter.sh
+          mode: both
+          baseline: ci/hocon-conformance.spec.json
+          badge: badges/hocon.json        # and badges/hocon.spec.json
+      - uses: actions/upload-pages-artifact@v5
+        if: ${{ !cancelled() }}           # a score that fell is a badge too
+        with:
+          path: badges
+
+  badges:
+    if: ${{ !cancelled() && github.ref_name == github.event.repository.default_branch }}
+    needs: conformance
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v5
+```
+
+```markdown
+![HOCON conformance](https://img.shields.io/endpoint?url=https://<owner>.github.io/<repo>/hocon.json)
+![HOCON conformance, the specification alone](https://img.shields.io/endpoint?url=https://<owner>.github.io/<repo>/hocon.spec.json)
+```
+
+This needs Pages set to "GitHub Actions" in the repository's settings, and it replaces what Pages served before: a repository that has a site there puts the badges into that site's build instead.
+
+zig-hocon runs it this way itself, on `@conformance-latest`, for its CLI and its Python package, against the spec: [hocon-conformance.yml](../.github/workflows/hocon-conformance.yml), and the badges at the top of [its README](../README.md).
+
+## Versions
+
+A version of the suite says what a run of the same parser can do to its score:
+
+- **patch** (1.0.0 → 1.0.1): nothing a run scores changes. Wording, a `why`, the documents, a fix to the runner that no verdict depends on.
+- **minor** (1.0 → 1.1): new cases, new options for `run.sh` and the action, new fields in the report, and an `also_valid` that admits another answer. A passing case keeps passing; a baseline still compares.
+- **major** (1 → 2): an existing case expects something else, or is renamed or removed; an option, an input or a field of the report changes or goes; the adapter's contract changes. A score can move either way and a baseline should be measured again.
+
+Until 1.0.0 the suite is still settling: a 0.x minor release (0.9 → 0.10) may do what a major one does, and CHANGELOG.md says when it did.
+
+`suite_version` in a report names the release it was scored against, and `suite_digest` the exact cases. CHANGELOG.md has what each release changed.
 
 ## Layout
 
@@ -156,4 +358,4 @@ The published table keeps pyhocon, every Python parser of its own above 60 % aga
 
 ## Reusing this
 
-BSD 3-Clause, like the rest of the repository. Vendor the directory, keep the licence, and tell us what broke — a case that is wrong about the spec is worth more to us as a bug report than a passing score is.
+BSD 3-Clause, like the rest of the repository. Take a release, run the GitHub Action or vendor the directory, keep the licence, and tell us what broke — a case that is wrong about the spec is worth more to us as a bug report than a passing score is.

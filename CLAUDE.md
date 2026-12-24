@@ -24,6 +24,10 @@ In `.md` files a paragraph or a list item is one line, however long; the editor 
 - The tests in `c/tests/`, `python/tests/` and `python/examples/` are the users' side of the contract: they stay as they are and pass on every change. A red one means the change is wrong, never the test; only the maintainer edits them. New tests may be added.
 - `zig build test-python` stays at 100 % coverage, and a user-visible change gets a CHANGELOG.md line.
 
+## conformance/ is released on its own
+
+The suite has versions of its own (`conformance-vX.Y.Z`, CONTRIBUTING.md, Releasing) and other people's CI runs it through `conformance/action.yml`. Its inputs and outputs, `run.sh`'s options, the adapter contract and the report's fields follow the same rule as `c/` and `python/`: add, never rename or remove. A change someone running the suite would notice gets a line in `conformance/CHANGELOG.md`, not the top-level one; `conformance/README.md`, "Versions", says whether it is a major, minor or patch change. `mise run conformance:test` covers the package.
+
 ## Branches and agent worktrees
 
 - `main` is the public release line, a release is a tag (`v0.1.0`) that only the Release workflow makes (CONTRIBUTING.md, Releasing). Commits are conventional, and a user-visible `feat`/`fix` gets a CHANGELOG.md line. `dev` is the integration branch and stays on this machine: work there is committed locally, never pushed, no PRs.

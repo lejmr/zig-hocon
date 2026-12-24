@@ -1,5 +1,6 @@
 # Informational only: tracks whether we still build against Zig master.
-# Not required to pass, kept separate so it never blocks PRs.
+# Not required to pass, kept separate so it never blocks PRs. The one workflow
+# not on mise.toml's Zig: master is what it is here to try.
 name: CI (zig master)
 
 on:

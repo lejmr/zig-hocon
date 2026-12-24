@@ -1,0 +1,17 @@
+# Changelog
+
+What changed for someone running the HOCON conformance suite on their parser: the cases, `run.sh`, the report it prints and the GitHub Action. The suite is released apart from zig-hocon, as `conformance-vX.Y.Z`; README.md, "Versions", says what a major, a minor and a patch release may change.
+
+## [Unreleased]
+
+### Added
+
+- The suite is released on its own: a tag `conformance-vX.Y.Z`, a GitHub release with `hocon-conformance-X.Y.Z.tar.gz` and its SHA-256, `conformance-vX`, which follows the newest X.y.z, and `conformance-latest`, which follows the newest release: pin a release, follow a major one, or take the latest. The tarball holds the 589 cases, `run.sh`, the CI gate, the example adapter and the documents the cases point at; it needs a POSIX shell and python3, nothing from zig-hocon.
+- A GitHub Action, `uses: lejmr/zig-hocon/conformance@conformance-latest` with `command:` your adapter: it runs the suite, writes the result to the job summary and fails the job on a case that passed in a `baseline` report and fails now, below `min-percent`, or, with neither, on any failing case. `mode` is `spec`, `java` or `both`: the two in one step, the spec run gated and the java run measured beside it, with outputs of its own (`java-percent`, `java-report`, …). Outputs: `passed`, `total`, `percent`, `failed`, `regressions`, `improvements`, `report` and `suite-version`, the release a floating ref stood for. The step only measures; it commits, pushes and publishes nothing.
+- `ci/gate.py`, the decision the action makes, for any CI: `python3 ci/gate.py result.json --baseline last.json`, exit 1 on a regression, with a Markdown summary on request.
+- A badge of the score, `HOCON 0.9.0 | java 84.6% · spec 97.3%`, or of the spec alone, `HOCON 0.9.0 | 97.3%`: the action writes it as a shields.io endpoint file (inputs `badge`, `badge-label`, and `badge-spec` to put a spec run beside a java one; outputs `badge` and, with `mode: both`, `spec-badge`), and `ci/gate.py --badge` for any CI. The job summary shows it as shields.io draws it, before anything is published. Served from a URL, `https://img.shields.io/endpoint?url=<that URL>` shows it; README.md, "Badges", publishes it with GitHub Pages, without a commit.
+- `ci/github-init.py --into <their repository> -- <adapter>`: the suite in another parser's GitHub Actions, as two files, a workflow on `@conformance-latest` (or `--version X.Y.Z`) and a measured baseline; without an adapter it starts one from `adapters/example.sh`.
+- `run.sh` stops a case the parser does not finish in 30 seconds (`--timeout N`), names it on stderr and fails it, also where the input should be rejected. A parser that loops used to hold up the whole run.
+- `run.sh` exits 2, not with a score, when the command does not run: it is not found, or in a run of the whole suite it prints JSON for no case. The inputs that must be rejected used to count as passed, 26 % for a parser that is not there.
+- `run.sh` counts every hundred cases on stderr, and `--help` prints all of its options.
+- The report `run.sh` prints names the release it was scored against: `"suite_version"`, `unreleased` in a checkout between releases, where `suite_digest` tells one set of cases from another.
