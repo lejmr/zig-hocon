@@ -12,6 +12,7 @@ What changed for someone using zig-hocon: the Zig package, the `hocon` command l
 
 - A field whose optional leads round a cycle keeps the value it finds once the cycle is over, in either order of the lines, as in lightbend/config: `b = x${?d}`, `d = ${?b}` is `x` and `x`, where `d` was lost without a word when `b` was written first (since v0.5.3); the same for `d = [${?c}]`, `c = ${?d}`, both `[]`.
 - `{ … } ${?x}` over a value the key held before looks back at it again, as before v0.6.1 and in lightbend/config: `d = [1]`, `d = { a = 1 } ${?d}` is an error, an object next to a list, where the list was dropped; `d = { y = 1 }`, `d = { y = 2 } ${?d}` is `y = 1`, where it gave 2; `c = { y = 1 }`, `c = { x = ${?c} } ${?nope}` has `x = { y = 1 }`, where x was lost.
+- With `.ignore_unknown_fields = false`, a misspelt key of a required field is `UnknownField` at its place in the file, `2:12: error: UnknownField at storage.segmnt`, where it was `MissingField at storage.segment` without one. An unknown key is reported before any other error in the same object, a value of the wrong type included (#70).
 
 ## [0.6.2] - 2026-12-19
 
