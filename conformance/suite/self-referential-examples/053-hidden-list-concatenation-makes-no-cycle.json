@@ -5,18 +5,7 @@
     "array-and-object-concatenation.1",
     "examples-of-self-referential-substitutions.16"
   ],
-  "why": "x's hidden list concatenation is never evaluated, so there is no cycle and k looks forward: x is {b: true}, k is [{b: true}]",
-  "expect": {
-    "x": {
-      "b": true
-    },
-    "k": [
-      {
-        "b": true
-      }
-    ]
-  },
-  "resolve": true,
-  "java": "unsupported",
-  "java_error": "UnresolvedSubstitution"
+  "why": "the object over ${k} [9] does not hide it unevaluated (L778: \"by a non-object value\"), so x needs k, and k's list needs x: a cycle with no optional and nothing below to look back at",
+  "error": "SubstitutionCycle",
+  "resolve": true
 }

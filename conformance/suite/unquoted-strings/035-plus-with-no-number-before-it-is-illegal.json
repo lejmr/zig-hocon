@@ -11,7 +11,7 @@
     "a": "-.33e+1x"
   },
   "java_since": {
-    "version": "main",
+    "version": "1.4.10",
     "by": "lightbend/config#861"
   }
 }

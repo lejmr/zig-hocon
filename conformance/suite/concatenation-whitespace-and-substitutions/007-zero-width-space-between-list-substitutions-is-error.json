@@ -21,7 +21,7 @@
     ]
   },
   "java_since": {
-    "version": "main",
+    "version": "1.4.10",
     "by": "lightbend/config#862"
   }
 }
