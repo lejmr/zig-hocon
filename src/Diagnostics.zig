@@ -14,9 +14,10 @@ const Diagnostics = @This();
 /// or the copies of the last one are lost.
 err: ?anyerror = null,
 /// Null for the errors that have no place in a file: OutOfMemory, a file that
-/// cannot be read, a missing field, and a value turned into T that does not
-/// say where it was written: an empty list or object, a value from a `.json`
-/// include.
+/// cannot be read, and a value turned into T that does not say where it was
+/// written: an empty list or object, a value from a `.json` include. A missing
+/// field is at the object that lacks it: its `{`, or its first key where no `{`
+/// stands right before that.
 location: ?Location = null,
 /// For an error turning the tree into T: the path of the value it is about,
 /// `db.pool` or `ports[1]`, copied like the location. Empty for the others, and

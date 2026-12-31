@@ -1808,13 +1808,12 @@ test "diagnostics.conversion of an object with numeric keys" {
     });
 }
 
-// Without a place to point at, the first line alone, path and all: a missing
-// field has no value, and an empty list has nothing in it to point at. The
-// root has no path.
+// Without a place to point at, the first line alone, path and all: an empty
+// list or object has nothing in it to point at. The root has no path.
 test "diagnostics.conversion without a position" {
     const T = struct { a: u8, b: struct { c: []const u8 } = .{ .c = "" }, d: [2]u16 = .{ 0, 0 } };
     const cases = [_]struct { src: [:0]const u8, err: anyerror, want: []const u8 }{
-        .{ .src = "b = the cat sat on the keyboard", .err = error.MissingField, .want = "error: MissingField at a\n" },
+        .{ .src = "", .err = error.MissingField, .want = "error: MissingField at a\n" },
         .{ .src = "a = 1\nb { }", .err = error.MissingField, .want = "error: MissingField at b.c\n" },
         .{ .src = "a = 1\nd = []", .err = error.TypeMismatch, .want = "error: TypeMismatch at d: expected list of 2\n" },
         .{ .src = "[]", .err = error.TypeMismatch, .want = "error: TypeMismatch: expected object\n" },
@@ -1868,7 +1867,7 @@ test "diagnostics.conversion of a misspelt required field" {
     const cases = [_]struct { src: [:0]const u8, err: anyerror, want: []const u8 }{
         .{ .src = "storage {\n  segmnt = 5m\n}", .err = error.UnknownField, .want = "2:12: error: UnknownField at storage.segmnt\n  segmnt = 5m\n           ^\n" },
         .{ .src = "storage { segment = soon, raww = x }", .err = error.UnknownField, .want = "1:34: error: UnknownField at storage.raww\nstorage { segment = soon, raww = x }\n                                 ^\n" },
-        .{ .src = "storage { raw = x }", .err = error.MissingField, .want = "error: MissingField at storage.segment\n" },
+        .{ .src = "storage { raw = x }", .err = error.MissingField, .want = "1:9: error: MissingField at storage.segment\nstorage { raw = x }\n        ^\n" },
     };
     for (cases) |c| {
         var diag: hocon.Diagnostics = .{};
@@ -1878,6 +1877,66 @@ test "diagnostics.conversion of a misspelt required field" {
         defer out.deinit();
         try diag.render(&out.writer);
         try testing.expectEqualStrings(c.want, out.written());
+    }
+}
+
+// A field that is not there is at the object that lacks it (#71): the `{`, or
+// the first key where none stands right before it.
+// java – names the path and the origin of the file, not of the object ·
+// pyhocon – no struct · spec – an API choice, not the format's
+test "diagnostics.conversion of a missing field" {
+    const Sample = struct { key_field: []const u8, every: ?hocon.Duration = null };
+    const T = struct { feeds: []const struct { name: []const u8, sample: ?Sample = null } };
+    const cases = [_]struct { src: [:0]const u8, want: []const u8 }{
+        .{ .src = "feeds = [\n  { name = a, sample { key_field = c, every = 1s } }\n  { name = b, sample { every = 1s } }\n]", .want = "3:22: error: MissingField at feeds[1].sample.key_field\n  { name = b, sample { every = 1s } }\n                     ^\n" },
+        // The `{` on the line above, a quoted key after it.
+        .{ .src = "feeds = [{\n  name = a, sample = {\n    \"every\" = 1s\n  }\n}]", .want = "2:22: error: MissingField at feeds[0].sample.key_field\n  name = a, sample = {\n                     ^\n" },
+        // Quoted all through, as JSON is; a key with an escape, where its value is.
+        .{ .src = "{\n  \"feeds\": [\n    { \"sample\": { \"every\": 1s } }\n  ]\n}", .want = "3:5: error: MissingField at feeds[0].name\n    { \"sample\": { \"every\": 1s } }\n    ^\n" },
+        .{ .src = "{\n  \"foods\": [{ \"a\": 1 }]\n}", .want = "1:1: error: MissingField at feeds\n{\n^\n" },
+        .{ .src = "\"f\\u006fods\" = 1", .want = "1:16: error: MissingField at feeds\n\"f\\u006fods\" = 1\n               ^\n" },
+        // No `{`: a key of a path, the root.
+        .{ .src = "feeds = [{ name = a, sample.every = 1s }]", .want = "1:29: error: MissingField at feeds[0].sample.key_field\nfeeds = [{ name = a, sample.every = 1s }]\n                            ^\n" },
+        .{ .src = "\nfoods = []", .want = "2:1: error: MissingField at feeds\nfoods = []\n^\n" },
+        // One in a comment is not the object's.
+        .{ .src = "# feeds {\nfoods = []", .want = "2:1: error: MissingField at feeds\nfoods = []\n^\n" },
+    };
+    for (cases) |c| {
+        var diag: hocon.Diagnostics = .{};
+        defer diag.deinit(testing.allocator);
+        try testing.expectError(error.MissingField, hocon.parseFromSlice(T, testing.allocator, c.src, .{ .diagnostics = &diag }));
+        var out: std.Io.Writer.Allocating = .init(testing.allocator);
+        defer out.deinit();
+        try diag.render(&out.writer);
+        try testing.expectEqualStrings(c.want, out.written());
+    }
+}
+
+// The object can be in an included file, or partly: then it is at the part in
+// the file that includes, not at what the include brought in before it.
+test "diagnostics.conversion of a missing field across an include" {
+    var tmp = testing.tmpDir(.{});
+    defer tmp.cleanup();
+    try tmp.dir.writeFile(testing.io, .{ .sub_path = "common.conf", .data = "# shared\ndb { pool = 8 }\n" });
+    try tmp.dir.writeFile(testing.io, .{ .sub_path = "whole.conf", .data = "include \"common.conf\"\n" });
+    try tmp.dir.writeFile(testing.io, .{ .sub_path = "part.conf", .data = "include \"common.conf\"\ndb { user = owl }\n" });
+    const T = struct { db: struct { host: []const u8 } };
+    const cases = [_]struct { file: []const u8, at: []const u8, want: []const u8 }{
+        .{ .file = "whole.conf", .at = "common.conf", .want = ":2:4: error: MissingField at db.host\ndb { pool = 8 }\n   ^\n" },
+        .{ .file = "part.conf", .at = "part.conf", .want = ":2:4: error: MissingField at db.host\ndb { user = owl }\n   ^\n" },
+    };
+    for (cases) |c| {
+        const path = try std.fmt.allocPrint(testing.allocator, ".zig-cache/tmp/{s}/{s}", .{ tmp.sub_path, c.file });
+        defer testing.allocator.free(path);
+        var diag: hocon.Diagnostics = .{};
+        defer diag.deinit(testing.allocator);
+        try testing.expectError(error.MissingField, hocon.parseFromFile(T, testing.allocator, testing.io, path, .{ .diagnostics = &diag }));
+        var out: std.Io.Writer.Allocating = .init(testing.allocator);
+        defer out.deinit();
+        try diag.render(&out.writer);
+        const want = try std.fmt.allocPrint(testing.allocator, ".zig-cache/tmp/{s}/{s}{s}", .{ tmp.sub_path, c.at, c.want });
+        defer testing.allocator.free(want);
+        try testing.expectEqualStrings(want, out.written());
     }
 }
 
