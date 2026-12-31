@@ -31,7 +31,7 @@
 Requires Zig 0.16.
 
 ```sh
-zig fetch --save https://github.com/lejmr/zig-hocon/archive/refs/tags/v0.7.0.tar.gz
+zig fetch --save https://github.com/lejmr/zig-hocon/archive/refs/tags/v0.7.1.tar.gz
 ```
 
 ```zig
