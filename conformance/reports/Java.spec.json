@@ -1,14 +1,15 @@
 {
   "suite": "hocon-conformance",
+  "suite_version": "0.9.0",
   "implementation": "Java",
   "version": "typesafe/config 1.4.9",
   "mode": "spec",
   "command": "conformance/adapters/oracle.sh hocon-java",
-  "ran_at": "2026-10-30T07:13:13Z",
-  "suite_digest": "d42780a2163497d3",
-  "total": 588,
-  "passed": 497,
-  "percent": 84.5,
+  "ran_at": "2026-12-31T06:59:57Z",
+  "suite_digest": "070a535ca34f6998",
+  "total": 589,
+  "passed": 499,
+  "percent": 84.7,
   "sections": {
     "array-and-object-concatenation": {
       "total": 23,
@@ -104,7 +105,7 @@
     },
     "self-referential-examples": {
       "total": 77,
-      "passed": 62
+      "passed": 63
     },
     "self-referential-substitutions": {
       "total": 8,
@@ -123,8 +124,8 @@
       "passed": 8
     },
     "substitutions": {
-      "total": 41,
-      "passed": 40
+      "total": 42,
+      "passed": 41
     },
     "unchanged-from-json": {
       "total": 34,
@@ -535,9 +536,9 @@
     "self-referential-examples/048-alias-in-a-list-looks-back.conf": "pass",
     "self-referential-examples/049-alias-written-twice-looks-forward.conf": "pass",
     "self-referential-examples/050-optional-path-into-itself-is-nonexistent.conf": "pass",
-    "self-referential-examples/051-hidden-list-concatenation-is-never-evaluated.conf": "pass",
-    "self-referential-examples/052-hidden-list-concatenation-with-an-undefined-path.conf": "fail",
-    "self-referential-examples/053-hidden-list-concatenation-makes-no-cycle.conf": "fail",
+    "self-referential-examples/051-hidden-list-concatenation-is-never-evaluated.conf": "fail",
+    "self-referential-examples/052-hidden-list-concatenation-with-an-undefined-path.conf": "pass",
+    "self-referential-examples/053-hidden-list-concatenation-makes-no-cycle.conf": "pass",
     "self-referential-examples/054-look-back-inside-a-list-element.conf": "pass",
     "self-referential-examples/055-undefined-optional-under-a-path-still-hides.conf": "fail",
     "self-referential-examples/056-list-over-scalar-hidden-by-literal-object.conf": "fail",
@@ -645,6 +646,7 @@
     "substitutions/042-undefined-optional-next-to-numbers-keeps-them-numbers.conf": "pass",
     "substitutions/043-undefined-optional-before-a-leading-zero.conf": "fail",
     "substitutions/044-undefined-optional-with-boolean-keeps-the-boolean.conf": "pass",
+    "substitutions/045-undefined-optional-with-a-gap-is-string-concatenation.conf": "pass",
     "unchanged-from-json/001-quoted-string-json-format.conf": "pass",
     "unchanged-from-json/002-string-value-type.conf": "pass",
     "unchanged-from-json/003-number-value-type.conf": "pass",
@@ -799,8 +801,7 @@
     "self-referential-examples/032-field-hidden-inside-object-concatenation.conf": "rejected",
     "self-referential-examples/042-optional-on-a-cycle-through-another-field.conf": "rejected",
     "self-referential-examples/043-two-optionals-on-one-cycle.conf": "{\"a\":{\"t\":1},\"f\":\"x\",\"y\":{\"t\":1}}",
-    "self-referential-examples/052-hidden-list-concatenation-with-an-undefined-path.conf": "rejected",
-    "self-referential-examples/053-hidden-list-concatenation-makes-no-cycle.conf": "rejected",
+    "self-referential-examples/051-hidden-list-concatenation-is-never-evaluated.conf": "{\"c\":{\"a\":1},\"x\":\"s\"}",
     "self-referential-examples/055-undefined-optional-under-a-path-still-hides.conf": "rejected",
     "self-referential-examples/056-list-over-scalar-hidden-by-literal-object.conf": "rejected",
     "self-referential-examples/058-object-field-read-inside-a-look-back.conf": "rejected",
@@ -1983,33 +1984,12 @@
       "java": "diverges"
     },
     {
-      "case": "self-referential-examples/052-hidden-list-concatenation-with-an-undefined-path.conf",
+      "case": "self-referential-examples/051-hidden-list-concatenation-is-never-evaluated.conf",
       "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "${nope} [1] is a list or an error whatever ${nope} is, so the object hides it and it is never evaluated (\"no matter what ${does-not-exist} resolves to\"): no error. A lone ${nope} could be an object, and is evaluated",
-      "expected": {
-        "wrapper": {
-          "a": 1
-        }
-      },
-      "got": "rejected (exit 1)",
-      "java": "unsupported"
-    },
-    {
-      "case": "self-referential-examples/053-hidden-list-concatenation-makes-no-cycle.conf",
-      "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "x's hidden list concatenation is never evaluated, so there is no cycle and k looks forward: x is {b: true}, k is [{b: true}]",
-      "expected": {
-        "x": {
-          "b": true
-        },
-        "k": [
-          {
-            "b": true
-          }
-        ]
-      },
-      "got": "rejected (exit 1)",
-      "java": "unsupported"
+      "rule": "${x} is what it resolves to (L387), so [1] ${x} with text in x mixes a list with text, an error (L384-385), and the object after it does not make it a value: only \"a non-object value\" hides a substitution unevaluated (L778), as in c = [1] ${x}, c = 5. typesafe/config 1.4.9 drops the text next to the list without a word",
+      "expected": "rejected",
+      "got": "{\"c\":{\"a\":1},\"x\":\"s\"}",
+      "java": "lenient"
     },
     {
       "case": "self-referential-examples/055-undefined-optional-under-a-path-still-hides.conf",
@@ -2051,25 +2031,10 @@
     {
       "case": "self-referential-examples/067-text-concatenation-under-an-object-is-never-evaluated.conf",
       "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "${r}x has text in it, so it is text or an error, never an object (L384): the object over it hides it, and it is never evaluated (L776), although r is an object and the concatenation would be an error. typesafe/config merges r into a",
-      "expected": {
-        "a": {
-          "helper": 0
-        },
-        "r": {
-          "y": 1
-        }
-      },
-      "got": {
-        "a": {
-          "helper": 0,
-          "y": 1
-        },
-        "r": {
-          "y": 1
-        }
-      },
-      "java": "diverges"
+      "rule": "${r} is an object, which is invalid in a concatenation with text (L373-374); the object over it does not hide it unevaluated, only \"a non-object value\" does (L778). typesafe/config 1.4.9 drops the text and merges r into a",
+      "expected": "rejected",
+      "got": "{\"a\":{\"helper\":0,\"y\":1},\"r\":{\"y\":1}}",
+      "java": "lenient"
     },
     {
       "case": "self-referential-substitutions/008-object-field-referring-to-its-object-stays-a-cycle.conf",
