@@ -7,6 +7,13 @@ on:
   # release.yml runs it before it tags anything.
   workflow_call:
 
+# A new push to a pull request cancels the run of the one before. Any other run
+# has a group of its own. The name is written out: called by a release,
+# `github.workflow` is the release's for every workflow it calls.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   # The library, the CLI and the C API (c/tests through the C compiler) on each
   # system a release ships for.
