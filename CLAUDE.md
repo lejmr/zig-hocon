@@ -28,6 +28,17 @@ In `.md` files a paragraph or a list item is one line, however long; the editor 
 
 The suite has versions of its own (`conformance-vX.Y.Z`, CONTRIBUTING.md, Releasing) and other people's CI runs it through `conformance/action.yml`. Its inputs and outputs, `run.sh`'s options, the adapter contract and the report's fields follow the same rule as `c/` and `python/`: add, never rename or remove. A change someone running the suite would notice gets a line in `conformance/CHANGELOG.md`, not the top-level one; `conformance/README.md`, "Versions", says whether it is a major, minor or patch change. `mise run conformance:test` covers the package.
 
+### Writing a `why`
+
+`why` is the case's argument: a reader with only `spec/HOCON.md` at hand can follow it from the input to the expected result.
+
+- **Rule first, then the steps.** The spec's rule with its lines, `(L714-716)`, then how this input gets from it to the result. The simple case stays one sentence. Open the cited lines before writing them down.
+- **Every accepted answer has its reason.** Where the result depends on the resolution order, walk through each order and say which one gives `expect` and which each `also_valid`; `"rejected"` needs its reason too. Where every order ends the same, say so.
+- **A neighbour by its number.** A case that differs in one thing names the other and the difference, "as 070 with b += ${?d}"; two cases that look alike and expect different things each say why.
+- **Other parsers last, and only as run.** The spec decides; what lightbend/config or pyhocon does is a closing remark, checked on the real parser, with the version when versions differ. On a cycle run lightbend/config with renamed keys as well: its answer can depend on their names.
+- **True when read later.** "1.4.10 (lightbend/config#861)", not "on main" or "unreleased".
+- **A reading that decides several cases** also goes into `conformance/README.md`, "Readings the suite takes", in the same words.
+
 ## Branches and agent worktrees
 
 - `main` is the public release line, a release is a tag (`v0.1.0`) that only the Release workflow makes (CONTRIBUTING.md, Releasing). Commits are conventional, and a user-visible `feat`/`fix` gets a CHANGELOG.md line. `dev` is the integration branch and stays on this machine: work there is committed locally, never pushed, no PRs.

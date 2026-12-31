@@ -265,7 +265,7 @@ A runner hands your adapter the path to `main.conf`; includes resolve beside it.
 ```json
 {
   "spec": "HOCON.md#duplicate-keys-and-object-merging",
-  "why": "one sentence: what rule this case pins down",
+  "why": "what rule this case pins down, and how the input gets from it to the result",
   "expect": {"a": {"b": 1, "c": 2}}
 }
 ```
