@@ -5,7 +5,7 @@
     "self-referential-substitutions.3",
     "self-referential-substitutions.4"
   ],
-  "why": "a value concatenation containing a substitution to its own field is self-referential, so ${a} looks back to the earlier x and the result is xbc",
+  "why": "a value concatenation containing a substitution to its own field is self-referential (L669-681), so ${a} looks back to the earlier x (L745-748) and the result is xbc",
   "expect": {
     "a": "xbc"
   },

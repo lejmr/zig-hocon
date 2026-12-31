@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#array-and-object-concatenation",
   "rule": "array-and-object-concatenation.4",
-  "why": "newlines may occur within an array without preventing it from concatenating with a second array on the same line as its closing bracket",
+  "why": "newlines may occur within an array, only not between the two (L394-396), so the array that closes on the line where the second begins concatenates with it",
   "expect": {
     "a": [
       1,

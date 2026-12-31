@@ -5,7 +5,7 @@
     "duplicate-keys-and-object-merging.8",
     "examples-of-self-referential-substitutions.22"
   ],
-  "why": "the object replaces the null, so the first += finds no c.x and starts [1], and the second appends to it: [1, 2]; typesafe/config keeps only the last element, pyhocon gives 2",
+  "why": "the object replaces the null without merging (L207-213), so the first += finds no c.x and starts [1] (L733-736), and the second appends to it (L731): [1, 2]. typesafe/config keeps only the last element; pyhocon gives 2",
   "expect": {
     "c": {
       "x": [

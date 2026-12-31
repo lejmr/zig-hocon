@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-locating-resources",
   "rule": "include-semantics-locating-resources.3",
-  "why": "x.conf is not a URL, so it names a file adjacent to main.conf",
+  "why": "x.conf is not a URL, so it names a file adjacent to main.conf (L1115-1118)",
   "expect": {
     "own": 1,
     "x": "adjacent"

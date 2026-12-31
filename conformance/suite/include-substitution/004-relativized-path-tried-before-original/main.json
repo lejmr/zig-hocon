@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-substitution",
   "rule": "include-semantics-substitution.1",
-  "why": "substitutions in included files are looked up first relative to the root of the included file and only second relative to the root of the including configuration, so a.x wins over x",
+  "why": "substitutions in included files are looked up first relative to the root of the included file and only second relative to the root of the including configuration (L1010-1012), so a.x wins over x",
   "expect": {
     "a": {
       "x": 10,

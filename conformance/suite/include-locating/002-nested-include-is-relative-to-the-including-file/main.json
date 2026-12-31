@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-locating-resources",
   "rule": "include-semantics-locating-resources.5",
-  "why": "inner.conf includes x.conf, which is found beside inner.conf, not beside main.conf and not in the process's working directory",
+  "why": "a relative path is located from the directory of the including file, never from the process's working directory (L1154-1157), so inner.conf's x.conf is sub/x.conf",
   "expect": {
     "a": 1
   }

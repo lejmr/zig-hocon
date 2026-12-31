@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#size-in-bytes-format",
   "rule": "size-in-bytes-format.1",
-  "why": "bare numbers are taken to be in bytes already",
+  "why": "the file holds the number 10; an application that asks for a size reads a bare number as bytes (L1344-1346)",
   "expect": {
     "s": 10
   }

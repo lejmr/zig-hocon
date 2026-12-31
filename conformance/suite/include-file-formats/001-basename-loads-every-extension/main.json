@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-file-formats-and-extensions",
   "rule": "include-semantics-file-formats-and-extensions.3",
-  "why": "a name without an extension is a basename: all of base.properties, base.json and base.conf exist, so all three are loaded and merged, properties first and HOCON last, so the .conf value wins where they overlap",
+  "why": "a name without an extension is a basename (L1085-1086): all of base.properties, base.json and base.conf exist, so all three are loaded and merged (L1088-1089), properties first and HOCON last (L1091-1098), so the .conf value wins where they overlap",
   "expect": {
     "a": "conf",
     "b": "json",

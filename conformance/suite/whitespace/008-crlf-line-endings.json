@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#whitespace",
   "rule": "whitespace.3",
-  "why": "a carriage return is whitespace and the line feed beside it is the newline, so CRLF line endings separate fields; if the CR were text the first value would be \"1\\r\"",
+  "why": "a carriage return is whitespace (L175-176) and the line feed after it is the newline (L182-184), so CRLF line endings separate fields (L151-153); if the CR were text the first value would be \"1\\r\"",
   "expect": {
     "a": 1,
     "b": 2

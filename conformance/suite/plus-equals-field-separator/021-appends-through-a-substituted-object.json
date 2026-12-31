@@ -6,7 +6,7 @@
     "duplicate-keys-and-object-merging.2",
     "substitutions.22"
   ],
-  "why": "a = ${x} resolves to an object, so it merges with the earlier a { c += 1 } instead of hiding it, and the later += looks back at the [1] that one made: [1, 2]; typesafe/config drops the 1 when an object substitution sits between two appends",
+  "why": "a = ${x} resolves to an object (L648-650), so it merges with the earlier a { c += 1 } instead of hiding it (L191), and the later += looks back at the [1] that one made (L745-748): [1, 2]. typesafe/config drops the 1 when an object substitution sits between two appends",
   "expect": {
     "x": {
       "e": 3

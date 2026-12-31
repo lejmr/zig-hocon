@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#substitutions",
   "rule": "path-expressions.14",
-  "why": "an empty path element is legal when quoted, in a substitution as in a key",
+  "why": "an empty path element is legal when quoted (L515-517), in a substitution as in a key",
   "expect": {
     "": 1,
     "a": 1

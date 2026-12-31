@@ -4,6 +4,6 @@
     "string-value-concatenation.12",
     "string-value-concatenation.1"
   ],
-  "why": "it is invalid for arrays or objects to appear in a string value concatenation, since only simple values participate",
+  "why": "it is invalid for arrays or objects to appear in a string value concatenation (L373-374), since only simple values participate (L327-329)",
   "error": "WrongType"
 }

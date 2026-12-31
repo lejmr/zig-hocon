@@ -5,7 +5,7 @@
     "examples-of-self-referential-substitutions.6",
     "self-referential-substitutions.13"
   ],
-  "why": "070 with f last: Resolving b first, f's ${?b} closes the cycle and is missing (L714-716), so f is [] and b's layer below is text next to a list, an error (L373-374). Resolving f first, b's ${?f} closes it and the layer below is the text x, and += onto text is an error (L731). Both orders end in an error",
+  "why": "070 with f written last: resolving b first, b's layer below is text next to the list [], an error (L373-374); resolving f first, it is the text x, and += onto text is an error (L731-733). Both orders end in an error",
   "error": "WrongType",
   "resolve": true
 }

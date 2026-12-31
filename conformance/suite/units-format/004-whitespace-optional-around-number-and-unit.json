@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#units-format",
   "rule": "units-format.2",
-  "why": "the units-format grammar is optional whitespace, a number, optional whitespace, an optional unit name, optional whitespace",
+  "why": "a value with a unit is optional whitespace, a number, optional whitespace, an optional unit name, optional whitespace (L1285-1292), so this one is legal; the file holds the string with its spaces, since units are read only when an application asks (L1270-1275)",
   "expect": {
     "t": " 10 ms "
   }

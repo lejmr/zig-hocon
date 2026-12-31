@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#units-format",
   "rule": "units-format.9",
-  "why": "a string value with a unit name has that name specify the value's interpretation",
+  "why": "a unit name in the string specifies how it is read (L1295-1297) by an application that asks for a unit (L1270-1275); the file holds the string \"10ms\"",
   "expect": {
     "t": "10ms"
   }

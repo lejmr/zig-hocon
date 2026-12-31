@@ -4,7 +4,7 @@
     "string-value-concatenation.12",
     "whitespace.1"
   ],
-  "why": "U+200B is format (Cf), not a space separator, so it is text, and text between two list substitutions is invalid. typesafe/config drops it and concatenates the lists; lightbend/config#862 rejects it",
+  "why": "U+200B is a format character (Cf), not a space separator, so it is not whitespace (L170-172) but text, and text next to a list is invalid (L373-374). typesafe/config 1.4.9 drops it and concatenates the lists; 1.4.10 (lightbend/config#862) rejects it",
   "error": "ArrayOrObjectInStringConcatenation",
   "resolve": true,
   "java": "lenient",

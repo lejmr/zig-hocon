@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#period-format",
   "rule": "period-format.6",
-  "why": "exactly m, mo, month, months are the supported unit strings for months",
+  "why": "exactly m, mo, month, months are the supported unit strings for months (L1333); the file holds each as a string, since units are read only when an application asks (L1270-1275)",
   "expect": {
     "m": "5m",
     "mo": "5mo",

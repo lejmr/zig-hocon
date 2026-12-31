@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duplicate-keys-and-object-merging",
   "rule": "duplicate-keys-and-object-merging.7",
-  "why": "the receiver's own intermediate null still breaks the merge: a is {helper:0}, then null, then the substituted object, so helper is gone",
+  "why": "unlike 010 the null is a's own: a is {helper: 0}, then null, then the substituted object, merged two at a time, so the null replaces the first and the object replaces the null (L207-213), and helper is gone",
   "expect": {
     "v": {
       "x": 1

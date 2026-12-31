@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#unchanged-from-json",
   "rule": "unchanged-from-json.2",
-  "why": "a backslash with nothing after it is not an escape and the string is still open at the end of the file",
+  "why": "as 018, with a backslash last: with nothing after it, it is not an escape of a JSON string (L118), and the string is still open at the end of the file",
   "error": "Parse"
 }

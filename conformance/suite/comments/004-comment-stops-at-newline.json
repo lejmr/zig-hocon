@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#comments",
   "rule": "comments.1",
-  "why": "a comment runs only to the next newline, so the following line is parsed normally",
+  "why": "a comment runs only to the next newline (L125-126), so b on the following line is a field",
   "expect": {
     "a": 1,
     "b": 2

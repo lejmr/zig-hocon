@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duration-format",
   "rule": "duration-format.10",
-  "why": "exactly d, day, days are the supported unit strings for days in the duration format",
+  "why": "exactly d, day, days are the supported unit strings for days in the duration format (L1317); the file holds each as a string, since units are read only when an application asks (L1270-1275)",
   "expect": {
     "d": "5d",
     "day": "5day",

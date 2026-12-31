@@ -5,7 +5,7 @@
     "self-referential-substitutions.13",
     "examples-of-self-referential-substitutions.27"
   ],
-  "why": "074 with f written first. Resolving f first, e's ${?f.k} closes the cycle and is missing (L714-716, memoized L884-888): e is [y], and f is ${?e}${e}, both parts [y], so [y, y]. Resolving e first, f's ${?e} closes the cycle, but f's ${e}, required, is on it too, and what f comes to there the spec does not settle, so the error typesafe/config gives is allowed (L866-881). In 045 and 046 the required link has an optional alone to break the cycle at, and no error is. f [y] would mean two links removed (L660-661), ${?e} and ${?f.k}, which no order produces",
+  "why": "074 with f written first: resolving f first, e is [y] and f is [y, y] (expect); resolving e first, f's required ${e} is on the cycle as well, and the error typesafe/config gives is allowed (L866-881): \"rejected\" (also_valid)",
   "expect": {
     "e": [
       "y"

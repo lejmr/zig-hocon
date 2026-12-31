@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#commas",
   "rule": "commas.1",
-  "why": "fields in objects need not have a comma between them as long as an ASCII newline separates them, same as array elements",
+  "why": "fields in objects need not have a comma between them as long as an ASCII newline separates them (L151-153), same as array elements",
   "expect": {
     "a": {
       "b": 1,

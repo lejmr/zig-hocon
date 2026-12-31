@@ -5,7 +5,7 @@
     "substitutions.11",
     "examples-of-self-referential-substitutions.27"
   ],
-  "why": "${?a} inside a.n leads back to a.n through a, so it is as if it referred to a nonexistent value and a.n is {h: 0}; o is the final a.n, whichever field is resolved first: substitutions are memoized, so both have the same value",
+  "why": "${?a} inside a.n leads back to a.n through a, so it is as if it referred to a nonexistent value (L714-717), an empty object in the concatenation (L636-639), and a.n is {h: 0}. o is the final a.n (L612-616), whichever field is resolved first",
   "expect": {
     "o": {
       "h": 0

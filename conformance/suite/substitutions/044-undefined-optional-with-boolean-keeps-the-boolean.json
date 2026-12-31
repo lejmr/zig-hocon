@@ -5,7 +5,7 @@
     "substitutions.18",
     "string-value-concatenation.7"
   ],
-  "why": "An undefined ${?x} next to one other value adds nothing: it becomes an empty string only \"as part of a value concatenation with another string\" (L636-637), \"a single value is never converted to a string\" (L376), and two undefined optionals make no field at all (L640-642), so what is left is the other value with its type, as typesafe/config reads it: true${?x} is the boolean true.",
+  "why": "as 039 with a boolean: an undefined ${?x} next to one other value adds nothing (L636-637, L376-380), so true${?x} is the boolean true",
   "expect": {
     "a": true
   },

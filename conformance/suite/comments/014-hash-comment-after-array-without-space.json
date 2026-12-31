@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#comments",
   "rule": "comments.1",
-  "why": "a # comment directly after ] is a comment, not text in a concatenation",
+  "why": "a # directly after ] starts a comment (L125-126), not text in a concatenation; no space is needed before it",
   "expect": {
     "x": [
       1

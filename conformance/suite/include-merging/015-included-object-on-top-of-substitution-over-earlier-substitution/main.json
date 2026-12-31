@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-merging",
   "rule": "include-semantics-merging.5",
-  "why": "the same as 013 with the included stack the other way up, an object over a substitution; the result does not depend on which layer is on top",
+  "why": "as 013 with the included layers the other way up, an object over a substitution: all three are objects and merge (L1000-1003, L191), whichever is on top",
   "expect": {
     "a": {
       "m": 1,

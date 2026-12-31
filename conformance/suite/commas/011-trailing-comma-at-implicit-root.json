@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#commas",
   "rule": "commas.7",
-  "why": "the implicit root object follows the object comma rules, so its last field may carry a single trailing comma",
+  "why": "with no opening brace the file is parsed as if enclosed in {} (L134-136), and that object follows the comma rules (L163), so its last field may carry a single trailing comma (L155-156)",
   "expect": {
     "a": 1
   }

@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#paths-as-keys",
   "rule": "paths-as-keys.1",
-  "why": "a three-element path key expands through two levels of nesting: foo.bar.baz:42 is equivalent to foo{bar{baz:42}}",
+  "why": "a three-element path key expands through two levels of nesting: foo.bar.baz:42 is equivalent to foo{bar{baz:42}} (L536-542)",
   "expect": {
     "foo": {
       "bar": {

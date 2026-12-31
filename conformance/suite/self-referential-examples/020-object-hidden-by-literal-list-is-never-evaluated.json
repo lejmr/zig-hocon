@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#examples-of-self-referential-substitutions",
   "rule": "examples-of-self-referential-substitutions.8",
-  "why": "a literal list is a non-object value, so it hides the earlier object and ${does-not-exist} is never evaluated",
+  "why": "a literal list is a non-object value, so it hides the earlier object, and ${does-not-exist} is never evaluated (L778-779)",
   "expect": {
     "wrapper": [
       1

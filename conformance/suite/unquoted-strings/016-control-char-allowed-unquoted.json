@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#unquoted-strings",
   "rule": "unquoted-strings.15",
-  "why": "unquoted strings place no restriction on control characters, other than the forbidden characters listed",
+  "why": "unquoted strings place no restriction on control characters, other than the forbidden characters listed (L280-282)",
   "expect": {
     "a": "foo\u0001bar"
   }

@@ -5,7 +5,7 @@
     "self-referential-substitutions.13",
     "examples-of-self-referential-substitutions.27"
   ],
-  "why": "as the case before with a written first: d.z is [5] and a is [{z: [5]}]",
+  "why": "as 030 with a written first: d.z is [5] and a is [{z: [5]}] in this order too",
   "expect": {
     "d": {
       "z": [

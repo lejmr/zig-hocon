@@ -5,7 +5,7 @@
     "array-and-object-concatenation.6",
     "examples-of-self-referential-substitutions.3"
   ],
-  "why": "each += looks back through its own concatenation, so y.l appends to x.l and z.l to the resolved y.l; typesafe/config keeps only the last element at each step",
+  "why": "as 009 twice over: each += looks back through its own concatenation (L398-399, L745-748), so y.l appends to x.l and z.l to the resolved y.l. typesafe/config keeps only the last element at each step",
   "expect": {
     "x": {
       "l": [

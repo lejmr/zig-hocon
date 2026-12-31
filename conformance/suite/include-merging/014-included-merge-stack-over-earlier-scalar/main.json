@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-merging",
   "rule": "include-semantics-merging.5",
-  "why": "the earlier value is a number, so the included object stack replaces it and merges only within itself",
+  "why": "as 012 with a number for the earlier value: the included { m = 1 } replaces it (L1000-1003, L207-213) and merges with ${q} only",
   "expect": {
     "a": {
       "m": 1,

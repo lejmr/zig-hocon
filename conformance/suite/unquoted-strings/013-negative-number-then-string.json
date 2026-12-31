@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#unquoted-strings",
   "rule": "unquoted-strings.13",
-  "why": "a hyphen followed by digits begins number parsing (-1), after which foo continues as a separate unquoted string token, mirroring the 10.0bar example for negative numbers",
+  "why": "-1 is the number at the start (L270-274) and foo the unquoted string after it, as 10.0bar is 10.0 then bar (L260-261): the string \"-1foo\"",
   "expect": {
     "a": "-1foo"
   }

@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#include-semantics-file-formats-and-extensions",
   "rule": "include-semantics-missing-files-and-required-files.1",
-  "why": "a basename that exists with no extension at all is a missing include, and a missing include is ignored",
+  "why": "a basename is tried with every known extension (L1085-1086); none exists, and an include of a missing file is ignored (L1053-1055)",
   "expect": {}
 }

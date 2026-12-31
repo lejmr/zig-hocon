@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#omit-root-braces",
   "rule": "omit-root-braces.3",
-  "why": "an empty array is still an array root, and the wrap rule looks at the opening bracket, not at whether the document has content",
+  "why": "as 006 with an empty array: the wrap rule looks at the opening bracket (L134-136), not at whether the document has content, so the root is the array. typesafe/config rejects it too",
   "expect": [],
   "java": "unsupported",
   "java_error": "WrongType"

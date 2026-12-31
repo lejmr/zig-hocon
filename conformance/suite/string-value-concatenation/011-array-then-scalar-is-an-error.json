@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#string-value-concatenation",
   "rule": "string-value-concatenation.12",
-  "why": "the same rule for arrays; typesafe/config again accepts and discards the trailing x, where it errors when the scalar comes first",
+  "why": "as 010 with an array (L373-374). typesafe/config 1.4.9 drops the trailing x; 1.4.10 (lightbend/config#862) rejects it",
   "error": "ArrayInStringConcatenation",
   "java": "lenient",
   "java_expect": {

@@ -4,7 +4,7 @@
     "java-properties-mapping.1",
     "include-semantics-file-formats-and-extensions.6"
   ],
-  "why": "a file named .properties is in Java properties format, where the first = separates key from value and values are strings. typesafe/config parses a .properties named outright with the HOCON parser and fails on the second =; the same file found through a basename is read as properties",
+  "why": "the name has its extension, .properties, so the file is in Java properties format (L1100-1101), a map from strings to strings (L1451-1452) where the first = separates key from value. typesafe/config parses a .properties named outright with the HOCON parser and fails on the second =; found through a basename it reads the same file as properties",
   "expect": {
     "a": "b=c",
     "n": "1"

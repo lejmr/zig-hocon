@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#path-expressions",
   "rule": "path-expressions.12",
-  "why": "unlike a path expression, an array or element value consisting of the single value true is a value concatenation and retains its character as a boolean",
+  "why": "unlike a path expression, an array or element value consisting of the single value true is a value concatenation and retains its character as a boolean (L507-509)",
   "expect": {
     "x": true,
     "y": [

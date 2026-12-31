@@ -5,7 +5,7 @@
     "self-referential-substitutions.2",
     "duplicate-keys-and-object-merging.2"
   ],
-  "why": "i = ${d} comes back to i through d.a = ${i.b}, so it is self-referential and looks back: ${i.b} sees i.b = 7. d is {a: 7}, and i is {b: 7} merged with it",
+  "why": "i = ${d} comes back to i through d.a = ${i.b}, so it is self-referential (L669-676) and looks back (L659-661): ${i.b} sees i.b = 7. d is {a: 7}, and i is {b: 7} merged with it (L191)",
   "expect": {
     "d": {
       "a": 7

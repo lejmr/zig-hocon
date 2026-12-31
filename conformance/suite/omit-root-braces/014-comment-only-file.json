@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#omit-root-braces",
   "rule": "omit-root-braces.3",
-  "why": "a file holding only a comment does not begin with a bracket or brace, so it is the empty object",
+  "why": "a comment is ignored (L125-126), and what is left does not begin with a bracket or brace, so the file is parsed as if enclosed in {} (L134-136): the empty object",
   "expect": {}
 }

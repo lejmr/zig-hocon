@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#include-semantics-file-formats-and-extensions",
   "rule": "include-semantics-file-formats-and-extensions.2",
-  "why": "the .json file is found through a basename, so it is parsed as JSON; in JSON a newline between fields does not stand in for the comma",
+  "why": "the .json file is found through a basename, so it is parsed as JSON (L1085-1092); in JSON a newline between fields does not stand in for the comma",
   "error": "Parse"
 }

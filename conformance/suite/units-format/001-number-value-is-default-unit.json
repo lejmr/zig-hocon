@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#units-format",
   "rule": "units-format.1",
-  "why": "if the value is a number, it is taken to be a number in the default unit",
+  "why": "a number is taken to be in the default unit (L1283-1284) by an application that asks for one; the file holds the number 10",
   "expect": {
     "t": 10
   }

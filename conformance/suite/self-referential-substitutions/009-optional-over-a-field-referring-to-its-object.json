@@ -5,7 +5,7 @@
     "self-referential-substitutions.9",
     "self-referential-substitutions.11"
   ],
-  "why": "n.a's ${?b} leads back to n.a through b = ${n.a}, so it is nonexistent (L716), and what is left of n.a is ${n}, a field referring to the object it is in: a cycle no look-back breaks (L688-691, as in 008). typesafe/config gives {} for both",
+  "why": "n.a's ${?b} leads back to n.a through b = ${n.a}, so it is nonexistent (L714-717), and what is left of n.a is ${n}, a field referring to the object it is in: a cycle no look-back breaks (L684-691), as in 008. typesafe/config gives {} for both",
   "error": "SubstitutionCycle",
   "resolve": true,
   "java": "lenient",

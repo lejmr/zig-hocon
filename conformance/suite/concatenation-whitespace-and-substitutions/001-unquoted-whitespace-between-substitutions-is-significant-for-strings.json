@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#note-concatenation-with-whitespace-and-substitutions",
   "rule": "note-concatenation-with-whitespace-and-substitutions.1",
-  "why": "when the substitutions turn out to be strings, the unquoted whitespace between them is significant and survives into the concatenated string",
+  "why": "when the substitutions turn out to be strings, the unquoted whitespace between them is significant and survives into the concatenated string (L437-439, L331-333)",
   "expect": {
     "a": "x y",
     "bar": "y",

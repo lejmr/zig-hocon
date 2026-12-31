@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#omit-root-braces",
   "rule": "omit-root-braces.3",
-  "why": "leading whitespace does not trigger the {} wrap either, for the same reason as a leading comment",
+  "why": "as 009 with a blank line: leading whitespace does not trigger the {} wrap either (L134-136), and the root is the array. typesafe/config rejects it, as in 006",
   "expect": [
     1,
     2

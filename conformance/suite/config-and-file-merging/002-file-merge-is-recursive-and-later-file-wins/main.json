@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#config-object-merging-and-file-merging",
   "rule": "config-object-merging-and-file-merging.6",
-  "why": "merging objects loaded from different files is exactly the same behavior as merging duplicate fields in the same file: object-valued fields present in both files merge recursively and a non-object field takes the value from the later file",
+  "why": "merging objects loaded from different files is exactly the same behavior as merging duplicate fields in the same file (L1432-1434): object-valued fields present in both files merge recursively (L203-205) and a non-object field takes the value from the later file (L201-202)",
   "expect": {
     "a": {
       "b": {

@@ -4,7 +4,7 @@
     "include-semantics-file-formats-and-extensions.6",
     "include-semantics-file-formats-and-extensions.1"
   ],
-  "why": "a file named .json is in JSON format, and an unquoted value is not JSON. typesafe/config parses a .json named outright with the HOCON parser, so the file is accepted; the same file found through a basename is rejected",
+  "why": "the name has its extension, .json, so the file is in JSON format (L1080-1086, L1100-1101), and an unquoted value is not JSON. typesafe/config parses a .json named outright with the HOCON parser and accepts it; found through a basename (011) it rejects the same file",
   "error": "Parse",
   "java": "lenient",
   "java_expect": {

@@ -4,7 +4,7 @@
     "path-expressions.13",
     "path-expressions.11"
   ],
-  "why": "a path expression is always a string, so true in a substitution names the key true rather than a boolean",
+  "why": "a path expression is always a string (L511-513), so true in a substitution names the key true rather than a boolean",
   "expect": {
     "true": 1,
     "x": 1

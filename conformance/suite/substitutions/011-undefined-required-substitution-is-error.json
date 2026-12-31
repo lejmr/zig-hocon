@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#substitutions",
   "rule": "substitutions.14",
-  "why": "an undefined substitution with the ${foo} syntax is invalid and should generate an error",
+  "why": "an undefined substitution with the ${foo} syntax is invalid and should generate an error (L625-628)",
   "error": "UnresolvedSubstitution",
   "resolve": true
 }

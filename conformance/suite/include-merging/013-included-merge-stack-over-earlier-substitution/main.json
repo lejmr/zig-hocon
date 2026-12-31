@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-merging",
   "rule": "include-semantics-merging.5",
-  "why": "the earlier value is itself a substitution; once everything resolves to objects, all three layers merge",
+  "why": "as 012 with the earlier value itself a substitution: ${r} resolves to an object (L648-650), so all three layers merge (L1000-1003, L191)",
   "expect": {
     "a": {
       "m": 1,

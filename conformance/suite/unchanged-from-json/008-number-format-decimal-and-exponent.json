@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#unchanged-from-json",
   "rule": "unchanged-from-json.4",
-  "why": "allowed number formats match JSON, including negative numbers, decimals, and exponent notation",
+  "why": "allowed number formats match JSON (L120), including negative numbers, decimals, and exponent notation",
   "expect": {
     "a": -3.14,
     "b": 10000000000,

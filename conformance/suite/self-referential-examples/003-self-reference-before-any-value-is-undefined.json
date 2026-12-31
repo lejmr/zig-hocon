@@ -4,7 +4,7 @@
     "examples-of-self-referential-substitutions.6",
     "examples-of-self-referential-substitutions.5"
   ],
-  "why": "if the self-referential foo:${foo} comes before foo has any value, the reference is undefined, exactly as if it named a path not found in the document, so it is an error even though foo is given a value afterward",
+  "why": "in foo : ${foo} the self-reference comes before foo has any value, so it is undefined, exactly as if it named a path not found in the document (L759-769): an error (L625-628), even though foo is given a value afterward",
   "error": "UnresolvedSubstitution",
   "resolve": true
 }

@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#note-concatenation-with-whitespace-and-substitutions",
   "rule": "note-concatenation-with-whitespace-and-substitutions.3",
-  "why": "between substitutions that resolve to objects, unquoted whitespace is ignored but quoted whitespace should be an error",
+  "why": "between substitutions that resolve to objects, unquoted whitespace is ignored but quoted whitespace should be an error (L440-442)",
   "error": "WrongType",
   "resolve": true
 }

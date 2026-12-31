@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#multi-line-strings",
   "rule": "multi-line-strings.3",
-  "why": "unlike JSON quoted strings, a triple-quoted string does not interpret escapes, so the six characters \\u0041 stay as written rather than becoming A",
+  "why": "unlike JSON quoted strings, a triple-quoted string does not interpret escapes (L294-296), so the six characters \\u0041 stay as written rather than becoming A",
   "expect": {
     "a": "\\u0041"
   }

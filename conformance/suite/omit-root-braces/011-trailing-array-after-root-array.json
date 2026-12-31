@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#omit-root-braces",
   "rule": "omit-root-braces.1",
-  "why": "two arrays side by side concatenate when only non-newline whitespace separates them, which would make this document [1,2,3]; but a document is one array or one object at the root, and nothing in the spec lets a root value be a concatenation of two. typesafe/config, pyhocon and hocon-rs all reject it",
+  "why": "two arrays side by side concatenate as a field value or an array element (L391-394), and the root of a document is neither: it is one array or one object (L130), and nothing in the spec lets it be a concatenation. typesafe/config and pyhocon reject it",
   "error": "Parse"
 }

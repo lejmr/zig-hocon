@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-merging",
   "rule": "include-semantics-merging.4",
-  "why": "the included file may contain substitutions like any other; typesafe/config refuses an include nested in a list when the included file is not fully resolved",
+  "why": "the include's keys stand in for it (L996-998), and a substitution in them resolves as in any file, ${y} from the including root (L1010-1012), in a list element too. typesafe/config refuses an include nested in a list when the included file holds a substitution",
   "expect": {
     "a": [
       {

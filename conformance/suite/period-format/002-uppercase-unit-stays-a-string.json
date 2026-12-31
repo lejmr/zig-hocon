@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#period-format",
   "rule": "period-format.2",
-  "why": "the supported unit strings for period are case-sensitive and must be lowercase, so an uppercase unit is not one of the supported strings",
+  "why": "period units are case-sensitive and must be lowercase (L1328-1329), so D is no unit, and the value is the string \"10D\" either way: units are read only when an application asks (L1270-1275)",
   "expect": {
     "p": "10D"
   }

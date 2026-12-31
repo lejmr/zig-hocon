@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#substitutions",
   "rule": "substitutions.6",
-  "why": "worked example: quoting the non-substitution portion also forms a value concatenation with the substitution",
+  "why": "the spec's worked example (L599-601): quoting the non-substitution portion makes the same value concatenation as 005",
   "expect": {
     "animal": {
       "favorite": "wolf"

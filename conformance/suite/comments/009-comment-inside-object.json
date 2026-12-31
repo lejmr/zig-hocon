@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#comments",
   "rule": "comments.1",
-  "why": "comments and blank lines inside an object body are ignored",
+  "why": "comments are ignored inside an object body as anywhere (L125-126), and the blank line is whitespace",
   "expect": {
     "a": {
       "b": 1

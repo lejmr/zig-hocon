@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duration-format",
   "rule": "duration-format.7",
-  "why": "exactly s, second, seconds are the supported unit strings for seconds",
+  "why": "exactly s, second, seconds are the supported unit strings for seconds (L1314); the file holds each as a string, since units are read only when an application asks (L1270-1275)",
   "expect": {
     "s": "5s",
     "second": "5second",

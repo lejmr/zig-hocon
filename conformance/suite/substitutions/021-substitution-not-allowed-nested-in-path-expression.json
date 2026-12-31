@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#substitutions",
   "rule": "substitutions.21",
-  "why": "substitutions are not allowed nested inside other substitutions (path expressions)",
+  "why": "a path expression may not hold a substitution, so one cannot be nested inside another (L644-646)",
   "error": "BadPath"
 }

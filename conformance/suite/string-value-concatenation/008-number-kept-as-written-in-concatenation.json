@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#string-value-concatenation",
   "rule": "string-value-concatenation.10",
-  "why": "numbers should be kept as they were originally written in the file when they participate in a concatenation, not renormalized",
+  "why": "numbers should be kept as they were originally written in the file (L366-370) when they participate in a concatenation, not renormalized",
   "expect": {
     "a": "1e5 foo"
   }

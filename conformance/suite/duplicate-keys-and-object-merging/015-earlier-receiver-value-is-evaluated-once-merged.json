@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duplicate-keys-and-object-merging",
   "rule": "duplicate-keys-and-object-merging.2",
-  "why": "${r} is an object, so it merges with the earlier a and the ${missing} inside it is evaluated: an error. typesafe/config 1.4.5 agreed; 1.4.9 drops the earlier a and yields {y:1}, and lightbend/config#864 restores the error",
+  "why": "${r} is the object {y: 1} (L612-616), so it merges with the earlier a (L191), whose x = ${missing} is part of the result and undefined: an error (L625-628). typesafe/config 1.4.9 lets r's null drop the earlier a and yields {y: 1}; 1.4.10 (lightbend/config#864) gives the error",
   "error": "UnresolvedSubstitution",
   "resolve": true,
   "java": "lenient",

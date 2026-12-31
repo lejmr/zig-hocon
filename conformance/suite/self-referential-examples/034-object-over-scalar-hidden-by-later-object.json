@@ -3,7 +3,7 @@
   "rule": [
     "examples-of-self-referential-substitutions.8"
   ],
-  "why": "the two objects merge and the later bar, a string, hides ${override-me}, which is never evaluated; the string under them is simply overridden (lightbend/config#599)",
+  "why": "the first object replaces the string (L207-213), the two objects merge (L191), and the later bar, a string, hides ${override-me}, which is never evaluated (L778-783)",
   "expect": {
     "foo": {
       "bar": "bar"

@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duration-format",
   "rule": "duration-format.6",
-  "why": "exactly ms, milli, millis, millisecond, milliseconds are the supported unit strings for milliseconds",
+  "why": "exactly ms, milli, millis, millisecond, milliseconds are the supported unit strings for milliseconds (L1313); the file holds each as a string, since units are read only when an application asks (L1270-1275)",
   "expect": {
     "milli": "5milli",
     "millis": "5millis",

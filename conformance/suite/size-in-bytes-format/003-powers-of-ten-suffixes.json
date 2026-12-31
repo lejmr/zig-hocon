@@ -10,7 +10,7 @@
     "size-in-bytes-format.12",
     "size-in-bytes-format.13"
   ],
-  "why": "every power-of-10 suffix and its long forms name the same unit family; one table, one rule. 1Kb is in no list, so it is no size, and stays the string it is",
+  "why": "the units for powers of ten and their long forms (L1367-1376); the file holds each as a string, since units are read only when an application asks (L1270-1275). 1Kb is in no list, so it is no size, and stays the string it is",
   "expect": {
     "EB": "5EB",
     "GB": "5GB",

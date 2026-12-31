@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#substitutions",
   "rule": "substitutions.1",
-  "why": "the syntax ${pathexpression} refers to another part of the configuration tree",
+  "why": "the syntax ${pathexpression} refers to another part of the configuration tree (L576-582)",
   "expect": {
     "a": 5,
     "b": 5

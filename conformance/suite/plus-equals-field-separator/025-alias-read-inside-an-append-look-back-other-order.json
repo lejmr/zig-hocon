@@ -5,7 +5,7 @@
     "examples-of-self-referential-substitutions.22",
     "examples-of-self-referential-substitutions.27"
   ],
-  "why": "as 024 with c written first: c is [], e is [[]], or [] both (also_valid). The order the fields resolve in is undefined, so an error is allowed too (L866-881), as on 024.",
+  "why": "as 024 with c written first: c keeps the [] it had inside e's look-back (L884-888) and e is [[]] (expect), or c is an alias for the final e and both are [] (also_valid). The order the fields resolve in is undefined, so an error is allowed too (L866-881)",
   "expect": {
     "c": [],
     "e": [

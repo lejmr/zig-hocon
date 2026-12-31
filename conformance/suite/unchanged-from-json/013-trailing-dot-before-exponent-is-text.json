@@ -4,7 +4,7 @@
     "unchanged-from-json.4",
     "unquoted-strings.4"
   ],
-  "why": "the same with an exponent after the dot: the number is -1 and .e3 is text after it, the string \"-1.e3\"; typesafe/config reads it as -1000 (named out of scope in lightbend/config#861)",
+  "why": "as 012 with an exponent after the dot: the number is -1 and .e3 is text after it (L120, L260-261), the string \"-1.e3\". typesafe/config reads -1000",
   "expect": {
     "a": "-1.e3"
   },

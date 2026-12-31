@@ -5,7 +5,7 @@
     "array-and-object-concatenation.6",
     "examples-of-self-referential-substitutions.3"
   ],
-  "why": "the += is three objects down, top.a.b.c = ${?top.a.b.c} [2], and the merge reaches it: the self-reference looks back at x.a.b.c; typesafe/config drops it",
+  "why": "as 009 with the += three objects down: top.a.b.c = ${?top.a.b.c} [2] (L721-729), and objects merge recursively (L203-205), so the self-reference looks back at x.a.b.c (L745-748). typesafe/config drops it",
   "expect": {
     "x": {
       "a": {

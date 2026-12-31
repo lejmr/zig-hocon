@@ -5,7 +5,7 @@
     "substitutions.18",
     "string-value-concatenation.2"
   ],
-  "why": "An undefined ${?x} next to one other value with no gap keeps that value's type (039, L376, L636-637): ${?x}42 is the number 42. A gap is value concatenation and the whitespace between values is kept (L331-333), so the result is a string: ${?x} 42 is \" 42\" and 42 ${?x} is \"42 \".",
+  "why": "as 039, and with a gap: ${?x}42 is the number 42 (L636-637, L376-380), but whitespace between two values is kept and makes the value a string (L331-333), so ${?x} 42 is \" 42\" and 42 ${?x} is \"42 \"",
   "expect": {
     "a": 42,
     "b": " 42",

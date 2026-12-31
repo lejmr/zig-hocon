@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#period-format",
   "rule": "period-format.6",
-  "why": "the spec notes that getTemporal() callers should prefer mo over m for months, since m is also the duration unit for minutes and getTemporal() may return either a Duration or a Period",
+  "why": "1m is a month as a period (L1333-1336) and a minute as a duration (L1315), so the file must keep the string and leave the reading to the application that asks (L1270-1275)",
   "expect": {
     "p": "1m"
   }

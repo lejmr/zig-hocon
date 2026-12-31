@@ -3,7 +3,7 @@
   "rule": [
     "substitutions.15"
   ],
-  "why": "the undefined optional creates no field foo, but the path section.foo still made the object section, which stays empty (lightbend/config#615)",
+  "why": "the undefined optional creates no field foo (L632), but the path section.foo still made the object section (L523-526), which stays empty",
   "expect": {
     "section": {}
   },

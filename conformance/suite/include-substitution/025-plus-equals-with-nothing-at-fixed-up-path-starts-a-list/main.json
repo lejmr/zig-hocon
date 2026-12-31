@@ -5,7 +5,7 @@
     "the--field-separator.2",
     "self-referential-substitutions.13"
   ],
-  "why": "L1047-1050 says the original path must be tried as well; it does not exempt a self-reference. typesafe/config and zig-hocon still look back at the fixed-up path only: a += 2 included at k is k.a = ${?k.a} [2], so the root's unrelated a = [1] is not appended to and k.a is [2] — otherwise += in an include would depend on an unrelated root key (lightbend/config#863). The literal reading (fallback) is also_valid: k.a [1, 2]. Unlike 009/011/014, where an optional vanishes without a self-look and the root must still be tried.",
+  "why": "a += 2 included at k is k.a = ${?k.a} [2] (L721-729), and a self-reference looks back at its own field (L745-748). k.a has nothing below, so ${?k.a} is undefined and k.a is [2] (expect), as in typesafe/config; otherwise += in an include would append to an unrelated key of the root (lightbend/config#863). But the original path must be looked up as well (L1045-1049), with no exception for a self-reference, and read that way the root's a = [1] is appended to: [1, 2] (also_valid). In 009, 011 and 014 the substitution is no self-reference, so the root must be tried",
   "expect": {
     "a": [
       1

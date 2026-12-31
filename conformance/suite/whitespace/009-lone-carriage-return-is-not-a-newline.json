@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#whitespace",
   "rule": "whitespace.4",
-  "why": "a lone carriage return is whitespace but not a newline, so 1 b concatenates and the second = is a stray token",
+  "why": "a lone carriage return is whitespace but not a newline (L175-176, L182-184), so 1 b concatenates and the second = is a stray token",
   "error": "Parse"
 }

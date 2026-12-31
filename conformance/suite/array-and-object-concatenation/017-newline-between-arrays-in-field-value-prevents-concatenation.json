@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#array-and-object-concatenation",
   "rule": "array-and-object-concatenation.5",
-  "why": "a newline between two arrays in a field value prevents concatenation, so the second array begins a new field, and an array cannot be a field key",
+  "why": "a newline between two arrays prevents concatenation (L394-396) and ends the field a (L151-153), so [ 3, 4 ] begins a new field, and an array cannot be a field key (L401-402)",
   "error": "Parse"
 }

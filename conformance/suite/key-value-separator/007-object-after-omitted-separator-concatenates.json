@@ -5,7 +5,7 @@
     "value-concatenation.4",
     "array-and-object-concatenation.3"
   ],
-  "why": "leaving out the separator before { changes nothing about the value: a { m = 2 } { n = 1 } is a : { m = 2 } { n = 1 }, two objects concatenated into one; typesafe/config and pyhocon read only the first object and reject the second",
+  "why": "leaving out the separator before { (L146-147) changes nothing about the value: a { m = 2 } { n = 1 } is a : { m = 2 } { n = 1 }, two objects concatenated into one (L391-394, L398-399). typesafe/config and pyhocon read only the first object and reject the second",
   "expect": {
     "a": {
       "m": 2,

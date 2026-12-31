@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#string-value-concatenation",
   "rule": "string-value-concatenation.11",
-  "why": "string value concatenation supports substitutions inside the concatenated string",
+  "why": "a substitution in a string concatenation is replaced with its value, converted to a string (L371-372), so foo ${x} bar with x = 1 is \"foo 1 bar\"",
   "expect": {
     "a": "foo 1 bar",
     "x": 1

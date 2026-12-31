@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duration-format",
   "rule": "duration-format.9",
-  "why": "exactly h, hour, hours are the supported unit strings for hours",
+  "why": "exactly h, hour, hours are the supported unit strings for hours (L1316); the file holds each as a string, since units are read only when an application asks (L1270-1275)",
   "expect": {
     "h": "5h",
     "hour": "5hour",

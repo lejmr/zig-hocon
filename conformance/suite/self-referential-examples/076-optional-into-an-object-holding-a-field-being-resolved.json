@@ -5,7 +5,7 @@
     "self-referential-substitutions.13",
     "the--field-separator.5"
   ],
-  "why": "b.k.k's look-back ${?e} leads to e.k = ${?b}, back into b. Resolving e first, ${?e} closes the cycle and is missing, so b.k.k appends ${?d} to nothing, [], and e.k is b: e {k: {k: {k: []}}}. Resolving b first, ${?b} closes it: e.k is no field, e is {} (L523-526), and b.k.k is {} followed by a list, an error (L731-733), as typesafe/config reports. e = {} with b.k.k = [] comes out of no order: the spec leaves the order two fields resolve in undefined and allows either result or an error (L866-881); a cycle is broken by removing one of its links (L660-661), the optional that closes it, which is then missing (L714-716), and its result is memoized (L884-888)",
+  "why": "b.k.k's look-back ${?e} leads to e.k = ${?b}, back into b. Resolving e first, ${?e} closes the cycle and is missing (L714-717), so b.k.k appends ${?d}, no element (L635), to nothing, [], and e.k is b: e is {k: {k: {k: []}}} (expect). Resolving b first, ${?b} closes it: e.k is no field (L632), e is {} (L523-526), and b.k.k is {} followed by a list, an error (L731-733): \"rejected\" (also_valid). The order the fields resolve in is undefined, so either passes (L866-881). e = {} with b.k.k = [] comes out of no order",
   "expect": {
     "e": {
       "k": {

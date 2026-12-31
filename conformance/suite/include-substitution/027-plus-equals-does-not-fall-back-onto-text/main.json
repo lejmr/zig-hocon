@@ -4,7 +4,7 @@
     "include-semantics-substitution.1",
     "the--field-separator.4"
   ],
-  "why": "L1047-1050 says the original path must be tried as well; it does not exempt a self-reference. typesafe/config and zig-hocon still look back at the fixed-up path only: a += 3 included at k looks at k.a alone, which has no earlier value, so the root's text a = \"\" is not appended to and k.a is [3]. The literal reading (fallback onto text) is also_valid as rejected. Unlike 009/011/014 (optional vanishes → still try the root).",
+  "why": "a += 3 included at k looks back at k.a alone, as in 025, which has no earlier value, so k.a is [3] (expect), as in typesafe/config. Read the other way (L1045-1049), ${?a} falls back to the root's a = \"\", and += onto text is an error (L731-733): \"rejected\" (also_valid)",
   "expect": {
     "a": "",
     "k": {

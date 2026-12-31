@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#comments",
   "rule": "comments.1",
-  "why": "comments and blank lines between array elements are ignored, and do not join or separate elements",
+  "why": "comments are ignored between array elements (L125-126); the newline that ends one still separates the elements around it (L151-153): [1, 2]",
   "expect": {
     "a": [
       1,

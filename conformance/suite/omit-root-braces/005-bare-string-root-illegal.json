@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#omit-root-braces",
   "rule": "omit-root-braces.3",
-  "why": "the file does not begin with a bracket or brace, so it is wrapped in {} and becomes a key with no separator and no value",
+  "why": "the file does not begin with a bracket or brace, so it is wrapped in {} (L134-136) and becomes a key with no separator and no value",
   "error": "Parse"
 }

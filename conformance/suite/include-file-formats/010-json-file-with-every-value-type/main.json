@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-file-formats-and-extensions",
   "rule": "include-semantics-file-formats-and-extensions.2",
-  "why": "a .json file found through a basename is parsed as JSON and contributes its object",
+  "why": "a .json file found through a basename is parsed as JSON (L1085-1092) and contributes its object, values of every type (L119) included",
   "expect": {
     "a": 1,
     "b": [

@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duplicate-keys-and-object-merging",
   "rule": "duplicate-keys-and-object-merging.2",
-  "why": "two objects merge, so the empty later object keeps x; replacement would have given {}",
+  "why": "two objects merge (L191), so the empty later object keeps x; replacement would have given {}",
   "expect": {
     "a": {
       "x": 1

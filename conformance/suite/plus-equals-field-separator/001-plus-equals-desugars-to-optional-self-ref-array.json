@@ -4,7 +4,7 @@
     "the--field-separator.5",
     "the--field-separator.1"
   ],
-  "why": "a += b transforms into a = ${?a} [b], and because the fallback is optional (${?a} not ${a}) this is legal even as the first mention of a in the file",
+  "why": "a += b transforms into a = ${?a} [b] (L721-729), and because the fallback is optional (${?a} not ${a}) this is legal even as the first mention of a in the file (L733-736)",
   "expect": {
     "a": [
       "b"

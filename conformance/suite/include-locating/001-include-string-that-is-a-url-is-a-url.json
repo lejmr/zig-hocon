@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#include-semantics-locating-resources",
   "rule": "include-semantics-locating-resources.2",
-  "why": "a quoted include name with a known URL scheme is a URL, not a file adjacent to this one. With nothing behind the URL the include is ignored, so a parser that read the string as a filename would also get {}; the row records the rule, it cannot distinguish the two readings",
+  "why": "a quoted include name that is a valid URL with a known protocol is a URL (L1115-1116), not a file adjacent to this one. Nothing is behind it, so the include is ignored (L1053-1055); a parser that read the string as a filename would also get {}, so the row records the rule without telling the two apart",
   "expect": {}
 }

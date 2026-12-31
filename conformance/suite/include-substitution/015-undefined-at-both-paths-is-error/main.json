@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-substitution",
   "rule": "include-semantics-substitution.1",
-  "why": "when the original path is itself an undefined optional, neither lookup finds a value and the required ${x.y} is an error",
+  "why": "common.x.y and the original x.y are both undefined optionals, so neither is created (L632), neither path has a value (L1010-1012), and the required ${x.y} is an error (L625-628)",
   "error": "UnresolvedSubstitution",
   "resolve": true
 }

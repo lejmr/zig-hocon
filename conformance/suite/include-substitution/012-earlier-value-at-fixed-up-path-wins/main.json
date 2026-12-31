@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-substitution",
   "rule": "include-semantics-substitution.1",
-  "why": "an undefined optional that would override keeps the previous value, so common.x.y is 9 and found at the fixed-up path; the original path is not consulted",
+  "why": "an undefined optional that would override keeps the previous value (L632-634), so common.x.y is 9 and found at the fixed-up path (L1010-1012); the original path is not consulted",
   "expect": {
     "common": {
       "x": {

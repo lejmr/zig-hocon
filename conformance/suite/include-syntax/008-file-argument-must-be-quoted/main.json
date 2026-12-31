@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#include-syntax",
   "rule": "include-syntax.4",
-  "why": "the argument inside file() must be a single quoted string; an unquoted name is a syntax error",
+  "why": "the argument inside file() must be a single quoted string (L927-929, L957-960); an unquoted name is a syntax error",
   "error": "Parse"
 }

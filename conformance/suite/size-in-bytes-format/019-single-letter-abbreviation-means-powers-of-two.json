@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#size-in-bytes-format",
   "rule": "size-in-bytes-format.23",
-  "why": "the single-letter abbreviations (like K) are ambiguous between powers of two and ten, and this spec follows the java -Xmx / GNU-tools precedent of mapping them to powers of two",
+  "why": "a single letter could mean a power of two or of ten, and the spec takes the power of two, as java -Xmx and the GNU tools do (L1389-1394); the file holds the string \"128K\", since units are read only when an application asks (L1270-1275)",
   "expect": {
     "s": "128K"
   }

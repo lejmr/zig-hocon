@@ -4,7 +4,7 @@
     "self-referential-substitutions.4",
     "self-referential-substitutions.2"
   ],
-  "why": "p = ${a} comes back to p through a = [${p}], so it looks back at p = 1: a is [1] and p is a, [1], as 035 with the alias in a list. Or a's ${p} is an alias for the final p, and a is [[1]] (also_valid), as in 058. The order the fields resolve in is undefined, so an error is allowed too (L866-881)",
+  "why": "p = ${a} comes back to p through a = [${p}], so it is self-referential (L669-676) and looks back at p = 1 (L659-661). a keeps the [1] it resolved to, and p is a, [1] (expect), as 035 with the alias in a list. Or a's ${p} is an alias for the final p, and a is [[1]] (also_valid), as in 058. The order the fields resolve in is undefined, so an error is allowed too (L866-881)",
   "expect": {
     "a": [
       1

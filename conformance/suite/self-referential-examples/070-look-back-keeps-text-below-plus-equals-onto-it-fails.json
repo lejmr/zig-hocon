@@ -5,7 +5,7 @@
     "examples-of-self-referential-substitutions.6",
     "self-referential-substitutions.13"
   ],
-  "why": "b += 1 is b = ${?b} [1], its ${?b} looking back at b's layer below, x${?f} (L745-748). Resolving b first, f's ${?b} closes the cycle and is missing (L714-716), so f is [] and b's layer below is text next to a list, an error (L373-374). Resolving f first, b's ${?f} closes it and the layer below is the text x, and += onto text is an error (L731). Both orders end in an error, whichever field is written first (071)",
+  "why": "b += 1 is b = ${?b} [1] (L721-729), its ${?b} looking back at b's layer below, x${?f} (L745-748). Resolving b first, f's ${?b} closes the cycle and is missing (L714-717), so f is [] (L635) and b's layer below is text next to a list, an error (L373-374). Resolving f first, b's ${?f} closes it and the layer below is the text x, and += onto text is an error (L731-733). Both orders end in an error",
   "error": "WrongType",
   "resolve": true
 }

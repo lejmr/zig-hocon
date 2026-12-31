@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#whitespace",
   "rule": "whitespace.1",
-  "why": "a nonbreaking space (0x00A0) is a Unicode Zs separator and must be treated as whitespace",
+  "why": "a nonbreaking space (0x00A0) is a Unicode Zs separator and must be treated as whitespace (L170-172)",
   "expect": {
     "a": 1
   }

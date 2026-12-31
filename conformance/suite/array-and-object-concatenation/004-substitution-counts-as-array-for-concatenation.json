@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#array-and-object-concatenation",
   "rule": "array-and-object-concatenation.2",
-  "why": "for purposes of concatenation a substitution that resolves to an array also means an array, so ${x} [ 1, 2 ] with x an array concatenates into one array",
+  "why": "for purposes of concatenation a substitution that resolves to an array also means an array (L387-389), so ${x} [ 1, 2 ] with x an array concatenates into one array",
   "expect": {
     "a": [
       0,

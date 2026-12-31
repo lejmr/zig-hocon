@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-syntax",
   "rule": "include-syntax.11",
-  "why": "any amount of whitespace, newlines included, may stand between include and the resource name",
+  "why": "any amount of whitespace, newlines included, may stand between include and the resource name (L952-953)",
   "expect": {
     "a": 1
   }

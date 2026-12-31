@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-syntax",
   "rule": "include-syntax.9",
-  "why": "an include stands where a field would, so the usual comma separates it from the field that follows",
+  "why": "an include stands where a field would, so the usual comma separates it from the field that follows (L942-945)",
   "expect": {
     "a": 1,
     "b": 2

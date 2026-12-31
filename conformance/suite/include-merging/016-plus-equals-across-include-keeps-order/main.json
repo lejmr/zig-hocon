@@ -4,7 +4,7 @@
     "include-semantics-merging.4",
     "the--field-separator.3"
   ],
-  "why": "the included keys stand where the include is, so its two += come first and the file's two append after them (lightbend/config#426)",
+  "why": "the included keys stand where the include is (L996-998), so its two += come first, and each += appends to the array before it (L731): [1, 2, 99, 100]",
   "expect": {
     "list": [
       1,

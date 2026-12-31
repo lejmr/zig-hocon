@@ -5,7 +5,7 @@
     "self-referential-substitutions.13",
     "substitutions.17"
   ],
-  "why": "b's ${?a} and a's ${?b} lead back to each other. Resolving b first, a's ${?b} closes the cycle and is missing: a is [], b is [[]]; resolving a first gives the mirror image, which is what typesafe/config does. Both lists empty comes out of no order: the spec leaves the order two fields resolve in undefined and allows either result or an error (L866-881); a cycle is broken by removing one of its links (L660-661), the optional that closes it, which is then missing (L714-716), and its result is memoized (L884-888)",
+  "why": "b's ${?a} and a's ${?b} lead back to each other; the one that closes the cycle is missing (L660-661, L714-717) and adds no element (L635). Resolving b first, that is a's ${?b}: a is [], b is [[]] (expect). Resolving a first gives the mirror image, b [] and a [[]] (also_valid). The order the fields resolve in is undefined, so an error is allowed too (L866-881). Both lists empty comes out of no order",
   "expect": {
     "b": [
       []

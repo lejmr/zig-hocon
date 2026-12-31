@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#note-arrays-without-commas-or-newlines",
   "rule": "note-arrays-without-commas-or-newlines.1",
-  "why": "arrays allow newlines to separate elements instead of commas",
+  "why": "arrays allow newlines to separate elements instead of commas (L446-448, L151-153)",
   "expect": {
     "a": [
       1,

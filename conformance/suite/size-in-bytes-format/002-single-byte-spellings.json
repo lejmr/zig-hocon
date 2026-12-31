@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#size-in-bytes-format",
   "rule": "size-in-bytes-format.4",
-  "why": "for single bytes, exactly B, b, byte, bytes are supported",
+  "why": "for single bytes, exactly B, b, byte, bytes are supported (L1363-1365); the file holds each as a string, since units are read only when an application asks (L1270-1275)",
   "expect": {
     "B": "5B",
     "b": "5b",

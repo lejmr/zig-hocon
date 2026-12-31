@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#list-values-from-environment-variables",
   "rule": "list-values-from-environment-variables.2",
-  "why": "indices are collected from 0 until one is missing, so with _0 and _2 set the list holds only the first",
+  "why": "indices are collected from 0 until one is missing (L904-908), so with _0 and _2 set the list holds only the first",
   "expect": {
     "a": [
       "x"

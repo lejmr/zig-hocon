@@ -5,7 +5,7 @@
     "self-referential-substitutions.8",
     "self-referential-substitutions.9"
   ],
-  "why": "an object with a substitution inside it is not considered self-referential for this purpose, so a:{b:${a}} is an unbreakable cycle that must generate an error",
+  "why": "an object with a substitution inside it is not considered self-referential for this purpose (L684-688), so a:{b:${a}} is an unbreakable cycle that must generate an error (L691)",
   "error": "UnresolvedSubstitution",
   "resolve": true
 }

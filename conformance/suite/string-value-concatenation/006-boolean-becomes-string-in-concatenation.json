@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#string-value-concatenation",
   "rule": "string-value-concatenation.7",
-  "why": "true and false become the strings \"true\" and \"false\" when they participate in a concatenation",
+  "why": "true next to another simple value becomes the string \"true\" (L363) and is concatenated with it (L331-333): \"true foo\"",
   "expect": {
     "a": "true foo"
   }

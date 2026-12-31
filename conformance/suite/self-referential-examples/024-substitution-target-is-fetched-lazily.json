@@ -4,7 +4,7 @@
     "examples-of-self-referential-substitutions.20",
     "examples-of-self-referential-substitutions.15"
   ],
-  "why": "resolving ${b.c} fetches only b.c; resolving all of b first would reach ${a} and report a cycle that is not there",
+  "why": "a substitution's target is evaluated lazily (L845-846): resolving ${b.c} needs only b.c (L813-816), 1; resolving all of b first would reach ${a} and report a cycle that is not there",
   "expect": {
     "a": 1,
     "b": {

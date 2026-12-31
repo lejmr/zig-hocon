@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#comments",
   "rule": "comments.1",
-  "why": "a comment separated from the following field by a blank line is ignored like any other comment",
+  "why": "a comment is ignored (L125-126), and so is the blank line between it and the field, which is whitespace",
   "expect": {
     "a": 1
   }

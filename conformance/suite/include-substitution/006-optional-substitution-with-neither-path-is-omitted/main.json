@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-substitution",
   "rule": "include-semantics-substitution.1",
-  "why": "an optional substitution in an included file is looked up at the fixed-up path a.x and at the original path x; with neither defined the field is omitted rather than an error",
+  "why": "an optional substitution in an included file is looked up at the fixed-up path a.x and at the original path x (L1010-1012); with neither defined the field is omitted rather than an error (L632)",
   "expect": {
     "a": {
       "z": 1

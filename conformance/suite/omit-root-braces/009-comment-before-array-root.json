@@ -4,7 +4,7 @@
     "omit-root-braces.3",
     "comments.1"
   ],
-  "why": "a comment is ignored, so the file still begins with a square bracket and the {} wrap does not fire: the root is the array",
+  "why": "a comment is ignored (L125-126), so the file still begins with a square bracket and the {} wrap does not apply (L134-136): the root is the array. typesafe/config rejects it, as in 006",
   "expect": [
     1,
     2

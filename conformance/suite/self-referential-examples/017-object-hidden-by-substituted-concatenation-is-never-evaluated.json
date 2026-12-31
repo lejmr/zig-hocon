@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#examples-of-self-referential-substitutions",
   "rule": "examples-of-self-referential-substitutions.8",
-  "why": "a string concatenation is a non-object too, so it hides the earlier object (typesafe/config 1.4.5 evaluated it)",
+  "why": "as 016 with a string concatenation, a non-object too (L310-311), so it hides the earlier object (L778-779). typesafe/config 1.4.5 evaluated it",
   "expect": {
     "wrapper": "42suffix",
     "replacement": 42

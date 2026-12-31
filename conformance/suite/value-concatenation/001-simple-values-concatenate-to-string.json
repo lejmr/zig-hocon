@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#value-concatenation",
   "rule": "value-concatenation.2",
-  "why": "if all the values are simple values they are concatenated into a string",
+  "why": "if all the values are simple values they are concatenated into a string (L310-311)",
   "expect": {
     "a": "foo bar"
   }

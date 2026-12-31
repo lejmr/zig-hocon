@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#examples-of-self-referential-substitutions",
   "rule": "examples-of-self-referential-substitutions.27",
-  "why": "the text ${a} appears twice and resolves differently: to x in a's own self-reference and to the final xy in b; memoizing by path instead of by instance would give b the wrong value",
+  "why": "the text ${a} appears twice and resolves differently: to x in a's own self-reference (L745-748), and to the final xy in b (L612-616). Memoizing by path instead of by instance (L884-890) would give b the wrong value",
   "expect": {
     "a": "xy",
     "b": "xy"

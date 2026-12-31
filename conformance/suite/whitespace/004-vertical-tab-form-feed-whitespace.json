@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#whitespace",
   "rule": "whitespace.3",
-  "why": "vertical tab (0x000B) and form feed (0x000C) are whitespace characters",
+  "why": "vertical tab (0x000B) and form feed (0x000C) are whitespace characters (L174-175)",
   "expect": {
     "a": 1,
     "b": 2

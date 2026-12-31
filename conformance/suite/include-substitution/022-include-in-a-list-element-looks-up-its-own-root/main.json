@@ -4,7 +4,7 @@
     "include-semantics-substitution.1",
     "include-syntax.6"
   ],
-  "why": "a substitution in an included file is looked up first relative to the included file's root, here the list element, so ${y} finds y = 1 next to it; the spec makes no exception for a list",
+  "why": "a substitution in an included file is looked up first relative to the included file's root (L1010-1012), here the list element, where an include may stand as in any object (L932), so ${y} finds y = 1 next to it; the spec makes no exception for a list. typesafe/config refuses an include nested in a list when the included file holds a substitution",
   "expect": {
     "a": [
       {

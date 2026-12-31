@@ -4,7 +4,7 @@
     "key-value-separator.2",
     "array-and-object-concatenation.3"
   ],
-  "why": "the same with a substitution after the object: a { m = 2 } ${x} is a : { m = 2 } ${x}, and the two objects merge; typesafe/config and pyhocon reject the substitution",
+  "why": "as 007 with a substitution after the object: a { m = 2 } ${x} is a : { m = 2 } ${x} (L146-147), and ${x} counts as the object it resolves to (L387-389), so the two merge. typesafe/config and pyhocon reject the substitution",
   "expect": {
     "x": {
       "p": 1

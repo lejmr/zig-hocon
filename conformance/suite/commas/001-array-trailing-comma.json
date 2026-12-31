@@ -4,7 +4,7 @@
     "commas.2",
     "commas.3"
   ],
-  "why": "the last element in an array may be followed by a single comma, which is ignored: [1,2,3,] and [1,2,3] are the same array",
+  "why": "the last element in an array may be followed by a single comma, which is ignored (L155-156): [1,2,3,] and [1,2,3] are the same array (L158)",
   "expect": {
     "a": [
       1,

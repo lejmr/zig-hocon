@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-merging",
   "rule": "include-semantics-merging.5",
-  "why": "an included key's value overrides the earlier value exactly as with duplicate keys in a single file, so an included non-object replaces an earlier object rather than merging with it",
+  "why": "an included key's value overrides the earlier value exactly as with duplicate keys in a single file (L1000-1003), so an included non-object replaces an earlier object rather than merging with it (L189-191)",
   "expect": {
     "a": 2
   }

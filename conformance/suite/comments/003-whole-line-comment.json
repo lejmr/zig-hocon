@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#comments",
   "rule": "comments.1",
-  "why": "a comment may occupy an entire line by itself, ignored just like a trailing one",
+  "why": "a comment is anything from # to the next newline (L125-126), so it may take up a whole line, and the field on the next one is read",
   "expect": {
     "a": 1
   }

@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#array-and-object-concatenation",
   "rule": "array-and-object-concatenation.2",
-  "why": "a substitution that resolves to an array means an array for concatenation, and concatenating an array with an object is an error",
+  "why": "a substitution that resolves to an array means an array for concatenation (L387-389), and an array mixed with an object is an error (L384-385); { c : 1 } has no numeric key, so it does not convert to an array (L1214-1217)",
   "error": "WrongType",
   "resolve": true
 }

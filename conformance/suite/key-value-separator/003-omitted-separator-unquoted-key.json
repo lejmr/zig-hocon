@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#key-value-separator",
   "rule": "key-value-separator.2",
-  "why": "the separator-omission rule before { applies to unquoted keys too, not just the quoted example in the spec",
+  "why": "the separator may be omitted before { (L146-147) after any key, an unquoted one as well as the quoted one of the spec's example",
   "expect": {
     "foo": {
       "a": 1

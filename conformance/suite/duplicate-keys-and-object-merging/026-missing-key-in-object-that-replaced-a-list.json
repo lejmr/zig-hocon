@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duplicate-keys-and-object-merging",
   "rule": "duplicate-keys-and-object-merging.1",
-  "why": "the same shape with a key the object does not have: the list below it is not consulted, a.b is undefined and the optional p is not created",
+  "why": "as 025 with a key the object does not have: a is its latest value, the object (L612-616), and the list below it is not consulted, so a.b is undefined and the optional p is not created (L632)",
   "expect": {
     "a": {
       "m": 1

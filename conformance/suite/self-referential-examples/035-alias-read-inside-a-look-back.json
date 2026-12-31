@@ -5,7 +5,7 @@
     "examples-of-self-referential-substitutions.22",
     "examples-of-self-referential-substitutions.27"
   ],
-  "why": "p's last value reaches p again through a, so it is self-referential and a's ${p} looks back at p = 1: p = \"1x\". What a itself ends up as depends on the order: substitutions are memoized, so a keeps the 1 it resolved to when p is resolved first (expect), or a is an alias for the final p, \"1x\" (also_valid, pyhocon). The order the fields resolve in is undefined, so an error is allowed too (L866-881), as typesafe/config gives when it takes a first",
+  "why": "p's last value reaches p again through a, so p is self-referential (L669-676) and a's ${p} looks back at p = 1 (L659-661): p is \"1x\". What a ends up as depends on the order. Resolving p first, a keeps the 1 it resolved to, as substitutions are memoized (L884-888) (expect); or a is an alias for the final p, \"1x\" (also_valid). The order the fields resolve in is undefined, so an error is allowed too (L866-881): resolving a first, typesafe/config meets the cycle at a. pyhocon takes the second answer",
   "expect": {
     "p": "1x",
     "a": 1

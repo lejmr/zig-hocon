@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#include-syntax",
   "rule": "include-syntax.3",
-  "why": "file(\"...\") must be closed; the line ends before the parenthesis",
+  "why": "file() surrounds a quoted string (L927-929), so its parenthesis must be closed; the line ends before it is",
   "error": "Parse"
 }

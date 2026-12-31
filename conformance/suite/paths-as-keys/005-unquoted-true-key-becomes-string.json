@@ -4,7 +4,7 @@
     "paths-as-keys.6",
     "paths-as-keys.5"
   ],
-  "why": "path expressions are always converted to strings, so the unquoted boolean-looking key true:42 is \"true\":42",
+  "why": "path expressions are always converted to strings, so the unquoted boolean-looking key true:42 is \"true\":42 (L562-566)",
   "expect": {
     "true": 42
   }

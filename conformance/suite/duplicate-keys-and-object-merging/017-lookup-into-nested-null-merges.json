@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duplicate-keys-and-object-merging",
   "rule": "substitutions.11",
-  "why": "two nested nulls each break only their own key's merge, and a lookup of a.n.d sees the final {x:1}; typesafe/config throws BugOrBroken in this key order (reported on lightbend/config#864, same on main)",
+  "why": "each null is replaced by the value after it (L207-213), so a.n is an object and a.n.d is {x: 1}, and ${a.n.d} gives that latest value (L612-616). typesafe/config fails with an internal error (BugOrBroken)",
   "expect": {
     "a": {
       "n": {

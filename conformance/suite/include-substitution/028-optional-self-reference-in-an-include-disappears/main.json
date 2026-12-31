@@ -4,7 +4,7 @@
     "include-semantics-substitution.1",
     "examples-of-self-referential-substitutions.6"
   ],
-  "why": "L1047-1050 says the original path must be tried as well; it does not exempt a self-reference. typesafe/config and zig-hocon still look back at the fixed-up path only: b = ${?b} included in a has nothing below it at a.b, so it \"just disappears silently\" (L776), and the root's b {} is not taken: a is {}. The literal reading (fallback) is also_valid: a.b {}. Unlike 009/011/014 (optional vanishes → still try the root).",
+  "why": "b = ${?b} included in a looks back at a.b alone, as in 025, which has nothing below, so the field \"just disappears silently\" (L771-776) and a is {} (expect), as in typesafe/config. Read the other way (L1045-1049), ${?b} falls back to the root's b, {}, and a is {b: {}} (also_valid)",
   "expect": {
     "a": {},
     "b": {}

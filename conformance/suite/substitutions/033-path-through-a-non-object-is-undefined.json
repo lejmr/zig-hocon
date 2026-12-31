@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#substitutions",
   "rule": "substitutions.14",
-  "why": "a is a number, so a.x names nothing; a required substitution to an undefined path is an error",
+  "why": "a is a number, so a.x matches no value in the configuration and is undefined; a required substitution that is undefined is an error (L625-628)",
   "error": "UnresolvedSubstitution",
   "resolve": true
 }

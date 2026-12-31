@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#comments",
   "rule": "omit-root-braces.3",
-  "why": "a comment and a blank line before an explicit root object are skipped before the implicit-braces rule looks at the first token; the spec's wording (\"does not begin with\") is loose here and this row records the consensus reading, as omit-root-braces/009 does",
+  "why": "a comment is ignored (L125-126), and so is the blank line, before the implicit-braces rule looks at how the file begins (L134-136): it begins with a brace. The spec's \"does not begin with\" is loose here, and this row takes the reading of omit-root-braces/009",
   "expect": {
     "a": 1
   }
