@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#examples-of-self-referential-substitutions",
   "rule": "examples-of-self-referential-substitutions.8",
-  "why": "a substitution hidden by a value that could not be merged with it is never evaluated (L778-779). A list written out is a list whatever is in it, so it is known, unevaluated, that no object merges with it: any later value hides it, also an object that arrives through ${replacement}, since that substitution is required and so either resolves or fails on its own. A concatenation under an object is another matter (051-053, 067). typesafe/config evaluates the hidden list (lightbend/config#865)",
+  "why": "a substitution hidden by a value that could not be merged with it is never evaluated (L778-779), when that is known no matter what it resolves to (L785-787). Only two objects merge (L190-191). A list written out is a list whatever is in it, so no object merges with it: any later value hides it, also an object that arrives through ${replacement}, since that substitution is required and so either resolves or fails on its own. A concatenation under an object is another matter (051-053, 067): what it comes to depends on its substitution (L387-389). typesafe/config leaves the list alone under an object written out, and evaluates it under one that arrives through a substitution (lightbend/config#865)",
   "expect": {
     "wrapper": {},
     "replacement": {}
