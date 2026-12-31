@@ -5,7 +5,7 @@
     "self-referential-substitutions.11",
     "substitutions.15"
   ],
-  "why": "${?r} is undefined, so the previous value of v.x remains, ${v}: a field referring to the object it is in, the a : { b : ${a} } the spec names an unbreakable cycle. typesafe/config sets the field aside and reads v as {}",
+  "why": "${?r} is undefined, so the previous value of v.x remains (L632-634), ${v}: a field referring to the object it is in, the a : { b : ${a} } the spec names an unbreakable cycle (L684-691). typesafe/config sets the field aside and reads v as {}",
   "error": "SubstitutionCycle",
   "resolve": true,
   "java": "lenient",

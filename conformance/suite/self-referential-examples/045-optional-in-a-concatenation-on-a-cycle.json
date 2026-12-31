@@ -5,7 +5,7 @@
     "self-referential-substitutions.13",
     "substitutions.18"
   ],
-  "why": "${?c} leads back to d through c = ${d}, so it is nonexistent and an empty string in the concatenation: d and c are \"yes\", in either order of the lines",
+  "why": "${?c} leads back to d through c = ${d}, so it is nonexistent (L714-717) and an empty string in the concatenation (L636-637): d and c are \"yes\", whichever is resolved first",
   "expect": {
     "d": "yes",
     "c": "yes"

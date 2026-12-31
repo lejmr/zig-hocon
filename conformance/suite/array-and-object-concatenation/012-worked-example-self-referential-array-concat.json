@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#array-and-object-concatenation",
   "rule": "array-and-object-concatenation.2",
-  "why": "the spec's worked example: a later array definition can concatenate a substitution referring to its own earlier value with a new array",
+  "why": "the spec's worked example (L420-423): the ${a} in the later a refers to the a it overrides (L745-748), [ 1, 2 ], and concatenates with [ 3, 4 ]",
   "expect": {
     "a": [
       1,

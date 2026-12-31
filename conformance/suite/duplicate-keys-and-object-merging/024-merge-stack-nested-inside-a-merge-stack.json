@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duplicate-keys-and-object-merging",
   "rule": "duplicate-keys-and-object-merging.2",
-  "why": "the object layer of a's merge contains a field b that is itself a merge of a substitution and an object; both levels merge",
+  "why": "a's second layer is an object whose b is itself two values, ${y} and { c = 1 }: both levels hold only objects, so both merge (L191, L203-205)",
   "expect": {
     "a": {
       "b": {

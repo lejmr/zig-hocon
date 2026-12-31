@@ -4,7 +4,7 @@
     "array-and-object-concatenation.1",
     "value-concatenation.4"
   ],
-  "why": "objects can be concatenated with objects when only non-newline whitespace separates them",
+  "why": "objects can be concatenated with objects (L384-385) when only non-newline whitespace separates them (L391-394), and that merges them (L398-399): {b: 1, c: 2}",
   "expect": {
     "a": {
       "b": 1,

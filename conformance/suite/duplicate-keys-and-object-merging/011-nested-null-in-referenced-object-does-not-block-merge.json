@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duplicate-keys-and-object-merging",
   "rule": "substitutions.11",
-  "why": "the same rule one level down: the null in v.nested's history belongs to v.nested, so a.nested still merges with the substituted {x:1} (lightbend/config#864)",
+  "why": "010 one level down: the null is v.nested's history, not its value (L612-616), so a.nested merges with the substituted {x: 1} (L203-205) and keeps helper. typesafe/config 1.4.9 drops it; 1.4.10 (lightbend/config#864) keeps it",
   "expect": {
     "v": {
       "nested": {

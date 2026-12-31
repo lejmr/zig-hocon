@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#unquoted-strings",
   "rule": "unquoted-strings.7",
-  "why": "worked example: truefoo parses as the boolean token true followed by the unquoted string foo, because its initial characters parse as true",
+  "why": "the spec's worked example (L258-259): truefoo is the boolean token true followed by the unquoted string foo, because its initial characters parse as true (L250-251), and the two concatenate (L331-333): the string \"truefoo\"",
   "expect": {
     "a": "truefoo"
   }

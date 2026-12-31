@@ -4,7 +4,7 @@
     "self-referential-substitutions.12",
     "substitutions.15"
   ],
-  "why": "r needs v, v.x needs r: a cycle, and a cycle is a missing value for an optional substitution, so v.x is not created. v and r are both {}",
+  "why": "r needs v, and v.x needs r: a cycle, and a cycle is a missing value for an optional substitution (L714-717), so v.x is not created (L632). v and r are both {}, whichever is resolved first",
   "expect": {
     "v": {},
     "r": {}

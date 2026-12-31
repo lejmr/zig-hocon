@@ -4,7 +4,7 @@
     "array-and-object-concatenation.6",
     "duplicate-keys-and-object-merging.1"
   ],
-  "why": "the later c, an object, overrides the string before it inside the object merged onto ${a}; typesafe/config fails with an internal error (lightbend/config#356)",
+  "why": "the later c, an object, overrides the string before it (L189-191) inside the object merged onto ${a} (L398-399); typesafe/config fails with an internal error (lightbend/config#356)",
   "expect": {
     "t": {
       "x": 1

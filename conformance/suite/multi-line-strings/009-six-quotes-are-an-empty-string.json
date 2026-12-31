@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#multi-line-strings",
   "rule": "multi-line-strings.4",
-  "why": "the three opening quotes are followed at once by the closing run, so the string is empty",
+  "why": "the three opening quotes are followed at once by three more, which end the string (L300-302), so it is empty",
   "expect": {
     "a": ""
   }

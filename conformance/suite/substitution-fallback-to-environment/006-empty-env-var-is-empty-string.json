@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#substitution-fallback-to-environment-variables",
   "rule": "substitution-fallback-to-environment-variables.5",
-  "why": "an env variable set to the empty string is kept as such, so a required substitution resolves to \"\" rather than being undefined",
+  "why": "an env variable set to the empty string is kept as such (L1562-1563), so a required substitution resolves to \"\" rather than being undefined",
   "env": {
     "CONFORMANCE_EMPTY": ""
   },

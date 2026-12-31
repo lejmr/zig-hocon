@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-merging",
   "rule": "include-semantics-merging.4",
-  "why": "the keys from the included root object are conceptually substituted for the include statement in the including file, so an include inside a nested object contributes its keys to that object",
+  "why": "the keys from the included root object are conceptually substituted for the include statement in the including file (L996-998), so an include inside a nested object contributes its keys to that object",
   "expect": {
     "a": {
       "x": 1,

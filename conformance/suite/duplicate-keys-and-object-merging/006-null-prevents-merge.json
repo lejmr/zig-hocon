@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duplicate-keys-and-object-merging",
   "rule": "duplicate-keys-and-object-merging.9",
-  "why": "the spec's own example: an intermediate null is a non-object, so it replaces the first object and is in turn replaced by the second object with no merging, which prevents the two objects from ever seeing each other",
+  "why": "the spec's own example (L226-238): an intermediate null is a non-object, so it replaces the first object and is in turn replaced by the second object with no merging (L207-213), which prevents the two objects from ever seeing each other",
   "expect": {
     "foo": {
       "b": 43

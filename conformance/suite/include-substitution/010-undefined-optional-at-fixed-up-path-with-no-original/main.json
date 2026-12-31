@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-substitution",
   "rule": "include-semantics-substitution.1",
-  "why": "with neither common.x.y nor x.y defined, the required ${x.y} in the included file is unresolved",
+  "why": "common.x.y is never created (L632) and there is no x.y at the root, so neither path (L1010-1012) has a value and the required ${x.y} is an error (L625-628)",
   "error": "UnresolvedSubstitution",
   "resolve": true
 }

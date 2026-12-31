@@ -4,7 +4,7 @@
     "string-value-concatenation.10",
     "string-value-concatenation.11"
   ],
-  "why": "a substitution in a string concatenation becomes text the way a number written there does, as written: 1e5 and 1.50, not 100000.0 and 1.5",
+  "why": "a substitution in a string concatenation is replaced with its value, converted to a string as if written there (L371-372), and a number is rendered as it was written in the file (L366-370): 1e5 and 1.50, not 100000.0 and 1.5",
   "expect": {
     "a": 100000.0,
     "b": "1e5 x",

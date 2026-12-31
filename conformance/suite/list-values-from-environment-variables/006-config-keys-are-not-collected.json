@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#list-values-from-environment-variables",
   "rule": "list-values-from-environment-variables.1",
-  "why": "the [] suffix collects environment variables only, so the config key a_0 is not gathered and the optional substitution is undefined",
+  "why": "the [] suffix collects environment variables only (L902), so the config key a_0 is not gathered and the optional substitution is undefined (L910-913)",
   "expect": {
     "a_0": "x"
   },

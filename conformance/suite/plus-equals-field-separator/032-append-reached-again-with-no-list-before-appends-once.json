@@ -5,7 +5,7 @@
     "self-referential-substitutions.13",
     "examples-of-self-referential-substitutions.27"
   ],
-  "why": "as 030 with no a : [] before a += ${d}: a += ${d} is a = ${?a} [${d}], its ${?a} finding nothing, and ${?a.k} leading back to d.z through a is still nonexistent (L716), so d.z is [5] and a is [{z: [5]}], d written before a",
+  "why": "as 030 with no a : [] before a += ${d}: that is a = ${?a} [${d}], its ${?a} finding nothing (L733-736), and ${?a.k}, leading back to d.z through a, is still nonexistent (L714-717), so d.z is [5] and a is [{z: [5]}]",
   "expect": {
     "d": {
       "z": [

@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#period-format",
   "rule": "period-format.5",
-  "why": "exactly w, week, weeks are the supported unit strings for weeks",
+  "why": "exactly w, week, weeks are the supported unit strings for weeks (L1332); the file holds each as a string, since units are read only when an application asks (L1270-1275)",
   "expect": {
     "w": "5w",
     "week": "5week",

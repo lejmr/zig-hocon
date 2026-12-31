@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#array-and-object-concatenation",
   "rule": "array-and-object-concatenation.5",
-  "why": "newlines between a substitution and an array prevent concatenation, so inside an array they stay two separate elements instead of one concatenated array",
+  "why": "newlines between a substitution and an array prevent concatenation (L394-396), so inside an array they stay two separate elements instead of one concatenated array (L151-153)",
   "expect": {
     "a": [
       0

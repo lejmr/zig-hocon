@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#commas",
   "rule": "commas.7",
-  "why": "an initial comma is invalid in an object, the implicit root included",
+  "why": "an initial comma is invalid (L161), in an object as in an array (L163), the implicit root object (L134-136) included",
   "error": "Parse"
 }

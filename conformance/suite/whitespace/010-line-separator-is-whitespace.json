@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#whitespace",
   "rule": "whitespace.1",
-  "why": "U+2028 around the separator is whitespace, not part of the key or the value",
+  "why": "U+2028 around the separator is whitespace, not part of the key or the value (L170-171)",
   "expect": {
     "a": 1
   }

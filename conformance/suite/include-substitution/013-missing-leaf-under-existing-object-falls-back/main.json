@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-substitution",
   "rule": "include-semantics-substitution.6",
-  "why": "the metamorphic twin of 009 without the optional: common.x exists, common.x.y does not, so x.y is looked up at the original path",
+  "why": "as 009 without the optional: common.x exists and common.x.y does not, so x.y is looked up at the original path (L1010-1012, L1045-1049)",
   "expect": {
     "common": {
       "x": {},

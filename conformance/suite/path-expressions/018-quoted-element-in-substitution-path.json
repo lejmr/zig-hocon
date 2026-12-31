@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#path-expressions",
   "rule": "path-expressions.3",
-  "why": "path expressions appear in substitutions as well as keys, and inside quoted strings a dot has no special meaning there either, so ${foo.\"bar.baz\"} looks up key foo then the single key bar.baz",
+  "why": "path expressions appear in substitutions as well as keys (L474-476), and inside quoted strings a dot has no special meaning there either (L483-485), so ${foo.\"bar.baz\"} looks up key foo then the single key bar.baz",
   "expect": {
     "foo": {
       "bar.baz": 1

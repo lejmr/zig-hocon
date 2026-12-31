@@ -5,7 +5,7 @@
     "substitutions.18",
     "unchanged-from-json.4"
   ],
-  "why": "An undefined ${?n} next to one other value adds nothing (substitutions/039): ${?n}01 is 01 alone. Settled number-like reading (Readings): 01 is no JSON number, so it is the text \"01\" (unchanged-from-json/009), not an L272 error and not typesafe/config's lenient 1 (java: diverges — tokenizer biproduct, see lightbend/config#861 out of scope).",
+  "why": "as 039 with 01: an undefined ${?n} next to one other value adds nothing (L636-637, L376-380), so what is left is 01, no JSON number (L120) but text, \"01\", as in unchanged-from-json/009. typesafe/config reads the number 1",
   "expect": {
     "a": "01"
   },

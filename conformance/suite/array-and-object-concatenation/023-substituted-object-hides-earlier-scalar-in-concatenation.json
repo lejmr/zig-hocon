@@ -5,7 +5,7 @@
     "array-and-object-concatenation.2",
     "substitutions.11"
   ],
-  "why": "${x} is x's object {q:2}; the 5 it overrode is x's history, not its value, so { p = 1 } ${x} merges into {p:1, q:2}. The rule of duplicate-keys-and-object-merging/029 reached through concatenation instead of a duplicate key; typesafe/config 1.4.9 lets the 5 cut the merge and keeps only {q:2}",
+  "why": "${x} is x's latest value, the object {q: 2} (L612-616); the 5 it overrode is x's history, not its value, so { p = 1 } ${x} is two objects and merges into {p: 1, q: 2} (L387-389, L398-399). The rule of duplicate-keys-and-object-merging/029 reached through concatenation instead of a duplicate key. typesafe/config 1.4.9 lets the 5 cut the merge and keeps only {q: 2}; 1.4.10 (lightbend/config#864) merges",
   "expect": {
     "x": {
       "q": 2

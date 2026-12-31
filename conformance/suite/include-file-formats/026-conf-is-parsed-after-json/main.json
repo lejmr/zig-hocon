@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-file-formats-and-extensions",
   "rule": "include-semantics-file-formats-and-extensions.4",
-  "why": "base.json and base.conf both exist; HOCON is parsed last, after JSON, so its value for a wins",
+  "why": "base.json and base.conf both exist, so both are loaded (L1088-1089); HOCON is parsed last, after JSON (L1091-1092), so its value for a wins",
   "expect": {
     "a": "conf"
   }

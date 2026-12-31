@@ -5,7 +5,7 @@
     "value-concatenation.3",
     "array-and-object-concatenation.3"
   ],
-  "why": "arrays can be concatenated with arrays when only non-newline whitespace separates them",
+  "why": "arrays can be concatenated with arrays (L384-385) when only non-newline whitespace separates them (L391-394), so [ 1, 2 ] [ 3, 4 ] is one array of four",
   "expect": {
     "a": [
       1,

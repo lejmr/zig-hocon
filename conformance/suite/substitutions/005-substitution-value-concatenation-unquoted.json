@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#substitutions",
   "rule": "substitutions.5",
-  "why": "worked example: to get a string containing a substitution, use value concatenation with the substitution in the unquoted portion",
+  "why": "the spec's worked example (L593-597): a string containing a substitution is a value concatenation with the substitution in the unquoted portion",
   "expect": {
     "animal": {
       "favorite": "wolf"

@@ -4,7 +4,7 @@
     "string-value-concatenation.12",
     "examples-of-self-referential-substitutions.8"
   ],
-  "why": "${r} is an object, which is invalid in a concatenation with text (L373-374); the object over it does not hide it unevaluated, only \"a non-object value\" does (L778), as in 051. typesafe/config 1.4.9 drops the text and merges r into a",
+  "why": "${r} is an object, which is invalid in a concatenation with text (L373-374); the object over it does not hide it unevaluated, only \"a non-object value\" does (L778-779), as in 051. typesafe/config 1.4.9 drops the text and merges r into a; 1.4.10 (lightbend/config#862) gives the error",
   "error": "ObjectInStringConcatenation",
   "java": "lenient",
   "java_expect": {

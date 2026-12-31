@@ -5,7 +5,7 @@
     "path-expressions.10",
     "the--field-separator.1"
   ],
-  "why": "Settled with the number-like reading (Readings): a key is a path expression and always a string (L562-568), and += is the field separator (L720+). After the completed JSON number 3, or the non-number text 1e (no exponent digits), += begins — so the keys are \"3\" and \"1e\", and += onto nothing is {\"3\": [[]], \"1e\": [1]}. typesafe/config's Parse is the same lenient-number biproduct as 01→1: its tokenizer eats + as an exponent and fails; pyhocon drops the brackets. Not a separate HOCON hole.",
+  "why": "a key is a path expression and always a string (L562-564), and += is the separator after it (L721-729). A number is what JSON reads (L270-274): 3 ends before the +, and 1e has no exponent digits and is text (README, Readings), where a + is forbidden (L245-247). So the keys are \"3\" and \"1e\", and += onto nothing gives {\"3\": [[]], \"1e\": [1]}. typesafe/config takes the + for part of the number and fails; pyhocon drops the brackets",
   "expect": {
     "3": [
       []

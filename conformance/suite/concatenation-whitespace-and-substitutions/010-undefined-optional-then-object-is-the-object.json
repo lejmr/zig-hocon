@@ -4,7 +4,7 @@
     "substitutions.18",
     "note-concatenation-with-whitespace-and-substitutions.2"
   ],
-  "why": "the object twin of 009: an undefined optional substitution before an object substitution becomes an empty object and the whitespace between them is ignored. typesafe/config keeps the whitespace before the object as text and rejects it, while accepting ${x} ${?absent}",
+  "why": "as 009 with an object: an undefined optional substitution before an object substitution becomes an empty object (L636-639), and the whitespace between them is ignored (L440-442). typesafe/config keeps that whitespace as text and rejects it, while accepting ${x} ${?absent}",
   "expect": {
     "x": {
       "p": 1

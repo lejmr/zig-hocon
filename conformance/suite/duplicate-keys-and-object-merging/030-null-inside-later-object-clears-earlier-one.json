@@ -4,7 +4,7 @@
     "duplicate-keys-and-object-merging.8",
     "config-object-merging-and-file-merging.7"
   ],
-  "why": "b.a is set to an object, then null, then an object, so the last object never sees the first: merging is done two values at a time, and the null between them made {z: 3} lose what it overrode, also when the two b objects merge afterwards. pyhocon keeps x",
+  "why": "b.a is an object, then null, then an object. When the two b objects merge, a's values are merged two at a time: the null replaces {x: 1} and {z: 3} replaces the null without merging (L207-213), which clears it (L1440-1443). pyhocon keeps x",
   "expect": {
     "b": {
       "a": {

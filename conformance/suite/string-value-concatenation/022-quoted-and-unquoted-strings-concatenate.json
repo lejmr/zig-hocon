@@ -4,7 +4,7 @@
     "string-value-concatenation.9",
     "string-value-concatenation.2"
   ],
-  "why": "a quoted string is itself in a concatenation, and the whitespace between it and the unquoted string beside it is kept",
+  "why": "a quoted string is itself in a concatenation (L365), and the whitespace between it and the unquoted string beside it is kept (L331-333)",
   "expect": {
     "a": "foo bar"
   }

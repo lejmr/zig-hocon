@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#comments",
   "rule": "comments.1",
-  "why": "a // inside a quoted string is not treated as starting a comment",
+  "why": "a // inside a quoted string is not treated as starting a comment (L125-126)",
   "expect": {
     "a": "not // a comment"
   }

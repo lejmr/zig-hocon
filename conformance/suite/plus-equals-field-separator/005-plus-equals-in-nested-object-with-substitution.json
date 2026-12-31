@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#the--field-separator",
   "rule": "the--field-separator.2",
-  "why": "inside an object, += desugars to a self-reference by the field's full path o.a; the appended element may itself be a substitution",
+  "why": "inside an object, a += ${x} is a self-reference by the field's full path, o.a = ${?o.a} [${x}] (L721-729, L603-605), and ${x} is 2: [1, 2]",
   "expect": {
     "o": {
       "a": [

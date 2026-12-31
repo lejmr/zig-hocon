@@ -4,7 +4,7 @@
     "self-referential-substitutions.13",
     "substitution-fallback-to-environment-variables.1"
   ],
-  "why": "if ${?foo} refers to itself \"it's as if it referred to a nonexistent value\", and a value not present in the configuration is searched for in the environment, so the field is created from the variable instead of disappearing",
+  "why": "as 009 with the optional form: if ${?foo} refers to itself \"it's as if it referred to a nonexistent value\" (L716-717), and a value not in the configuration is searched for in the environment (L1540-1543), so the field is created from the variable. typesafe/config leaves the field out",
   "env": {
     "CONFORMANCE_HOME": "/from/env"
   },

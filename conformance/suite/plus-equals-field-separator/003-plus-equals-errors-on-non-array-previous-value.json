@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#the--field-separator",
   "rule": "the--field-separator.4",
-  "why": "if the previous value was not an array, += results in an error just as the long form a = ${?a} [b] would with a non-array a",
+  "why": "if the previous value was not an array, += results in an error just as the long form a = ${?a} [b] would with a non-array a (L731-733)",
   "error": "WrongType",
   "resolve": true
 }

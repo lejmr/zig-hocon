@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-locating-resources",
   "rule": "include-semantics-locating-resources.7",
-  "why": "a file() argument is not interpreted relative to the including file, so the marker beside sub/inner.conf is not loaded; nothing of that name exists elsewhere and the include is ignored",
+  "why": "a file() argument is not interpreted relative to the including file (L1179-1182), so the marker beside sub/inner.conf is not loaded; nothing of that name exists elsewhere and the include is ignored (L1053-1055)",
   "expect": {
     "inner": 1,
     "own": 1

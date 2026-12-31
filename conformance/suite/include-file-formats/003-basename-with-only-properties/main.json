@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-file-formats-and-extensions",
   "rule": "java-properties-mapping.2",
-  "why": "a basename with only base.properties present loads it as Java properties, whose values are all strings",
+  "why": "a name without an extension is a basename, tried with every known extension (L1085-1086); only base.properties exists, and values from properties files are always strings (L1475-1476)",
   "expect": {
     "a": "1"
   }

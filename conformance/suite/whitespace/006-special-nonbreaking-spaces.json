@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#whitespace",
   "rule": "whitespace.1",
-  "why": "the spec names figure space (0x2007) and narrow no-break space (0x202F) explicitly among the nonbreaking spaces treated as whitespace",
+  "why": "the spec names figure space (0x2007) and narrow no-break space (0x202F) explicitly among the nonbreaking spaces treated as whitespace (L170-172)",
   "expect": {
     "a": 1,
     "b": 2

@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#paths-as-keys",
   "rule": "include-syntax.16",
-  "why": "only the unquoted string include that begins a path expression in a key is special: include later in a key (foo.include) and a quoted \"include\" beginning one are ordinary path elements",
+  "why": "only the unquoted string include that begins a path expression in a key is special (L570-572): include later in a key, foo.include (L962-965), and a quoted \"include\" beginning one (L977-980) are ordinary path elements",
   "expect": {
     "foo": {
       "include": 42

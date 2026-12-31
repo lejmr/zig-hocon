@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#commas",
   "rule": "commas.7",
-  "why": "these same comma rules apply to fields in objects, so a single trailing comma after the last field is ignored",
+  "why": "these same comma rules apply to fields in objects (L163), so a single trailing comma after the last field is ignored (L155-156)",
   "expect": {
     "a": {
       "b": 1,

@@ -4,7 +4,7 @@
     "substitutions.8",
     "substitutions.7"
   ],
-  "why": "substitutions are resolved by looking up the path from the root configuration object, absolute rather than relative, so ${a} inside b finds the root a and not the sibling b.a",
+  "why": "substitutions are resolved by looking up the path from the root configuration object, absolute rather than relative (L603-605), so ${a} inside b finds the root a and not the sibling b.a",
   "expect": {
     "a": 5,
     "b": {

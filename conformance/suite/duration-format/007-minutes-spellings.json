@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duration-format",
   "rule": "duration-format.8",
-  "why": "exactly m, minute, minutes are the supported unit strings for minutes",
+  "why": "exactly m, minute, minutes are the supported unit strings for minutes (L1315); the file holds each as a string, since units are read only when an application asks (L1270-1275)",
   "expect": {
     "m": "5m",
     "minute": "5minute",

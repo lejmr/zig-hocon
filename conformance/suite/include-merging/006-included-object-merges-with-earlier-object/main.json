@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-merging",
   "rule": "include-semantics-merging.5",
-  "why": "if a key in the included object occurred prior to the include statement and both values are objects, the included value merges with the earlier value, exactly as with duplicate keys found in a single file",
+  "why": "if a key in the included object occurred prior to the include statement and both values are objects, the included value merges with the earlier value, exactly as with duplicate keys found in a single file (L1000-1003)",
   "expect": {
     "a": {
       "x": 1,

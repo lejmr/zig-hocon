@@ -4,7 +4,7 @@
     "duplicate-keys-and-object-merging.8",
     "string-value-concatenation.1"
   ],
-  "why": "as 061 with a written first: a is f's object",
+  "why": "as 061 with a written first: f is the object, and so is a",
   "expect": {
     "a": {
       "z": 3

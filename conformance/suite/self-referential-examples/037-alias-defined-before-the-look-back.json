@@ -5,7 +5,7 @@
     "self-referential-substitutions.2",
     "examples-of-self-referential-substitutions.27"
   ],
-  "why": "035 with a defined first: p's last value reaches p again through a, so the cycle is broken by looking back at p = 1, and p = \"1x\". a keeps the memoized 1 (expect) or is an alias for the final p (also_valid). The order the fields resolve in is undefined, so an error is allowed too (L866-881), as on 035",
+  "why": "035 with a defined first: p looks back at p = 1 and is \"1x\". a keeps the memoized 1 (expect) or is an alias for the final p, \"1x\" (also_valid). The order the fields resolve in is undefined, so an error is allowed too (L866-881)",
   "expect": {
     "a": 1,
     "p": "1x"

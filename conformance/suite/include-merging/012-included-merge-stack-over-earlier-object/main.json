@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-merging",
   "rule": "include-semantics-merging.5",
-  "why": "the included file leaves a as an object merged with a substitution; that whole stack merges with the object the including file set earlier",
+  "why": "the included a is an object merged with ${q}, and an included value merges with the earlier one as a duplicate key would (L1000-1003): three objects, all merged (L191)",
   "expect": {
     "a": {
       "m": 1,

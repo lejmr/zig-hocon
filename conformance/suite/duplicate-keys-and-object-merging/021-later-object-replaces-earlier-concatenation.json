@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duplicate-keys-and-object-merging",
   "rule": "duplicate-keys-and-object-merging.1",
-  "why": "a string concatenation is a non-object value, so the later object replaces it rather than merging with it",
+  "why": "a string concatenation is a non-object value (L310-311), so the later object replaces it rather than merging with it (L189-191, L207-213)",
   "expect": {
     "a": {
       "z": 1

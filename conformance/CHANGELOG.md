@@ -7,7 +7,7 @@ What changed for someone running the HOCON conformance suite on their parser: th
 ### Changed
 
 - Four cases accept more answers, since what they come to depends on the order two fields resolve in, and the spec allows either result or an error there (L866-881): an error in self-referential-examples/035, 037, 048 and 058, and in 048 also `{"a": [[1]], "p": [1]}`. 058 no longer counts as a difference between the spec and lightbend/config. No passing case fails against the spec.
-- The `why` of 23 more cases is corrected, among them what hides a substitution unevaluated and what does not (015, 051-053, 067), and README.md, "Readings the suite takes", says it once for all of them. What each case expects is unchanged.
+- The `why` of the cases is rewritten to one shape: the rule with its lines in the spec, the steps from the input to the result, a reason for each answer in `also_valid`, and last what other parsers do and since which version. Several were wrong or out of date, and what hides a substitution unevaluated is now said once for all cases in README.md, "Readings the suite takes". What each case expects is unchanged.
 
 ## [0.10.0] - 2026-12-31
 

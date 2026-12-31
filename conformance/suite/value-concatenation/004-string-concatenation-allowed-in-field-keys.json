@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#value-concatenation",
   "rule": "value-concatenation.5",
-  "why": "string value concatenation is allowed in field keys, in addition to field values and array elements",
+  "why": "string value concatenation is allowed in field keys (L317-318), in addition to field values and array elements",
   "expect": {
     "foo bar": 1
   }

@@ -6,7 +6,7 @@
     "substitutions.17",
     "unquoted-strings.9"
   ],
-  "why": "028 with c written first: c [1] and d 1 when c is resolved first, an error when d is. c = [] together with d = 1 comes out of no order: the spec leaves the order two fields resolve in undefined and allows either result or an error (L866-881); a cycle is broken by removing one of its links (L660-661), the optional that closes it, which is then missing (L714-716), and its result is memoized (L884-888)",
+  "why": "028 with c written first: resolving c first, c is [1] and d is 1 (expect); resolving d first, d is 1 next to the list [], an error (L373-374), \"rejected\" (also_valid). The order the fields resolve in is undefined, so either passes (L866-881). c = [] together with d = 1 comes out of no order",
   "expect": {
     "c": [
       1

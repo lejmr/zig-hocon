@@ -4,7 +4,7 @@
     "array-and-object-concatenation.2",
     "substitutions.16"
   ],
-  "why": "${tail} is a list, so it concatenates with the list before it, whose object keeps foo = 1 under the undefined ${?bar}; typesafe/config fails with an internal error (lightbend/config#751)",
+  "why": "${tail} is a list, so it concatenates with the list before it (L384-389), whose object keeps foo = 1 under the undefined ${?bar} (L632-634); typesafe/config fails with an internal error (lightbend/config#751)",
   "expect": {
     "tail": [
       2

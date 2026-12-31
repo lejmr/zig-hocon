@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#unchanged-from-json",
   "rule": "unchanged-from-json.3",
-  "why": "string is one of the possible value types",
+  "why": "string is one of the possible value types (L119)",
   "expect": {
     "a": "hello"
   }

@@ -5,7 +5,7 @@
     "duplicate-keys-and-object-merging.8",
     "examples-of-self-referential-substitutions.8"
   ],
-  "why": "${?x.y} leads back to x, so it is nonexistent and x is \"5ms\"; the list below is hidden by the string and never evaluated",
+  "why": "${?x.y} leads back to x, so it is nonexistent (L714-717) and x is \"5ms\" (L636-637); the list below is hidden by the string and never evaluated (L778-779)",
   "expect": {
     "x": "5ms"
   },

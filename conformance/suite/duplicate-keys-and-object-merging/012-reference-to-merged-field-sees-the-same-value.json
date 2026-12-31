@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duplicate-keys-and-object-merging",
   "rule": "substitutions.11",
-  "why": "a substitution sees the resolved value of the field it names, so o24bbd equals a.nested, which keeps helper. The key name is chosen to sort before a in typesafe/config's root HashMap, the order in which the first version of lightbend/config#864 answered differently for the two",
+  "why": "a substitution gives the latest value of the field it names (L612-616), so o24bbd equals a.nested, and a.nested keeps helper, as in 011. The name o24bbd sorts before a in typesafe/config's root HashMap, where a parser that merges on lookup can give the two different answers. typesafe/config 1.4.9 drops helper in both; 1.4.10 (lightbend/config#864) keeps it in both",
   "expect": {
     "v": {
       "nested": {

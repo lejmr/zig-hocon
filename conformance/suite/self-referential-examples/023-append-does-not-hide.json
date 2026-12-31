@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#examples-of-self-referential-substitutions",
   "rule": "the--field-separator.2",
-  "why": "w += 1 is w = ${?w} [1], which reads the earlier list, so ${does-not-exist} is evaluated: an error",
+  "why": "w += 1 is w = ${?w} [1] (L721-729), which reads the earlier list (L745-748), so ${does-not-exist} is evaluated: an error (L625-628)",
   "error": "UnresolvedSubstitution",
   "resolve": true
 }

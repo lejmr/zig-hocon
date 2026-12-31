@@ -5,7 +5,7 @@
     "array-and-object-concatenation.1",
     "examples-of-self-referential-substitutions.16"
   ],
-  "why": "the object over ${k} [9] does not hide it unevaluated, as in 051 (L778: \"by a non-object value\"), so x needs k, and k's list needs x: a cycle with no optional and nothing below to look back at",
+  "why": "as 051 with a cycle: the object over ${k} [9] does not hide it unevaluated, only \"a non-object value\" does (L778-779), so x needs k, and k's list needs x, with no optional and nothing below to look back at: an error (L851-853)",
   "error": "SubstitutionCycle",
   "resolve": true
 }

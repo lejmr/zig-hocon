@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#note-arrays-without-commas-or-newlines",
   "rule": "note-arrays-without-commas-or-newlines.1",
-  "why": "the spec's worked example: a newline between two bracketed arrays makes them two separate elements",
+  "why": "the spec's worked example (L460-462): a newline between two bracketed arrays prevents concatenation (L394-396), so they are two elements",
   "expect": {
     "a": [
       [

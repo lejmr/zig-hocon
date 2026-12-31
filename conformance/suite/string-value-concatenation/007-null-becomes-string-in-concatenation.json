@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#string-value-concatenation",
   "rule": "string-value-concatenation.8",
-  "why": "null becomes the string \"null\" when it participates in a concatenation",
+  "why": "null next to another simple value becomes the string \"null\" (L364) and is concatenated with it (L331-333): \"null bar\"",
   "expect": {
     "a": "null bar"
   }

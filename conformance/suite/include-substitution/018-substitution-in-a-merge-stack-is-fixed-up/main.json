@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-substitution",
   "rule": "include-semantics-substitution.3",
-  "why": "an object merged with a substitution in the included file keeps working after the fix-up, whichever of the two is on top: q is found at p.q",
+  "why": "every substitution in the included file is fixed up (L1018-1019), one in a merge too: q is found at p.q, an object, and merges with { m = 1 } (L191), whichever of the two is on top",
   "expect": {
     "p": {
       "o": {

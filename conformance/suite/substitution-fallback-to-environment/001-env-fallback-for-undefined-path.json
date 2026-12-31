@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#substitution-fallback-to-environment-variables",
   "rule": "substitution-fallback-to-environment-variables.2",
-  "why": "a substitution whose path is not defined in the configuration falls back to an environment variable of the same name",
+  "why": "CONFORMANCE_HOME is not in the configuration, so it is searched for in the environment (L1540-1543), and home is the variable's value",
   "env": {
     "CONFORMANCE_HOME": "/from/env"
   },

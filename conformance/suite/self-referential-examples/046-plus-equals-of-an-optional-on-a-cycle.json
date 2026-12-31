@@ -5,7 +5,7 @@
     "self-referential-substitutions.13",
     "substitutions.17"
   ],
-  "why": "e += ${?c} is e = ${?e} [${?c}]; ${?c} leads back to e through c = ${e}, so it is nonexistent and the element is not added: e and c are []",
+  "why": "e += ${?c} is e = ${?e} [${?c}] (L721-729); ${?c} leads back to e through c = ${e}, so it is nonexistent (L714-717) and the element is not added (L635): e and c are [], whichever is resolved first",
   "expect": {
     "e": [],
     "c": []

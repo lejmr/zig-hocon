@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#comments",
   "rule": "comments.1",
-  "why": "a // comment after an array is not text in a concatenation; the value is just the array",
+  "why": "a // after an array starts a comment (L125-126), not text in a concatenation; the value is just the array",
   "expect": {
     "x": [
       1

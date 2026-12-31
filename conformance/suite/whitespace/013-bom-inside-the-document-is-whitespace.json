@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#whitespace",
   "rule": "whitespace.2",
-  "why": "the BOM is whitespace wherever it appears, not only as a file-start marker",
+  "why": "the BOM is whitespace wherever it appears (L173), not only as a file-start marker",
   "expect": {
     "a": 1
   }

@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#path-expressions",
   "rule": "path-expressions.17",
-  "why": "a path that ends with a dot is invalid and should generate an error",
+  "why": "a path that ends with a dot is invalid and should generate an error (L518-519)",
   "error": "BadPath"
 }

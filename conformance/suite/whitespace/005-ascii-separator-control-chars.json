@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#whitespace",
   "rule": "whitespace.4",
-  "why": "the ASCII separator controls 0x1C-0x1F are whitespace but not newlines, so they do not separate two fields",
+  "why": "the ASCII separator controls 0x1C-0x1F are whitespace but not newlines (L176-177, L182-184), so they do not separate two fields (L151-153)",
   "error": "Parse"
 }

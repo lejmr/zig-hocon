@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#unchanged-from-json",
   "rule": "unchanged-from-json.2",
-  "why": "a quoted string that is still open at the end of the file is invalid",
+  "why": "a quoted string is a JSON string (L118), which needs its closing quote, so one still open at the end of the file is invalid",
   "error": "Parse"
 }

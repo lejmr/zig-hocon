@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duplicate-keys-and-object-merging",
   "rule": "substitutions.11",
-  "why": "the null belongs to v's history even when v's object is still unresolved, so a merges and keeps helper (lightbend/config#864)",
+  "why": "as 010 with v's object still holding an unresolved ${pending}: the null is v's history (L612-616), so a's two objects merge (L191) and helper stays. typesafe/config 1.4.9 drops it; 1.4.10 (lightbend/config#864) keeps it",
   "expect": {
     "v": {
       "x": 1

@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#note-arrays-without-commas-or-newlines",
   "rule": "note-arrays-without-commas-or-newlines.2",
-  "why": "the spec's worked example: whitespace between two substitutions concatenates them into one element, and the comma separates the two concatenations",
+  "why": "the spec's worked example (L464-468): whitespace between two substitutions that resolve to strings is kept and joins them into one element (L437-439), and the comma separates the two concatenations",
   "expect": {
     "a": [
       "x y",

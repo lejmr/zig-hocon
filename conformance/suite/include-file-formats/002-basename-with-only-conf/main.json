@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-file-formats-and-extensions",
   "rule": "include-semantics-file-formats-and-extensions.2",
-  "why": "a basename with only base.conf present loads just that file",
+  "why": "a name without an extension is a basename, tried with every known extension (L1085-1086); only base.conf exists, so it alone is loaded",
   "expect": {
     "a": 1
   }

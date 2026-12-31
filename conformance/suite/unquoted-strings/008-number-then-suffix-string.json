@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#unquoted-strings",
   "rule": "unquoted-strings.9",
-  "why": "worked example: 10.0bar is the number 10.0 followed by the unquoted string bar, since 10.0 parses as a number at the start",
+  "why": "the spec's worked example (L260-261): 10.0bar is the number 10.0 at the start, then the unquoted string bar, and the number keeps its text in the concatenation (L366-370): the string \"10.0bar\"",
   "expect": {
     "a": "10.0bar"
   }

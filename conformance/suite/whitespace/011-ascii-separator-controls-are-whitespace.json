@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#whitespace",
   "rule": "whitespace.3",
-  "why": "the file, group, record and unit separators 0x1C-0x1F are whitespace around keys and separators",
+  "why": "the file, group, record and unit separators 0x1C-0x1F are whitespace around keys and separators (L176-177)",
   "expect": {
     "a": 1,
     "b": 2

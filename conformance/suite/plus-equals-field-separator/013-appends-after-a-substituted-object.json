@@ -4,7 +4,7 @@
     "the--field-separator.3",
     "examples-of-self-referential-substitutions.11"
   ],
-  "why": "c.x += 1 looks back at c.x, which ${d} gives, and the second += at the first: [1, 2], and d is left as it was (lightbend/config#177)",
+  "why": "c.x += 1 looks back at the c.x that ${d} gives, [] (L745-748), and the second += at what the first left: [1, 2] (L731). d is another field and stays as it was",
   "expect": {
     "d": {
       "x": []

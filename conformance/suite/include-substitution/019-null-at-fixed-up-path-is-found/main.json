@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-substitution",
   "rule": "include-semantics-substitution.1",
-  "why": "a.x is present, set to null, so the lookup at the fixed-up path succeeds and the original path x is not consulted",
+  "why": "a.x is present, set to null, and null is a value (L119), so the lookup at the fixed-up path succeeds and the original path x is not consulted (L1010-1012)",
   "expect": {
     "a": {
       "x": null,

@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#unquoted-strings",
   "rule": "unquoted-strings.2",
-  "why": "some forbidden characters, such as '!', have no meaning in HOCON today and are reserved as keywords for future extensions to the spec",
+  "why": "some forbidden characters, such as '!', (L245-247) have no meaning in HOCON today and are reserved as keywords for future extensions to the spec (L284-286)",
   "error": "Parse"
 }

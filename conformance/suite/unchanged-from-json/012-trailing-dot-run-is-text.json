@@ -4,7 +4,7 @@
     "unchanged-from-json.4",
     "unquoted-strings.4"
   ],
-  "why": "JSON requires a digit after the decimal point, so the number is 1 and the dot is text after it: the string \"1.\". typesafe/config reads it as 1, and lightbend/config#861 leaves it so on purpose",
+  "why": "number formats are JSON's (L120), and JSON requires a digit after the decimal point, so the number is 1 and the dot is text after it (L260-261): the string \"1.\", as in 009. typesafe/config reads the number 1",
   "expect": {
     "a": "1."
   },

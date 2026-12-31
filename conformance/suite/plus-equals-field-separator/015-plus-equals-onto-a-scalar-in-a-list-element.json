@@ -4,7 +4,7 @@
     "the--field-separator.3",
     "examples-of-self-referential-substitutions.3"
   ],
-  "why": "the self-reference in b += 2 refers to the b it overrides in the same object, 1, and += onto a value that is not a list is an error, in a list element as anywhere",
+  "why": "the self-reference in b += 2 refers to the b it overrides in the same object, 1 (L745-748), and += onto a value that is not a list is an error (L731-733), in a list element as anywhere",
   "error": "Parse",
   "resolve": true
 }

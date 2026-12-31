@@ -5,7 +5,7 @@
     "self-referential-substitutions.4",
     "substitutions.11"
   ],
-  "why": "${?b} leads back to a.n through b = ${a}, so it is nonexistent and a.n is {h: 0}; b is a, and o is a.n, the same value everywhere. typesafe/config reports b's ${a} as unresolved",
+  "why": "${?b} leads back to a.n through b = ${a}, so it is nonexistent (L714-717) and a.n is {h: 0}, as in 040; b is a, and o is a.n, the same value everywhere. typesafe/config reports b's ${a} as unresolved",
   "expect": {
     "o": {
       "h": 0

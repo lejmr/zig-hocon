@@ -4,7 +4,7 @@
     "unquoted-strings.4",
     "unquoted-strings.9"
   ],
-  "why": "the everyday shape of 025: 127.0 is the number at the start and .0.1 the unquoted string after it; the number keeps the text it was written with, so the address comes out whole",
+  "why": "as 025: 127.0 is the number at the start and .0.1 the text after it (L260-261); the number keeps the text it was written with (L366-370), so the address comes out whole",
   "expect": {
     "host": "127.0.0.1"
   }

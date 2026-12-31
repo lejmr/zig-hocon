@@ -4,7 +4,7 @@
     "the--field-separator.4",
     "conversion-of-numerically-indexed-objects-to-arrays.3"
   ],
-  "why": "foo += b is foo = ${?foo} [b], and the previous value is an object with numeric keys; in that concatenation a list is expected, so the object converts to [a] and b is appended rather than += failing on a non-array",
+  "why": "foo += b is foo = ${?foo} [b] (L721-729), and the previous value is an object with numeric keys; in that concatenation a list is expected, so the object converts to [a] (L1214-1215), and b is appended rather than += failing on a non-array",
   "expect": {
     "foo": [
       "a",

@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#string-value-concatenation",
   "rule": "string-value-concatenation.12",
-  "why": "text between two arrays makes a concatenation of array, string and array, which is invalid; typesafe/config drops the text and concatenates the arrays (lightbend/config#862)",
+  "why": "text between two arrays makes a concatenation of array, string and array, which is invalid (L373-374). typesafe/config 1.4.9 drops the text and concatenates the arrays; 1.4.10 (lightbend/config#862) rejects it",
   "error": "ArrayOrObjectInStringConcatenation",
   "java": "lenient",
   "java_expect": {

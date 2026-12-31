@@ -3,7 +3,7 @@
   "rule": [
     "include-semantics-substitution.1"
   ],
-  "why": "relative to the included file's root first: ${y} is the element's y = 1, not the including file's y = 2",
+  "why": "as 022 with a y at the including root too: the included file's root comes first (L1010-1012), so ${y} is the element's y = 1, not the including file's y = 2. typesafe/config refuses it as it does 022",
   "expect": {
     "a": [
       {

@@ -4,7 +4,7 @@
     "duplicate-keys-and-object-merging.8",
     "string-value-concatenation.1"
   ],
-  "why": "x${?a} under the object is evaluated, and is the text x: ${?a} leads back to f, so it is nonexistent there (L714-716). The object replaces the text, and ${?f} finds f's object: a is { z = 3 } whichever field is written first",
+  "why": "x${?a} under the object is evaluated, as what a concatenation comes to depends on its substitution (051), and it is the text x: ${?a} leads back to f, so it is nonexistent there (L714-717) and an empty string (L636-637). The object replaces the text (L207-213), and ${?f} finds f's object (L612-616): a is {z: 3} whichever field is resolved first",
   "expect": {
     "f": {
       "z": 3

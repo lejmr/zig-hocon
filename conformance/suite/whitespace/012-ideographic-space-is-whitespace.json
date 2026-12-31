@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#whitespace",
   "rule": "whitespace.1",
-  "why": "the ideographic space U+3000 is a Zs space separator and so whitespace, like every member of the category",
+  "why": "the ideographic space U+3000 is a Zs space separator and so whitespace (L170-172), like every member of the category",
   "expect": {
     "a": 1
   }

@@ -4,7 +4,7 @@
     "unquoted-strings.2",
     "unquoted-strings.4"
   ],
-  "why": "-. begins no JSON number, so -.33e+1x is text from its first character, and its + is a forbidden character there: an error, as -.33e+1 is (unchanged-from-json/011). typesafe/config releases up to 1.4.9 read the string; 1.4.10 (lightbend/config#861) rejects it",
+  "why": "-. begins no JSON number (L120), so -.33e+1x is text from its first character, and its + is a forbidden character there (L245-247): an error, as -.33e+1 is (unchanged-from-json/011). typesafe/config up to 1.4.9 reads the string; 1.4.10 (lightbend/config#861) rejects it",
   "error": "BadNumber",
   "java": "lenient",
   "java_expect": {

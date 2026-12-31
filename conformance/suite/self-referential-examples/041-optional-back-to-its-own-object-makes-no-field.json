@@ -5,7 +5,7 @@
     "substitutions.15",
     "substitutions.11"
   ],
-  "why": "${?a} leads back to the field it is in, so it is nonexistent and a.n is not created; o then refers to a path not in the document, an error, not the {} the field never was",
+  "why": "${?a} leads back to the field it is in, so it is nonexistent (L714-717) and a.n is not created (L632); o then refers to a path not in the document, an error (L625-628), not the {} the field never was",
   "error": "UnresolvedSubstitution",
   "resolve": true
 }

@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#conversion-of-numerically-indexed-objects-to-arrays",
   "rule": "conversion-of-numerically-indexed-objects-to-arrays.5",
-  "why": "the conversion ignores any keys which do not parse as positive integers, and \"-1\" is not a positive integer, so it is dropped and only key \"0\" contributes",
+  "why": "the conversion ignores any keys which do not parse as positive integers (L1218-1219), and \"-1\" is not a positive integer, so it is dropped and only key \"0\" contributes",
   "expect": {
     "a": [
       "x"

@@ -4,7 +4,7 @@
     "the--field-separator.2",
     "examples-of-self-referential-substitutions.3"
   ],
-  "why": "y.l += 3 overrides the y.l that the earlier concatenation defines, so its self-reference looks back at [1, 2]; typesafe/config yields [3] (lightbend/config#375)",
+  "why": "y.l += 3 overrides the y.l that the concatenation before it defines, so its self-reference looks back at [1, 2] (L731, L745-748). typesafe/config yields [3] (lightbend/config#375)",
   "expect": {
     "x": {},
     "y": {

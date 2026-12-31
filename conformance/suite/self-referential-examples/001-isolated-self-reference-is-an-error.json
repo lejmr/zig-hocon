@@ -4,7 +4,7 @@
     "examples-of-self-referential-substitutions.1",
     "self-referential-substitutions.5"
   ],
-  "why": "in isolation, with no merges involved, a self-referential field is an error because the substitution cannot be resolved",
+  "why": "in isolation, with no merges involved, a self-referential field is an error because the substitution cannot be resolved (L740-743)",
   "error": "UnresolvedSubstitution",
   "resolve": true
 }

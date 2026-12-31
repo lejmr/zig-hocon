@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#period-format",
   "rule": "period-format.7",
-  "why": "exactly y, year, years are the supported unit strings for years",
+  "why": "exactly y, year, years are the supported unit strings for years (L1337); the file holds each as a string, since units are read only when an application asks (L1270-1275)",
   "expect": {
     "y": "5y",
     "year": "5year",

@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#note-concatenation-with-whitespace-and-substitutions",
   "rule": "substitutions.18",
-  "why": "an undefined optional substitution in a concatenation with an array becomes an empty array",
+  "why": "an undefined optional substitution in a concatenation with an array becomes an empty array (L636-639), so a is [1]",
   "expect": {
     "x": [
       1

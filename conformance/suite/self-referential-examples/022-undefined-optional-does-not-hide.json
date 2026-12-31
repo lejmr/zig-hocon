@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#examples-of-self-referential-substitutions",
   "rule": "substitutions.16",
-  "why": "an undefined optional that would override leaves the previous value in place, so the list is the result and ${does-not-exist} is evaluated: an error",
+  "why": "an undefined optional that would override leaves the previous value in place (L632-634), so the list is the result, not hidden, and ${does-not-exist} is evaluated: an error (L625-628)",
   "error": "UnresolvedSubstitution",
   "resolve": true
 }

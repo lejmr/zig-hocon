@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#multi-line-strings",
   "rule": "multi-line-strings.4",
-  "why": "only a run of at least three quote characters ends the multi-line string, so the single embedded quote pairs around hi do not terminate it early",
+  "why": "only a run of at least three quote characters ends the multi-line string (L300-302), so the single embedded quote pairs around hi do not terminate it early",
   "expect": {
     "a": "he said \"hi\" to me"
   }

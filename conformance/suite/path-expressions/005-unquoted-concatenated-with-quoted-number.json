@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#path-expressions",
   "rule": "path-expressions.9",
-  "why": "foo followed by quoted \"10.0\" is an unquoted then a quoted string which concatenate, giving a single-element path",
+  "why": "foo followed by quoted \"10.0\" is an unquoted then a quoted string which concatenate, giving a single-element path (L500-501)",
   "expect": {
     "foo10.0": 1
   }

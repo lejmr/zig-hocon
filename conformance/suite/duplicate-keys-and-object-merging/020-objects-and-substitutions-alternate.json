@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#duplicate-keys-and-object-merging",
   "rule": "duplicate-keys-and-object-merging.2",
-  "why": "four values for a, two of them substitutions that resolve to objects: all four merge in order",
+  "why": "four values for a, two of them substitutions that resolve to objects (L648-650): all four are objects, so they merge in order (L191)",
   "expect": {
     "a": {
       "p": 1,

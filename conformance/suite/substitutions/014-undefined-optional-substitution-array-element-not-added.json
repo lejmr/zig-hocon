@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#substitutions",
   "rule": "substitutions.17",
-  "why": "if an undefined ${?foo} substitution is an array element, the element should not be added",
+  "why": "if an undefined ${?foo} substitution is an array element, the element should not be added (L635)",
   "expect": {
     "a": [
       1,

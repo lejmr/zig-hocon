@@ -5,7 +5,7 @@
     "self-referential-substitutions.13",
     "substitutions.15"
   ],
-  "why": "Resolving a first, f's ${?a.t} closes the cycle and is missing, memoized, so f is no field and a is {t: 1}. Resolving f first, a's ${?f} closes it, a is {t: 1} and f is 1, as typesafe/config gives: the spec leaves the order two fields resolve in undefined and allows either result or an error (L866-881); a cycle is broken by removing one of its links (L660-661), the optional that closes it, which is then missing (L714-716), and its result is memoized (L884-888)",
+  "why": "043 without the x. Resolving a first, f's ${?a.t} closes the cycle and is missing (L714-717), so f is no field (L632), and a is {t: 1} (expect). Resolving f first, a's ${?f} closes it, a is {t: 1} and f is 1 (also_valid). The order the fields resolve in is undefined, so an error is allowed too (L866-881)",
   "expect": {
     "a": {
       "t": 1

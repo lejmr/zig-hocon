@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#include-semantics-merging",
   "rule": "include-semantics-merging.2",
-  "why": "an included file must contain an object, not an array; if it contains an array as the root value it is invalid and an error should be generated",
+  "why": "an included file must contain an object, not an array (L989); if it contains an array as the root value it is invalid and an error should be generated (L993-994)",
   "error": "WrongType"
 }

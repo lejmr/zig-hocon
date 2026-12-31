@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#the--field-separator",
   "rule": "the--field-separator.3",
-  "why": "each += appends to the value the previous line left, so two of them append two elements",
+  "why": "each += appends to the value the previous line left (L731, L745-748), so two of them append two elements",
   "expect": {
     "a": [
       1,

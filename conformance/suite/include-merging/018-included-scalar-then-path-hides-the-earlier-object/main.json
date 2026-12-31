@@ -4,7 +4,7 @@
     "include-semantics-merging.5",
     "duplicate-keys-and-object-merging.8"
   ],
-  "why": "the same with a scalar: over.conf's a = 2 replaces the object above, and a.z = 3 replaces the 2, so only z is left: {a: {z: 3}}",
+  "why": "as 017 with a scalar: over.conf's a = 2 replaces the object above it (L1000-1003), and a.z = 3, an object (L523-526), replaces the 2 without merging (L207-213): {z: 3}",
   "expect": {
     "a": {
       "z": 3

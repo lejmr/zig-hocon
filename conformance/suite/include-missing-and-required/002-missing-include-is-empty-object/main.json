@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-missing-files-and-required-files",
   "rule": "include-semantics-missing-files-and-required-files.1",
-  "why": "a missing include is treated as if the included file contained only an empty object, so an object whose only content is that include stays an empty object",
+  "why": "a missing include is treated as if the included file contained only an empty object (L1053-1055), so an object whose only content is that include stays an empty object",
   "expect": {
     "a": {}
   }

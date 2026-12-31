@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#omit-root-braces",
   "rule": "omit-root-braces.3",
-  "why": "if the file does not begin with [ or {, it is parsed as if enclosed with {} curly braces",
+  "why": "if the file does not begin with [ or {, it is parsed as if enclosed with {} curly braces (L134-136)",
   "expect": {
     "a": 1,
     "b": 2

@@ -2,12 +2,12 @@
   "suite": "hocon-conformance",
   "suite_version": "0.10.0",
   "implementation": "zig-hocon",
-  "version": "zig-hocon code@4ee8ba5",
+  "version": "zig-hocon code@57ae3c5",
   "mode": "java",
   "java_version": "1.4.9",
   "command": "conformance/adapters/zig-hocon.sh",
-  "ran_at": "2026-12-31T08:45:31Z",
-  "suite_digest": "1a71967ca40484d8",
+  "ran_at": "2026-12-31T08:55:46Z",
+  "suite_digest": "c02a080a6fdddd50",
   "total": 589,
   "passed": 500,
   "percent": 84.9,
@@ -835,7 +835,7 @@
     {
       "case": "array-and-object-concatenation/018-object-with-inner-merge-concatenated-with-substitution.conf",
       "spec": "HOCON.md#array-and-object-concatenation",
-      "rule": "an object whose field a is itself a merge of an object and a substitution concatenates with a substituted object like any other: the two merge. typesafe/config fails with an internal error (BugOrBroken) because the concatenation is not registered as the merge's parent; the same objects written as literals concatenate fine",
+      "rule": "an object whose field a is itself a merge of an object and a substitution concatenates with a substituted object like any other: the two merge (L387-389, L398-399). typesafe/config fails with an internal error (BugOrBroken) because the concatenation is not registered as the merge's parent; the same objects written as literals concatenate fine",
       "expected": "rejected",
       "got": "{\"x\":{\"p\":1},\"n\":{\"a\":{\"p\":1},\"q\":2},\"y\":{\"q\":2}}",
       "java": "unsupported"
@@ -843,7 +843,7 @@
     {
       "case": "array-and-object-concatenation/019-self-referential-object-concatenation-with-inner-merge.conf",
       "spec": "HOCON.md#array-and-object-concatenation",
-      "rule": "${a} in a's own value refers to the earlier a, an object, so the concatenation merges {p: ...} with {q: 1}; the inner p is itself a merge of an object and a substitution. typesafe/config fails with an internal error (BugOrBroken) when the merge inside a concatenation piece resolves, as in 018",
+      "rule": "${a} in a's own value refers to the earlier a, an object (L745-748), so the concatenation merges {p: ...} with {q: 1} (L398-399); the inner p is itself a merge of an object and a substitution. typesafe/config fails with an internal error (BugOrBroken) when the merge inside a concatenation piece resolves, as in 018",
       "expected": "rejected",
       "got": "{\"a\":{\"q\":1,\"p\":{\"r\":2}},\"x\":{\"r\":2}}",
       "java": "unsupported"
@@ -851,7 +851,7 @@
     {
       "case": "array-and-object-concatenation/020-optional-override-inside-object-concatenation.conf",
       "spec": "HOCON.md#array-and-object-concatenation",
-      "rule": "inside each ${a} { ... } the undefined ${?missing} leaves the c before it, and the later b merges over the earlier one: c is 2; typesafe/config fails with an internal error (lightbend/config#647, #725, #754)",
+      "rule": "inside each ${a} { ... } the undefined ${?missing} leaves the c before it (L632-634), and the later b merges over the earlier one (L189-191): c is 2; typesafe/config fails with an internal error (lightbend/config#647, #725, #754)",
       "expected": "rejected",
       "got": "{\"a\":{},\"b\":{\"c\":2}}",
       "java": "unsupported"
@@ -859,7 +859,7 @@
     {
       "case": "array-and-object-concatenation/021-substitution-over-duplicate-key-inside-object-concatenation.conf",
       "spec": "HOCON.md#array-and-object-concatenation",
-      "rule": "the later c, an object, overrides the string before it inside the object merged onto ${a}; typesafe/config fails with an internal error (lightbend/config#356)",
+      "rule": "the later c, an object, overrides the string before it (L189-191) inside the object merged onto ${a} (L398-399); typesafe/config fails with an internal error (lightbend/config#356)",
       "expected": "rejected",
       "got": "{\"t\":{\"x\":1},\"a\":{},\"b\":{\"c\":{\"x\":1}}}",
       "java": "unsupported"
@@ -867,7 +867,7 @@
     {
       "case": "array-and-object-concatenation/022-duplicate-key-in-list-element-before-list-substitution.conf",
       "spec": "HOCON.md#array-and-object-concatenation",
-      "rule": "${tail} is a list, so it concatenates with the list before it, whose object keeps foo = 1 under the undefined ${?bar}; typesafe/config fails with an internal error (lightbend/config#751)",
+      "rule": "${tail} is a list, so it concatenates with the list before it (L384-389), whose object keeps foo = 1 under the undefined ${?bar} (L632-634); typesafe/config fails with an internal error (lightbend/config#751)",
       "expected": "rejected",
       "got": "{\"tail\":[2],\"front\":[{\"foo\":1},2]}",
       "java": "unsupported"
@@ -875,7 +875,7 @@
     {
       "case": "array-and-object-concatenation/023-substituted-object-hides-earlier-scalar-in-concatenation.conf",
       "spec": "HOCON.md#array-and-object-concatenation",
-      "rule": "${x} is x's object {q:2}; the 5 it overrode is x's history, not its value, so { p = 1 } ${x} merges into {p:1, q:2}. The rule of duplicate-keys-and-object-merging/029 reached through concatenation instead of a duplicate key; typesafe/config 1.4.9 lets the 5 cut the merge and keeps only {q:2}",
+      "rule": "${x} is x's latest value, the object {q: 2} (L612-616); the 5 it overrode is x's history, not its value, so { p = 1 } ${x} is two objects and merges into {p: 1, q: 2} (L387-389, L398-399). The rule of duplicate-keys-and-object-merging/029 reached through concatenation instead of a duplicate key. typesafe/config 1.4.9 lets the 5 cut the merge and keeps only {q: 2}; 1.4.10 (lightbend/config#864) merges",
       "expected": {
         "x": {
           "q": 2
@@ -898,7 +898,7 @@
     {
       "case": "concatenation-whitespace-and-substitutions/007-zero-width-space-between-list-substitutions-is-error.conf",
       "spec": "HOCON.md#note-concatenation-with-whitespace-and-substitutions",
-      "rule": "U+200B is format (Cf), not a space separator, so it is text, and text between two list substitutions is invalid. typesafe/config drops it and concatenates the lists; lightbend/config#862 rejects it",
+      "rule": "U+200B is a format character (Cf), not a space separator, so it is not whitespace (L170-172) but text, and text next to a list is invalid (L373-374). typesafe/config 1.4.9 drops it and concatenates the lists; 1.4.10 (lightbend/config#862) rejects it",
       "expected": {
         "x": [
           1
@@ -917,7 +917,7 @@
     {
       "case": "concatenation-whitespace-and-substitutions/009-undefined-optional-then-list-is-the-list.conf",
       "spec": "HOCON.md#note-concatenation-with-whitespace-and-substitutions",
-      "rule": "the mirror of 008: an undefined optional substitution before an array becomes an empty array too. typesafe/config keeps the whitespace before the list as text and rejects it, while accepting 008 (noted on lightbend/config#862)",
+      "rule": "the mirror of 008: an undefined optional substitution before an array becomes an empty array too (L636-639), and the whitespace between them is ignored (L440-442). typesafe/config keeps that whitespace as text and rejects it, while accepting 008",
       "expected": "rejected",
       "got": "{\"x\":[1],\"a\":[1]}",
       "java": "unsupported"
@@ -925,7 +925,7 @@
     {
       "case": "concatenation-whitespace-and-substitutions/010-undefined-optional-then-object-is-the-object.conf",
       "spec": "HOCON.md#note-concatenation-with-whitespace-and-substitutions",
-      "rule": "the object twin of 009: an undefined optional substitution before an object substitution becomes an empty object and the whitespace between them is ignored. typesafe/config keeps the whitespace before the object as text and rejects it, while accepting ${x} ${?absent}",
+      "rule": "as 009 with an object: an undefined optional substitution before an object substitution becomes an empty object (L636-639), and the whitespace between them is ignored (L440-442). typesafe/config keeps that whitespace as text and rejects it, while accepting ${x} ${?absent}",
       "expected": "rejected",
       "got": "{\"x\":{\"p\":1},\"a\":{\"p\":1}}",
       "java": "unsupported"
@@ -933,7 +933,7 @@
     {
       "case": "duplicate-keys-and-object-merging/010-null-in-referenced-key-history-does-not-block-merge.conf",
       "spec": "HOCON.md#duplicate-keys-and-object-merging",
-      "rule": "the null at r only stops merging at r; ${r} is the object {x:1}, and a later object merges with the earlier a, so helper stays. typesafe/config carries r's null through the substitution and drops helper (lightbend/config#864)",
+      "rule": "${r} is r's latest value, the object {x: 1} (L612-616); the null before it stops merging at r only. So a's two objects merge (L191) and helper stays. typesafe/config 1.4.9 carries r's null through the substitution and drops helper; 1.4.10 (lightbend/config#864) keeps it",
       "expected": {
         "v": {
           "x": 1
@@ -962,7 +962,7 @@
     {
       "case": "duplicate-keys-and-object-merging/011-nested-null-in-referenced-object-does-not-block-merge.conf",
       "spec": "HOCON.md#duplicate-keys-and-object-merging",
-      "rule": "the same rule one level down: the null in v.nested's history belongs to v.nested, so a.nested still merges with the substituted {x:1} (lightbend/config#864)",
+      "rule": "010 one level down: the null is v.nested's history, not its value (L612-616), so a.nested merges with the substituted {x: 1} (L203-205) and keeps helper. typesafe/config 1.4.9 drops it; 1.4.10 (lightbend/config#864) keeps it",
       "expected": {
         "v": {
           "nested": {
@@ -993,7 +993,7 @@
     {
       "case": "duplicate-keys-and-object-merging/012-reference-to-merged-field-sees-the-same-value.conf",
       "spec": "HOCON.md#duplicate-keys-and-object-merging",
-      "rule": "a substitution sees the resolved value of the field it names, so o24bbd equals a.nested, which keeps helper. The key name is chosen to sort before a in typesafe/config's root HashMap, the order in which the first version of lightbend/config#864 answered differently for the two",
+      "rule": "a substitution gives the latest value of the field it names (L612-616), so o24bbd equals a.nested, and a.nested keeps helper, as in 011. The name o24bbd sorts before a in typesafe/config's root HashMap, where a parser that merges on lookup can give the two different answers. typesafe/config 1.4.9 drops helper in both; 1.4.10 (lightbend/config#864) keeps it in both",
       "expected": {
         "v": {
           "nested": {
@@ -1049,7 +1049,7 @@
     {
       "case": "duplicate-keys-and-object-merging/013-top-level-null-before-object-with-substitution.conf",
       "spec": "HOCON.md#duplicate-keys-and-object-merging",
-      "rule": "the null belongs to v's history even when v's object is still unresolved, so a merges and keeps helper (lightbend/config#864)",
+      "rule": "as 010 with v's object still holding an unresolved ${pending}: the null is v's history (L612-616), so a's two objects merge (L191) and helper stays. typesafe/config 1.4.9 drops it; 1.4.10 (lightbend/config#864) keeps it",
       "expected": {
         "v": {
           "x": 1
@@ -1074,7 +1074,7 @@
     {
       "case": "duplicate-keys-and-object-merging/015-earlier-receiver-value-is-evaluated-once-merged.conf",
       "spec": "HOCON.md#duplicate-keys-and-object-merging",
-      "rule": "${r} is an object, so it merges with the earlier a and the ${missing} inside it is evaluated: an error. typesafe/config 1.4.5 agreed; 1.4.9 drops the earlier a and yields {y:1}, and lightbend/config#864 restores the error",
+      "rule": "${r} is the object {y: 1} (L612-616), so it merges with the earlier a (L191), whose x = ${missing} is part of the result and undefined: an error (L625-628). typesafe/config 1.4.9 lets r's null drop the earlier a and yields {y: 1}; 1.4.10 (lightbend/config#864) gives the error",
       "expected": {
         "a": {
           "y": 1
@@ -1089,7 +1089,7 @@
     {
       "case": "duplicate-keys-and-object-merging/016-null-deeper-in-a-merge-stack-stays-at-its-key.conf",
       "spec": "HOCON.md#duplicate-keys-and-object-merging",
-      "rule": "v's value is a merge whose top is an object and whose null sits further down, under nested; that null is still v.nested's merge instruction, so a.nested keeps helper (lightbend/config#864 review, round 3)",
+      "rule": "as 011 with the null one layer further down: v is {nested: ...} merged with ${pendingTop}, and the null is the history of v.nested (L612-616), not its value, so a.nested merges with {x: 1} (L203-205) and keeps helper. typesafe/config 1.4.9 drops it; 1.4.10 (lightbend/config#864) keeps it",
       "expected": {
         "v": {
           "nested": {
@@ -1136,7 +1136,7 @@
     {
       "case": "duplicate-keys-and-object-merging/017-lookup-into-nested-null-merges.conf",
       "spec": "HOCON.md#duplicate-keys-and-object-merging",
-      "rule": "two nested nulls each break only their own key's merge, and a lookup of a.n.d sees the final {x:1}; typesafe/config throws BugOrBroken in this key order (reported on lightbend/config#864, same on main)",
+      "rule": "each null is replaced by the value after it (L207-213), so a.n is an object and a.n.d is {x: 1}, and ${a.n.d} gives that latest value (L612-616). typesafe/config fails with an internal error (BugOrBroken)",
       "expected": "rejected",
       "got": "{\"a\":{\"n\":{\"d\":{\"x\":1}}},\"p\":{\"x\":1},\"o24bbd\":{\"x\":1}}",
       "java": "unsupported"
@@ -1144,7 +1144,7 @@
     {
       "case": "duplicate-keys-and-object-merging/025-lookup-into-object-that-replaced-a-list.conf",
       "spec": "HOCON.md#duplicate-keys-and-object-merging",
-      "rule": "the object replaces the earlier list, so a.m exists and p is 1 whatever order the keys are resolved in. typesafe/config fails when the reader p is resolved before a (it iterates p before a); the same file with the reader named zzz resolves",
+      "rule": "the object replaces the earlier list (L189-191), so a.m exists, and a substitution sees that latest value (L612-616): p is 1 in whatever order the keys are resolved. typesafe/config fails when it resolves p before a, as here; the same file with the reader named zzz resolves",
       "expected": "rejected",
       "got": "{\"p\":1,\"a\":{\"m\":1},\"x\":1}",
       "java": "unsupported"
@@ -1152,7 +1152,7 @@
     {
       "case": "duplicate-keys-and-object-merging/029-substituted-object-hides-earlier-scalar.conf",
       "spec": "HOCON.md#duplicate-keys-and-object-merging",
-      "rule": "${x} is x's merged object {q:2}; the 5 below it is x's history, not a's, so a's two objects merge into {p:1, q:2}. The same rule as 010–017 with a scalar instead of null; typesafe/config 1.4.9 lets the 5 cut a's merge",
+      "rule": "${x} is x's latest value, the object {q: 2} (L612-616); the 5 below it is x's history, not a's, so a's two objects merge into {p: 1, q: 2} (L191). As 010 with a scalar instead of null. typesafe/config 1.4.9 lets the 5 cut a's merge; 1.4.10 (lightbend/config#864) merges",
       "expected": {
         "x": {
           "q": 2
@@ -1175,7 +1175,7 @@
     {
       "case": "include-file-formats/006-json-extension-means-json-syntax/main.conf",
       "spec": "HOCON.md#include-semantics-file-formats-and-extensions",
-      "rule": "a file named .json is in JSON format, and an unquoted value is not JSON. typesafe/config parses a .json named outright with the HOCON parser, so the file is accepted; the same file found through a basename is rejected",
+      "rule": "the name has its extension, .json, so the file is in JSON format (L1080-1086, L1100-1101), and an unquoted value is not JSON. typesafe/config parses a .json named outright with the HOCON parser and accepts it; found through a basename (011) it rejects the same file",
       "expected": {
         "a": "b"
       },
@@ -1185,7 +1185,7 @@
     {
       "case": "include-file-formats/007-properties-extension-means-properties-syntax/main.conf",
       "spec": "HOCON.md#include-semantics-file-formats-and-extensions",
-      "rule": "a file named .properties is in Java properties format, where the first = separates key from value and values are strings. typesafe/config parses a .properties named outright with the HOCON parser and fails on the second =; the same file found through a basename is read as properties",
+      "rule": "the name has its extension, .properties, so the file is in Java properties format (L1100-1101), a map from strings to strings (L1451-1452) where the first = separates key from value. typesafe/config parses a .properties named outright with the HOCON parser and fails on the second =; found through a basename it reads the same file as properties",
       "expected": "rejected",
       "got": "{\"a\":\"b=c\",\"n\":\"1\"}",
       "java": "unsupported"
@@ -1193,7 +1193,7 @@
     {
       "case": "include-file-formats/023-json-leading-zero-illegal/main.conf",
       "spec": "HOCON.md#include-semantics-file-formats-and-extensions",
-      "rule": "the .json file is found through a basename, so it is parsed as JSON; JSON forbids a leading zero on a number. typesafe/config reads 01 as 1, the same leniency it shows in HOCON",
+      "rule": "the .json file is found through a basename, so it is parsed as JSON (L1085-1092); JSON forbids a leading zero on a number. typesafe/config reads 01 as 1, the same leniency it shows in HOCON",
       "expected": {
         "a": 1
       },
@@ -1203,7 +1203,7 @@
     {
       "case": "include-file-formats/024-unknown-extension-is-not-a-basename/main.conf",
       "spec": "HOCON.md#include-semantics-file-formats-and-extensions",
-      "rule": "x.txt has an extension, so it is not a basename to probe; it is a file adjacent to the including one and of the same type. The spec does not define what counts as an extension, and this row reads any dotted suffix as one. typesafe/config probes every name that does not end in .conf, .json or .properties as a basename and finds nothing",
+      "rule": "x.txt has an extension, so it is not a basename to try with others (L1085-1086); it is a file adjacent to the including one and of the same type (L1117-1118). The spec does not define what counts as an extension, and this row reads any dotted suffix as one. typesafe/config tries every name that does not end in .conf, .json or .properties as a basename and finds nothing",
       "expected": {},
       "got": {
         "a": 1
@@ -1213,7 +1213,7 @@
     {
       "case": "include-file-formats/032-json-nonbreaking-space-is-not-whitespace/main.conf",
       "spec": "HOCON.md#include-semantics-file-formats-and-extensions",
-      "rule": "the .json file is found through a basename, so it is parsed as JSON; JSON whitespace is only space, tab, LF and CR, and the wider set with the no-break space 0x00A0 is defined for HOCON only (L167-172). typesafe/config treats a no-break space as whitespace in JSON too",
+      "rule": "the .json file is found through a basename, so it is parsed as JSON (L1085-1092); JSON whitespace is only space, tab, LF and CR, and the wider set with the no-break space 0x00A0 is defined for HOCON only (L167-172). typesafe/config treats a no-break space as whitespace in JSON too",
       "expected": {
         "a": 1
       },
@@ -1223,7 +1223,7 @@
     {
       "case": "include-merging/011-include-inside-a-list-with-a-substitution/main.conf",
       "spec": "HOCON.md#include-semantics-merging",
-      "rule": "the included file may contain substitutions like any other; typesafe/config refuses an include nested in a list when the included file is not fully resolved",
+      "rule": "the include's keys stand in for it (L996-998), and a substitution in them resolves as in any file, ${y} from the including root (L1010-1012), in a list element too. typesafe/config refuses an include nested in a list when the included file holds a substitution",
       "expected": "rejected",
       "got": "{\"a\":[{\"x\":1}],\"y\":1}",
       "java": "unsupported"
@@ -1231,7 +1231,7 @@
     {
       "case": "include-substitution/009-undefined-optional-at-fixed-up-path-falls-back/main.conf",
       "spec": "HOCON.md#include-semantics-substitution",
-      "rule": "Settled (Readings): an undefined ${?nope} means common.x.y is never created, so ${x.y} is not found at the fixed-up path and must be looked up at the original path x.y (L1045-1049) — with root x.y = 0, a is 0. typesafe/config treats the vanished value as a miss that ends the lookup (UnresolvedSubstitution), and in some root key orders it even succeeds (see 014): a bug, not HOCON. lightbend/config#863 (open) retries the including root, matching this expect; self-ref/cycle rows 025–028 stay without that fallback.",
+      "rule": "an undefined ${?nope} means common.x.y is never created (L632), so ${x.y} is not found at the fixed-up path and is looked up at the original path x.y (L1010-1012, L1045-1049): with x.y = 0 at the root, a is 0. The rows where the substitution is a self-reference (025, 027, 028) are another matter. typesafe/config takes the vanished value for a miss that ends the lookup and fails, or gives 0, by the order of the root's keys (014); lightbend/config#863, not in 1.4.10, retries the including root",
       "expected": "rejected",
       "got": "{\"common\":{\"x\":{},\"a\":0},\"x\":{\"y\":0}}",
       "java": "unsupported"
@@ -1239,7 +1239,7 @@
     {
       "case": "include-substitution/011-optional-reference-falls-back-too/main.conf",
       "spec": "HOCON.md#include-semantics-substitution",
-      "rule": "Settled (Readings): the optional form of 009 — a = ${?x.y} — falls back the same way (L1045-1049): with root x.y = 0, a is 0. typesafe/config leaves a out instead (java: diverges). lightbend/config#863 fixes it to this reading; not the self-ref case (025–028), where falling back would be wrong.",
+      "rule": "as 009 with the optional form, a = ${?x.y}: it falls back the same way (L1010-1012, L1045-1049), and with x.y = 0 at the root a is 0. typesafe/config leaves a out; lightbend/config#863, not in 1.4.10, gives 0",
       "expected": {
         "common": {
           "x": {}
@@ -1262,7 +1262,7 @@
     {
       "case": "include-substitution/014-unrelated-key-does-not-change-the-result/main.conf",
       "spec": "HOCON.md#include-semantics-substitution",
-      "rule": "Settled (Readings): an unrelated key that reads common.x must not change what common.a resolves to — same fallback as 009 (L1045-1049). In typesafe/config 1.4.9 this input fails (UnresolvedSubstitution) while the same input with the observer key named o24bbd resolves to 0: key order decides the result. That is a bug; lightbend/config#863 makes every order give a = 0, as here.",
+      "rule": "as 009 with an unrelated key that reads common.x: it must not change what common.a resolves to, which is 0 (L1010-1012, L1045-1049). typesafe/config fails here, and gives 0 with the same key named o24bbd: the order of the keys decides",
       "expected": "rejected",
       "got": "{\"common\":{\"x\":{},\"a\":0},\"x\":{\"y\":0},\"zzz\":{}}",
       "java": "unsupported"
@@ -1270,7 +1270,7 @@
     {
       "case": "include-substitution/021-env-var-in-a-file-included-inside-plus-equals/main.conf",
       "spec": "HOCON.md#include-semantics-substitution",
-      "rule": "${?CONFORMANCE_PARROT} is in no document, so it reads the environment variable, also in a file included into an object that += appends; typesafe/config refuses an include in a list value when the included file holds a substitution",
+      "rule": "${?CONFORMANCE_PARROT} is in no document, so it reads the environment variable (L1540-1543), also in a file included into an object that += appends (L721-729); typesafe/config refuses an include in a list value when the included file holds a substitution",
       "expected": "rejected",
       "got": "{\"k\":{\"a\":[{\"x\":\"norwegian-blue\"}]}}",
       "java": "unsupported"
@@ -1278,7 +1278,7 @@
     {
       "case": "include-substitution/022-include-in-a-list-element-looks-up-its-own-root/main.conf",
       "spec": "HOCON.md#include-semantics-substitution",
-      "rule": "a substitution in an included file is looked up first relative to the included file's root, here the list element, so ${y} finds y = 1 next to it; the spec makes no exception for a list",
+      "rule": "a substitution in an included file is looked up first relative to the included file's root (L1010-1012), here the list element, where an include may stand as in any object (L932), so ${y} finds y = 1 next to it; the spec makes no exception for a list. typesafe/config refuses an include nested in a list when the included file holds a substitution",
       "expected": "rejected",
       "got": "{\"a\":[{\"x\":1,\"y\":1}]}",
       "java": "unsupported"
@@ -1286,7 +1286,7 @@
     {
       "case": "include-substitution/023-include-under-plus-equals-looks-up-its-own-root/main.conf",
       "spec": "HOCON.md#include-semantics-substitution",
-      "rule": "as 022 with the object appended by +=: its root is the element, and ${y} finds y = 1 there",
+      "rule": "as 022 with the object appended by += (L721-729): its root is the element, and ${y} finds y = 1 there (L1010-1012). typesafe/config refuses it as it does 022",
       "expected": "rejected",
       "got": "{\"a\":[{\"x\":1,\"y\":1}]}",
       "java": "unsupported"
@@ -1294,7 +1294,7 @@
     {
       "case": "include-substitution/024-include-in-a-list-element-before-the-including-root/main.conf",
       "spec": "HOCON.md#include-semantics-substitution",
-      "rule": "relative to the included file's root first: ${y} is the element's y = 1, not the including file's y = 2",
+      "rule": "as 022 with a y at the including root too: the included file's root comes first (L1010-1012), so ${y} is the element's y = 1, not the including file's y = 2. typesafe/config refuses it as it does 022",
       "expected": "rejected",
       "got": "{\"a\":[{\"x\":1,\"y\":1}],\"y\":2}",
       "java": "unsupported"
@@ -1302,7 +1302,7 @@
     {
       "case": "key-value-separator/007-object-after-omitted-separator-concatenates.conf",
       "spec": "HOCON.md#key-value-separator",
-      "rule": "leaving out the separator before { changes nothing about the value: a { m = 2 } { n = 1 } is a : { m = 2 } { n = 1 }, two objects concatenated into one; typesafe/config and pyhocon read only the first object and reject the second",
+      "rule": "leaving out the separator before { (L146-147) changes nothing about the value: a { m = 2 } { n = 1 } is a : { m = 2 } { n = 1 }, two objects concatenated into one (L391-394, L398-399). typesafe/config and pyhocon read only the first object and reject the second",
       "expected": "rejected",
       "got": "{\"a\":{\"m\":2,\"n\":1}}",
       "java": "unsupported"
@@ -1310,7 +1310,7 @@
     {
       "case": "key-value-separator/008-substitution-after-omitted-separator-concatenates.conf",
       "spec": "HOCON.md#key-value-separator",
-      "rule": "the same with a substitution after the object: a { m = 2 } ${x} is a : { m = 2 } ${x}, and the two objects merge; typesafe/config and pyhocon reject the substitution",
+      "rule": "as 007 with a substitution after the object: a { m = 2 } ${x} is a : { m = 2 } ${x} (L146-147), and ${x} counts as the object it resolves to (L387-389), so the two merge. typesafe/config and pyhocon reject the substitution",
       "expected": "rejected",
       "got": "{\"x\":{\"p\":1},\"a\":{\"m\":2,\"p\":1}}",
       "java": "unsupported"
@@ -1318,7 +1318,7 @@
     {
       "case": "omit-root-braces/006-array-root-unaffected.conf",
       "spec": "HOCON.md#omit-root-braces",
-      "rule": "the implicit {} wrap fires only when the file does not begin with a square bracket or curly brace, so a file starting with [ keeps its array root; the include section says so outright -- 'both JSON and HOCON allow arrays as root values in a document' (the reason an included file may not be one). typesafe/config has no array-rooted config at all and rejects the document as LIST rather than object.",
+      "rule": "the implicit {} wrap applies only to a file that does not begin with a square bracket or curly brace (L134-136), so a file starting with [ keeps its array root; \"both JSON and HOCON allow arrays as root values in a document\" (L989-991). typesafe/config has no array-rooted config and rejects the document",
       "expected": "rejected",
       "got": "[1,2,3]",
       "java": "unsupported"
@@ -1326,7 +1326,7 @@
     {
       "case": "omit-root-braces/008-empty-array-root.conf",
       "spec": "HOCON.md#omit-root-braces",
-      "rule": "an empty array is still an array root, and the wrap rule looks at the opening bracket, not at whether the document has content",
+      "rule": "as 006 with an empty array: the wrap rule looks at the opening bracket (L134-136), not at whether the document has content, so the root is the array. typesafe/config rejects it too",
       "expected": "rejected",
       "got": "[]",
       "java": "unsupported"
@@ -1334,7 +1334,7 @@
     {
       "case": "omit-root-braces/009-comment-before-array-root.conf",
       "spec": "HOCON.md#omit-root-braces",
-      "rule": "a comment is ignored, so the file still begins with a square bracket and the {} wrap does not fire: the root is the array",
+      "rule": "a comment is ignored (L125-126), so the file still begins with a square bracket and the {} wrap does not apply (L134-136): the root is the array. typesafe/config rejects it, as in 006",
       "expected": "rejected",
       "got": "[1,2]",
       "java": "unsupported"
@@ -1342,7 +1342,7 @@
     {
       "case": "omit-root-braces/010-blank-line-before-array-root.conf",
       "spec": "HOCON.md#omit-root-braces",
-      "rule": "leading whitespace does not trigger the {} wrap either, for the same reason as a leading comment",
+      "rule": "as 009 with a blank line: leading whitespace does not trigger the {} wrap either (L134-136), and the root is the array. typesafe/config rejects it, as in 006",
       "expected": "rejected",
       "got": "[1,2]",
       "java": "unsupported"
@@ -1350,7 +1350,7 @@
     {
       "case": "path-expressions/024-number-like-keys-before-plus-equals.conf",
       "spec": "HOCON.md#path-expressions",
-      "rule": "Settled with the number-like reading (Readings): a key is a path expression and always a string (L562-568), and += is the field separator (L720+). After the completed JSON number 3, or the non-number text 1e (no exponent digits), += begins — so the keys are \"3\" and \"1e\", and += onto nothing is {\"3\": [[]], \"1e\": [1]}. typesafe/config's Parse is the same lenient-number biproduct as 01→1: its tokenizer eats + as an exponent and fails; pyhocon drops the brackets. Not a separate HOCON hole.",
+      "rule": "a key is a path expression and always a string (L562-564), and += is the separator after it (L721-729). A number is what JSON reads (L270-274): 3 ends before the +, and 1e has no exponent digits and is text (README, Readings), where a + is forbidden (L245-247). So the keys are \"3\" and \"1e\", and += onto nothing gives {\"3\": [[]], \"1e\": [1]}. typesafe/config takes the + for part of the number and fails; pyhocon drops the brackets",
       "expected": "rejected",
       "got": "{\"3\":[[]],\"1e\":[1]}",
       "java": "unsupported"
@@ -1358,7 +1358,7 @@
     {
       "case": "path-expressions/025-plus-inside-a-number-in-a-key.conf",
       "spec": "HOCON.md#path-expressions",
-      "rule": "Settled with the number-like reading (Readings): a key is written as a value is, and 10.0foo is the path 10, 0foo (L496-498). 1e+5.5 is the JSON number 1e+5 then .5, so the path 1e+5, 5. typesafe/config and pyhocon reject the + — the same lenient/forbidden-+ biproduct as path-expressions/024, not a different rule.",
+      "rule": "a key is written as a value is (L478-481), and 10.0foo is the path 10, 0foo (L496-497). 1e+5.5 begins with the JSON number 1e+5, which keeps its text (L489-494), and the dot after it separates: the path 1e+5, 5. typesafe/config and pyhocon reject the +",
       "expected": "rejected",
       "got": "{\"1e+5\":{\"5\":1}}",
       "java": "unsupported"
@@ -1366,7 +1366,7 @@
     {
       "case": "paths-as-keys/008-include-cannot-begin-key.conf",
       "spec": "HOCON.md#paths-as-keys",
-      "rule": "the unquoted string include may not begin a path expression in a key: where an object key is expected, include is not read as a key at all and must be followed by a quoted resource name, so include.foo is an error. typesafe/config recognises the keyword only as a bare include token -- include.foo tokenizes as one unquoted string, so it is accepted as the path include.foo, while include = 42 is rejected under the very rule the spec states.",
+      "rule": "the unquoted string include may not begin a path expression in a key (L570-572): it is not read as a key at all (L934-936) and must be followed by a quoted resource name (L947-950), so include.foo is an error. typesafe/config takes include.foo for one unquoted string and accepts it as a path, while it rejects include = 42",
       "expected": {
         "include": {
           "foo": 42
@@ -1378,7 +1378,7 @@
     {
       "case": "plus-equals-field-separator/006-plus-equals-inside-a-list-element.conf",
       "spec": "HOCON.md#the--field-separator",
-      "rule": "b has no previous value, so b += 1 is b = ${?b} [1] with the optional part undefined: [1]. typesafe/config refuses += inside a list because its desugared path cannot name a list element",
+      "rule": "b has no previous value, so b += 1 is b = ${?b} [1] with the optional part undefined (L721-729, L733-736): [1]. typesafe/config refuses += inside a list",
       "expected": "rejected",
       "got": "{\"a\":[{\"b\":[1]}]}",
       "java": "unsupported"
@@ -1386,7 +1386,7 @@
     {
       "case": "plus-equals-field-separator/008-plus-equals-with-an-object-containing-a-merge.conf",
       "spec": "HOCON.md#the--field-separator",
-      "rule": "l += v is l = ${?l} [v]; the appended object holds a merge of an object and a substitution, which resolves inside the new list. typesafe/config fails with an internal error (BugOrBroken) for the same reason as array-and-object-concatenation/018",
+      "rule": "l += v is l = ${?l} [v] (L721-729); the appended object holds a merge of an object and a substitution (L191), which resolves inside the new list. typesafe/config fails with an internal error (BugOrBroken) for the same reason as array-and-object-concatenation/018",
       "expected": "rejected",
       "got": "{\"x\":{\"p\":1},\"l\":[{\"a\":{\"p\":1}}]}",
       "java": "unsupported"
@@ -1394,7 +1394,7 @@
     {
       "case": "plus-equals-field-separator/009-appends-through-object-concatenation.conf",
       "spec": "HOCON.md#the--field-separator",
-      "rule": "top.arr += four is top.arr = ${?top.arr} [four], and ${x} { ... } is a merge, so the self-reference looks back at the overridden x.arr, as it does with top : ${x} and top { arr += four } written as two fields; typesafe/config drops the inherited element (lightbend/config#608, fix proposed in #882)",
+      "rule": "top.arr += four is top.arr = ${?top.arr} [four] (L721-729), and ${x} { ... } is a merge (L398-399), so the self-reference looks back at the overridden x.arr (L745-748), as it does with top : ${x} and top { arr += four } written as two fields. typesafe/config drops the inherited element (lightbend/config#608)",
       "expected": {
         "x": {
           "arr": [
@@ -1425,7 +1425,7 @@
     {
       "case": "plus-equals-field-separator/010-appends-through-chained-object-concatenations.conf",
       "spec": "HOCON.md#the--field-separator",
-      "rule": "each += looks back through its own concatenation, so y.l appends to x.l and z.l to the resolved y.l; typesafe/config keeps only the last element at each step",
+      "rule": "as 009 twice over: each += looks back through its own concatenation (L398-399, L745-748), so y.l appends to x.l and z.l to the resolved y.l. typesafe/config keeps only the last element at each step",
       "expected": {
         "x": {
           "l": [
@@ -1468,7 +1468,7 @@
     {
       "case": "plus-equals-field-separator/011-appends-deep-inside-object-concatenation.conf",
       "spec": "HOCON.md#the--field-separator",
-      "rule": "the += is three objects down, top.a.b.c = ${?top.a.b.c} [2], and the merge reaches it: the self-reference looks back at x.a.b.c; typesafe/config drops it",
+      "rule": "as 009 with the += three objects down: top.a.b.c = ${?top.a.b.c} [2] (L721-729), and objects merge recursively (L203-205), so the self-reference looks back at x.a.b.c (L745-748). typesafe/config drops it",
       "expected": {
         "x": {
           "a": {
@@ -1515,7 +1515,7 @@
     {
       "case": "plus-equals-field-separator/012-appends-to-a-list-defined-in-object-concatenation.conf",
       "spec": "HOCON.md#the--field-separator",
-      "rule": "y.l += 3 overrides the y.l that the earlier concatenation defines, so its self-reference looks back at [1, 2]; typesafe/config yields [3] (lightbend/config#375)",
+      "rule": "y.l += 3 overrides the y.l that the concatenation before it defines, so its self-reference looks back at [1, 2] (L731, L745-748). typesafe/config yields [3] (lightbend/config#375)",
       "expected": {
         "x": {},
         "y": {
@@ -1539,7 +1539,7 @@
     {
       "case": "plus-equals-field-separator/014-appends-twice-after-null-replaced-by-object.conf",
       "spec": "HOCON.md#the--field-separator",
-      "rule": "the object replaces the null, so the first += finds no c.x and starts [1], and the second appends to it: [1, 2]; typesafe/config keeps only the last element, pyhocon gives 2",
+      "rule": "the object replaces the null without merging (L207-213), so the first += finds no c.x and starts [1] (L733-736), and the second appends to it (L731): [1, 2]. typesafe/config keeps only the last element; pyhocon gives 2",
       "expected": {
         "c": {
           "x": [
@@ -1560,7 +1560,7 @@
     {
       "case": "plus-equals-field-separator/016-plus-equals-in-a-list-element-sees-the-earlier-value.conf",
       "spec": "HOCON.md#the--field-separator",
-      "rule": "the self-reference in b += 2 refers to the b it overrides in the same object, [1]: b is [1, 2], in a list element as anywhere. typesafe/config refuses += inside a list; written out, b = ${?b} [2], it looks for b at the root and drops the 1",
+      "rule": "the self-reference in b += 2 refers to the b it overrides in the same object, [1] (L745-748): b is [1, 2] (L731), in a list element as anywhere. typesafe/config refuses += inside a list; written out, b = ${?b} [2], it looks for b at the root and drops the 1",
       "expected": "rejected",
       "got": "{\"a\":[{\"b\":[1,2]}]}",
       "java": "unsupported"
@@ -1568,7 +1568,7 @@
     {
       "case": "plus-equals-field-separator/017-appends-to-a-list-set-after-a-substituted-object.conf",
       "spec": "HOCON.md#the--field-separator",
-      "rule": "b.x += 2 is b.x = ${?b.x} [2], and it overrides the b.x = [1] that merges onto the object ${a} gives b, so it appends to [1]: [1, 2], as without b = ${a}; typesafe/config drops the 1 when the two fields are separate objects over a substitution, though it gets b { x = [1], x += 2 } right",
+      "rule": "b.x += 2 is b.x = ${?b.x} [2] (L721-729), and it overrides the b.x = [1] that merges onto the object ${a} gives b, so it appends to [1] (L731, L745-748): [1, 2], as without b = ${a}. typesafe/config drops the 1 here, though it gets b { x = [1], x += 2 } right",
       "expected": {
         "a": {},
         "b": {
@@ -1591,7 +1591,7 @@
     {
       "case": "plus-equals-field-separator/018-errors-on-a-number-defined-in-object-concatenation.conf",
       "spec": "HOCON.md#the--field-separator",
-      "rule": "the error twin of 012: y.l += 2 is y.l = ${?y.l} [2] and looks back at the l = 1 the earlier concatenation merged in, and a number before an array is an error just as in the long form; typesafe/config drops the earlier value and starts a fresh [2]",
+      "rule": "as 012 with a number: y.l += 2 is y.l = ${?y.l} [2] (L721-729) and looks back at the l = 1 the concatenation merged in (L745-748), and += onto a value that is not a list is an error (L731-733). typesafe/config drops the earlier value and starts a fresh [2]",
       "expected": {
         "x": {},
         "y": {
@@ -1606,7 +1606,7 @@
     {
       "case": "plus-equals-field-separator/019-appends-twice-by-path-after-number-replaced-by-object.conf",
       "spec": "HOCON.md#the--field-separator",
-      "rule": "a.b += x is a { b = ${?a.b} [x] }, an object that replaces the number without merging, so the first += finds no a.b and starts [x], and the second appends to it: [x, y]; typesafe/config keeps only the last element, as it does after the null in 014",
+      "rule": "a.b += x is a { b = ${?a.b} [x] } (L523-526, L721-729), an object that replaces the number without merging (L207-213), so the first += finds no a.b and starts [x], and the second appends to it (L731): [x, y]. typesafe/config keeps only the last element, as in 014",
       "expected": {
         "a": {
           "b": [
@@ -1627,7 +1627,7 @@
     {
       "case": "plus-equals-field-separator/021-appends-through-a-substituted-object.conf",
       "spec": "HOCON.md#the--field-separator",
-      "rule": "a = ${x} resolves to an object, so it merges with the earlier a { c += 1 } instead of hiding it, and the later += looks back at the [1] that one made: [1, 2]; typesafe/config drops the 1 when an object substitution sits between two appends",
+      "rule": "a = ${x} resolves to an object (L648-650), so it merges with the earlier a { c += 1 } instead of hiding it (L191), and the later += looks back at the [1] that one made (L745-748): [1, 2]. typesafe/config drops the 1 when an object substitution sits between two appends",
       "expected": {
         "x": {
           "e": 3
@@ -1672,7 +1672,7 @@
     {
       "case": "self-referential-examples/027-self-reference-inside-object-concatenation.conf",
       "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "c.x is self-referential, and ${d} { ... } merges the object over d, so ${c.x} looks back at the overridden d.x, as with c : ${d} and c { x : ${c.x} [1, 2] } written as two fields; typesafe/config reports a cycle",
+      "rule": "c.x is self-referential, and ${d} { ... } merges the object over d (L398-399), so ${c.x} looks back at the overridden d.x (L745-748), as with c : ${d} and c { x : ${c.x} [1, 2] } written as two fields. typesafe/config reports a cycle",
       "expected": "rejected",
       "got": "{\"d\":{\"x\":[0]},\"c\":{\"x\":[0,1,2]}}",
       "java": "unsupported"
@@ -1680,7 +1680,7 @@
     {
       "case": "self-referential-examples/028-self-reference-through-two-concatenated-substitutions.conf",
       "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "three objects merged in one value, the last overriding both: ${c.x} looks back at what ${d} ${e} gives c.x, and ${e.z} is an ordinary forward reference; typesafe/config reports a cycle",
+      "rule": "as 027 with three objects merged in one value (L398-399), the last overriding both: ${c.x} looks back at what ${d} ${e} gives c.x (L745-748), and ${e.z} is an ordinary substitution. typesafe/config reports a cycle",
       "expected": "rejected",
       "got": "{\"d\":{\"x\":[0]},\"e\":{\"z\":5},\"c\":{\"x\":[0,1],\"z\":5,\"w\":5}}",
       "java": "unsupported"
@@ -1688,7 +1688,7 @@
     {
       "case": "self-referential-examples/029-concatenated-object-refers-to-its-mixin.conf",
       "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "an object with a substitution inside it is not self-referential, so ${a.hello} looks forward and finds the field the merged ${mixin} gives a; typesafe/config reports a cycle (lightbend/config#586)",
+      "rule": "an object with a substitution inside it is not self-referential (L800-804), so ${a.hello} looks forward (L818-820) and finds the field the merged ${mixin} (L398-399) gives a. typesafe/config reports a cycle (lightbend/config#586)",
       "expected": "rejected",
       "got": "{\"mixin\":{\"hello\":\"world\"},\"a\":{\"hello\":\"world\",\"y\":\"world\"}}",
       "java": "unsupported"
@@ -1696,7 +1696,7 @@
     {
       "case": "self-referential-examples/030-concatenated-object-sees-its-own-field.conf",
       "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "${top.n} is not self-referential, so it looks forward, including at the field being defined: the merged top.n, 2, not x's 1; typesafe/config reports a cycle",
+      "rule": "as 029, ${top.n} is not self-referential (L800-804), so it looks forward, including at the field being defined (L818-820): the merged top.n, 2 (L398-399), not x's 1. typesafe/config reports a cycle",
       "expected": "rejected",
       "got": "{\"x\":{\"n\":1},\"top\":{\"n\":2,\"seen\":2}}",
       "java": "unsupported"
@@ -1704,7 +1704,7 @@
     {
       "case": "self-referential-examples/032-field-hidden-inside-object-concatenation.conf",
       "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "${base} { ... } is a merge, and child.foo = x merges onto it and hides its foo, so ${missing} is never evaluated, as with child = ${base} and child { foo = ${missing} } written as two fields; typesafe/config evaluates it (lightbend/config#812)",
+      "rule": "${base} { ... } is a merge (L398-399), and child.foo = x merges onto it and hides its foo, so ${missing} is never evaluated (L778-783), as with child = ${base} and child { foo = ${missing} } written as two fields. typesafe/config evaluates it (lightbend/config#812)",
       "expected": "rejected",
       "got": "{\"base\":{},\"child\":{\"foo\":\"x\"}}",
       "java": "unsupported"
@@ -1712,7 +1712,7 @@
     {
       "case": "self-referential-examples/042-optional-on-a-cycle-through-another-field.conf",
       "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "${?b} leads back to a.n through b = ${a}, so it is nonexistent and a.n is {h: 0}; b is a, and o is a.n, the same value everywhere. typesafe/config reports b's ${a} as unresolved",
+      "rule": "${?b} leads back to a.n through b = ${a}, so it is nonexistent (L714-717) and a.n is {h: 0}, as in 040; b is a, and o is a.n, the same value everywhere. typesafe/config reports b's ${a} as unresolved",
       "expected": "rejected",
       "got": "{\"o\":{\"h\":0},\"a\":{\"n\":{\"h\":0}},\"b\":{\"n\":{\"h\":0}}}",
       "java": "unsupported"
@@ -1720,7 +1720,7 @@
     {
       "case": "self-referential-examples/043-two-optionals-on-one-cycle.conf",
       "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "Resolving f first, a's ${?f} closes the cycle and is missing, so a is {t: 1} and f is a.t then x, \"1x\". Resolving a first, f's ${?a.t} closes it, f is \"x\", and a is the object {t: 1} followed by the text \"x\", an error (L373-374, L384-385). The order is undefined, so either result or an error is allowed (L866-881). typesafe/config 1.4.9 gives f = \"x\", a = {t: 1}: it takes a first, then silently drops the text next to the object — the same leniency as string-value-concatenation/010 and 015; lightbend/config#862 (in 1.4.10) makes that a WrongType, which is the rejected outcome already in also_valid. In 044, the same cycle without the x, it gives f = 1",
+      "rule": "Resolving f first, a's ${?f} closes the cycle and is missing (L714-717), so a is {t: 1} and f is a.t then x, \"1x\" (expect). Resolving a first, f's ${?a.t} closes it, f is \"x\", and a is the object {t: 1} followed by the text \"x\", an error (L373-374): \"rejected\" (also_valid). The order the fields resolve in is undefined, so either passes (L866-881). typesafe/config 1.4.9 takes a first and drops the text next to the object, giving f = \"x\", a = {t: 1}; 1.4.10 (lightbend/config#862) makes that an error",
       "expected": {
         "f": "x",
         "a": {
@@ -1744,7 +1744,7 @@
     {
       "case": "self-referential-examples/051-hidden-list-concatenation-is-never-evaluated.conf",
       "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "${x} is what it resolves to (L387), so [1] ${x} with text in x mixes a list with text, an error (L384-385), and the object after it does not make it a value. What a concatenation with a substitution in it comes to is known only once it is evaluated, so an object does not hide it, only a non-object value does (L778), as in c = [1] ${x}, c = 5; a list written out is known to be one, and is hidden (015). typesafe/config 1.4.9 drops the text next to the list without a word",
+      "rule": "${x} is what it resolves to (L387-389), so [1] ${x} with text in x mixes a list with text, an error (L373-374). The object after it does not hide it: what a concatenation with a substitution in it comes to depends on that substitution, so an object could still merge with it, and only a non-object value hides it unevaluated (L778-779), as in c = [1] ${x}, c = 5. A list written out is known to be a list, and is hidden (015). typesafe/config 1.4.9 drops the text next to the list; 1.4.10 (lightbend/config#862) gives the error",
       "expected": {
         "x": "s",
         "c": {
@@ -1757,7 +1757,7 @@
     {
       "case": "self-referential-examples/055-undefined-optional-under-a-path-still-hides.conf",
       "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "unlike 022, the undefined optional sits one level down: it leaves out only bar, while the path w.bar still makes w an object, and that object hides the list, since only two objects merge (L190-191), so ${does-not-exist} is never evaluated (L778-779, as in 015). typesafe/config evaluates a list hidden by an object that holds a substitution (lightbend/config#865)",
+      "rule": "unlike 022, the undefined optional sits one level down: it leaves out only bar (L632), while the path w.bar still makes w an object (L523-526), and that object hides the list, since only two objects merge (L190-191), so ${does-not-exist} is never evaluated (L778-779, as in 015). typesafe/config evaluates a list hidden by an object that holds a substitution (lightbend/config#865)",
       "expected": "rejected",
       "got": "{\"w\":{}}",
       "java": "unsupported"
@@ -1773,7 +1773,7 @@
     {
       "case": "self-referential-examples/067-text-concatenation-under-an-object-is-never-evaluated.conf",
       "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "${r} is an object, which is invalid in a concatenation with text (L373-374); the object over it does not hide it unevaluated, only \"a non-object value\" does (L778), as in 051. typesafe/config 1.4.9 drops the text and merges r into a",
+      "rule": "${r} is an object, which is invalid in a concatenation with text (L373-374); the object over it does not hide it unevaluated, only \"a non-object value\" does (L778-779), as in 051. typesafe/config 1.4.9 drops the text and merges r into a; 1.4.10 (lightbend/config#862) gives the error",
       "expected": {
         "a": {
           "helper": 0,
@@ -1789,7 +1789,7 @@
     {
       "case": "self-referential-substitutions/008-object-field-referring-to-its-object-stays-a-cycle.conf",
       "spec": "HOCON.md#self-referential-substitutions",
-      "rule": "${?r} is undefined, so the previous value of v.x remains, ${v}: a field referring to the object it is in, the a : { b : ${a} } the spec names an unbreakable cycle. typesafe/config sets the field aside and reads v as {}",
+      "rule": "${?r} is undefined, so the previous value of v.x remains (L632-634), ${v}: a field referring to the object it is in, the a : { b : ${a} } the spec names an unbreakable cycle (L684-691). typesafe/config sets the field aside and reads v as {}",
       "expected": {
         "v": {
           "x": {}
@@ -1801,7 +1801,7 @@
     {
       "case": "self-referential-substitutions/009-optional-over-a-field-referring-to-its-object.conf",
       "spec": "HOCON.md#self-referential-substitutions",
-      "rule": "n.a's ${?b} leads back to n.a through b = ${n.a}, so it is nonexistent (L716), and what is left of n.a is ${n}, a field referring to the object it is in: a cycle no look-back breaks (L688-691, as in 008). typesafe/config gives {} for both",
+      "rule": "n.a's ${?b} leads back to n.a through b = ${n.a}, so it is nonexistent (L714-717), and what is left of n.a is ${n}, a field referring to the object it is in: a cycle no look-back breaks (L684-691), as in 008. typesafe/config gives {} for both",
       "expected": {
         "b": {},
         "n": {
@@ -1814,7 +1814,7 @@
     {
       "case": "string-value-concatenation/010-object-then-scalar-is-an-error.conf",
       "spec": "HOCON.md#string-value-concatenation",
-      "rule": "it is invalid for arrays or objects to appear in a string value concatenation; typesafe/config accepts this one silently and discards the trailing x, losing data with no diagnostic, while erroring on the same pair in the other order",
+      "rule": "it is invalid for arrays or objects to appear in a string value concatenation (L373-374). typesafe/config 1.4.9 accepts this one and drops the trailing x, while it rejects the same pair in the other order (012); 1.4.10 (lightbend/config#862) rejects it",
       "expected": {
         "a": {
           "b": 1
@@ -1826,7 +1826,7 @@
     {
       "case": "string-value-concatenation/011-array-then-scalar-is-an-error.conf",
       "spec": "HOCON.md#string-value-concatenation",
-      "rule": "the same rule for arrays; typesafe/config again accepts and discards the trailing x, where it errors when the scalar comes first",
+      "rule": "as 010 with an array (L373-374). typesafe/config 1.4.9 drops the trailing x; 1.4.10 (lightbend/config#862) rejects it",
       "expected": {
         "a": [
           1,
@@ -1839,7 +1839,7 @@
     {
       "case": "string-value-concatenation/014-array-then-unquoted-text-without-space.conf",
       "spec": "HOCON.md#string-value-concatenation",
-      "rule": "an array may not appear in a string value concatenation, with or without whitespace between them; typesafe/config silently drops suffix (lightbend/config#862)",
+      "rule": "as 011 with no whitespace: an array may not appear in a string value concatenation (L373-374), with or without whitespace between them. typesafe/config 1.4.9 drops suffix; 1.4.10 (lightbend/config#862) rejects it",
       "expected": {
         "x": [
           1
@@ -1851,7 +1851,7 @@
     {
       "case": "string-value-concatenation/015-object-then-unquoted-text-without-space.conf",
       "spec": "HOCON.md#string-value-concatenation",
-      "rule": "the same rule for an object followed directly by text; typesafe/config silently drops suffix (lightbend/config#862)",
+      "rule": "as 010 with no whitespace: an object directly followed by text is a string value concatenation too, and invalid (L373-374). typesafe/config 1.4.9 drops suffix; 1.4.10 (lightbend/config#862) rejects it",
       "expected": {
         "x": {
           "a": 1
@@ -1863,7 +1863,7 @@
     {
       "case": "string-value-concatenation/016-text-between-arrays-is-not-dropped.conf",
       "spec": "HOCON.md#string-value-concatenation",
-      "rule": "text between two arrays makes a concatenation of array, string and array, which is invalid; typesafe/config drops the text and concatenates the arrays (lightbend/config#862)",
+      "rule": "text between two arrays makes a concatenation of array, string and array, which is invalid (L373-374). typesafe/config 1.4.9 drops the text and concatenates the arrays; 1.4.10 (lightbend/config#862) rejects it",
       "expected": {
         "x": [
           1,
@@ -1876,7 +1876,7 @@
     {
       "case": "substitution-fallback-to-environment/009-self-reference-reads-env.conf",
       "spec": "HOCON.md#substitution-fallback-to-environment-variables",
-      "rule": "a self-reference with no earlier value is undefined \"exactly as if the substitution referenced a path not found in the document\", and such a path is searched for in the environment, so the field reads the variable of its own name; typesafe/config reports a cycle, which the spec rules out (\"undefined\" rather than \"intractable cycle\")",
+      "rule": "a self-reference with no earlier value is undefined, \"exactly as if the substitution referenced a path not found in the document\" (L767-769), and such a path is searched for in the environment (L1540-1543), so the field reads the variable of its own name. typesafe/config reports a cycle, which the spec rules out: \"undefined\" rather than \"intractable cycle\" (L771-773)",
       "expected": "rejected",
       "got": "{\"CONFORMANCE_HOME\":\"/from/env\"}",
       "java": "unsupported"
@@ -1884,7 +1884,7 @@
     {
       "case": "substitution-fallback-to-environment/010-optional-self-reference-reads-env.conf",
       "spec": "HOCON.md#substitution-fallback-to-environment-variables",
-      "rule": "if ${?foo} refers to itself \"it's as if it referred to a nonexistent value\", and a value not present in the configuration is searched for in the environment, so the field is created from the variable instead of disappearing",
+      "rule": "as 009 with the optional form: if ${?foo} refers to itself \"it's as if it referred to a nonexistent value\" (L716-717), and a value not in the configuration is searched for in the environment (L1540-1543), so the field is created from the variable. typesafe/config leaves the field out",
       "expected": {},
       "got": {
         "CONFORMANCE_HOME": "/from/env"
@@ -1894,7 +1894,7 @@
     {
       "case": "substitutions/043-undefined-optional-before-a-leading-zero.conf",
       "spec": "HOCON.md#substitutions",
-      "rule": "An undefined ${?n} next to one other value adds nothing (substitutions/039): ${?n}01 is 01 alone. Settled number-like reading (Readings): 01 is no JSON number, so it is the text \"01\" (unchanged-from-json/009), not an L272 error and not typesafe/config's lenient 1 (java: diverges — tokenizer biproduct, see lightbend/config#861 out of scope).",
+      "rule": "as 039 with 01: an undefined ${?n} next to one other value adds nothing (L636-637, L376-380), so what is left is 01, no JSON number (L120) but text, \"01\", as in unchanged-from-json/009. typesafe/config reads the number 1",
       "expected": {
         "a": 1
       },
@@ -1906,7 +1906,7 @@
     {
       "case": "unchanged-from-json/009-leading-zero-run-is-text.conf",
       "spec": "HOCON.md#unchanged-from-json",
-      "rule": "JSON reads only the 0 of 01 as a number, a zero is not followed by digits; what follows is text after the number, as 10.0bar is the number 10.0 then bar (unquoted-strings.9), and a number keeps the text it was written with in a concatenation, so the value is the string \"01\". typesafe/config reads the number 1. Settled number-like reading in Readings: JSON's number or text as written, not L272-as-error and not typesafe/config's lenient parser.",
+      "rule": "number formats are JSON's (L120), and JSON reads only the 0 of 01, since no digit may follow a leading zero. What follows is text after the number, as 10.0bar is the number 10.0 then bar (L260-261), and a number in a concatenation keeps the text it was written with (L366-370): the string \"01\". Read strictly, the number characters after the 0 \"must be parsed as a number value\" (L272-274), which would be an error; the README, Readings, says why text is taken. typesafe/config reads the number 1",
       "expected": {
         "a": 1
       },
@@ -1918,7 +1918,7 @@
     {
       "case": "unchanged-from-json/010-signed-fraction-without-integer-part-is-text.conf",
       "spec": "HOCON.md#unchanged-from-json",
-      "rule": "allowed number formats match JSON, and JSON requires a digit before the decimal point, so -.33 is no number; it holds no forbidden character and its initial characters parse as no number, so it is the unquoted string \"-.33\", as .33 is (unquoted-strings/018). typesafe/config releases up to 1.4.9 parse it as -0.33; 1.4.10 (lightbend/config#861) reads the string",
+      "rule": "number formats are JSON's (L120), and JSON requires a digit before the decimal point, so -.33 is no number; it holds no forbidden character and its initial characters parse as no number (L245-251), so it is the string \"-.33\", as .33 is (unquoted-strings/018). typesafe/config up to 1.4.9 reads -0.33; 1.4.10 (lightbend/config#861) reads the string",
       "expected": {
         "a": -0.33
       },
@@ -1930,7 +1930,7 @@
     {
       "case": "unchanged-from-json/011-plus-in-a-signed-fraction-is-illegal.conf",
       "spec": "HOCON.md#unchanged-from-json",
-      "rule": "-.33e+1 has no integer part, so it is no JSON number, and as text it would hold a +, a forbidden character outside the exponent of a number; without the + it is text (032). typesafe/config releases up to 1.4.9 parse it as -3.3; 1.4.10 (lightbend/config#861) rejects it, on the reserved +",
+      "rule": "as 010 with an exponent and a +: -.33e+1 has no integer part, so it is no JSON number (L120), and as text it would hold a +, a forbidden character (L245-247); without the + it is text (032). typesafe/config up to 1.4.9 reads -3.3; 1.4.10 (lightbend/config#861) rejects it",
       "expected": {
         "a": -3.3
       },
@@ -1940,7 +1940,7 @@
     {
       "case": "unchanged-from-json/012-trailing-dot-run-is-text.conf",
       "spec": "HOCON.md#unchanged-from-json",
-      "rule": "JSON requires a digit after the decimal point, so the number is 1 and the dot is text after it: the string \"1.\". typesafe/config reads it as 1, and lightbend/config#861 leaves it so on purpose",
+      "rule": "number formats are JSON's (L120), and JSON requires a digit after the decimal point, so the number is 1 and the dot is text after it (L260-261): the string \"1.\", as in 009. typesafe/config reads the number 1",
       "expected": {
         "a": 1
       },
@@ -1952,7 +1952,7 @@
     {
       "case": "unchanged-from-json/013-trailing-dot-before-exponent-is-text.conf",
       "spec": "HOCON.md#unchanged-from-json",
-      "rule": "the same with an exponent after the dot: the number is -1 and .e3 is text after it, the string \"-1.e3\"; typesafe/config reads it as -1000 (named out of scope in lightbend/config#861)",
+      "rule": "as 012 with an exponent after the dot: the number is -1 and .e3 is text after it (L120, L260-261), the string \"-1.e3\". typesafe/config reads -1000",
       "expected": {
         "a": -1000
       },
@@ -1964,7 +1964,7 @@
     {
       "case": "unchanged-from-json/014-negative-leading-zeros-are-text.conf",
       "spec": "HOCON.md#unchanged-from-json",
-      "rule": "JSON forbids leading zeros after the minus sign as well, so the number is -0 and 033 text after it; a number keeps its text in a concatenation, so the value is the string \"-0033\". typesafe/config reads it as -33 (named out of scope in lightbend/config#861)",
+      "rule": "as 009 after a minus sign: the number is -0 and 033 is text after it (L120, L260-261), and the number keeps its text (L366-370): the string \"-0033\". typesafe/config reads -33",
       "expected": {
         "a": -33
       },
@@ -1976,7 +1976,7 @@
     {
       "case": "unchanged-from-json/028-integer-beyond-64-bits-is-a-number.conf",
       "spec": "HOCON.md#unchanged-from-json",
-      "rule": "number formats match JSON, which has no size limit, so an integer past 2^63 is still a number; typesafe/config makes it a string (lightbend/config#801, ekrich/sconfig#631)",
+      "rule": "number formats are JSON's (L120), with no limit on size, so an integer past 2^63 is still a number. typesafe/config makes it a string (lightbend/config#801, ekrich/sconfig#631)",
       "expected": {
         "a": "9223372036854775808",
         "b": "-9223372036854775809",
@@ -1992,7 +1992,7 @@
     {
       "case": "unchanged-from-json/029-unicode-escape-with-a-sign-is-invalid.conf",
       "spec": "HOCON.md#unchanged-from-json",
-      "rule": "a JSON \\u escape is exactly four hex digits, and + is not one; typesafe/config reads +041 as hex 41, A (lightbend/config#884, ekrich/sconfig#623)",
+      "rule": "a \\u escape of a JSON string is exactly four hex digits (L118), and + is not one. typesafe/config reads +041 as hex 41, A (lightbend/config#884, ekrich/sconfig#623)",
       "expected": {
         "a": "A"
       },
@@ -2002,7 +2002,7 @@
     {
       "case": "unchanged-from-json/030-unicode-escape-with-non-ascii-digits-is-invalid.conf",
       "spec": "HOCON.md#unchanged-from-json",
-      "rule": "a JSON \\u escape is four ASCII hex digits; Arabic-Indic digits are not, though typesafe/config parses them as 0041, A (lightbend/config#884, ekrich/sconfig#623)",
+      "rule": "as 029 with Arabic-Indic digits: a \\u escape of a JSON string is four ASCII hex digits (L118), and these are not. typesafe/config parses them as 0041, A (lightbend/config#884, ekrich/sconfig#623)",
       "expected": {
         "a": "A"
       },
@@ -2012,7 +2012,7 @@
     {
       "case": "unchanged-from-json/032-signed-fraction-with-exponent-is-text.conf",
       "spec": "HOCON.md#unchanged-from-json",
-      "rule": "the same as 010 with an exponent: -.33e1 has no integer part and is no JSON number, and it holds no forbidden character, so it is the string \"-.33e1\"; with a + in the exponent it is an error (011). typesafe/config releases up to 1.4.9 parse it as -3.3; 1.4.10 (lightbend/config#861) reads the string",
+      "rule": "as 010 with an exponent: -.33e1 has no integer part and is no JSON number (L120), and it holds no forbidden character (L245-251), so it is the string \"-.33e1\"; with a + in the exponent it is an error (011). typesafe/config up to 1.4.9 reads -3.3; 1.4.10 (lightbend/config#861) reads the string",
       "expected": {
         "a": -3.3
       },
@@ -2024,7 +2024,7 @@
     {
       "case": "unchanged-from-json/033-leading-zero-and-trailing-dot-are-text.conf",
       "spec": "HOCON.md#unchanged-from-json",
-      "rule": "number formats are JSON's, where 08080, 01.5 and 0. are no numbers: JSON reads 0, then the rest is text after it, so all three are the strings as written, as 01 is (009). typesafe/config reads 8080, 1.5 and 0; pyhocon 8080 and 1.5",
+      "rule": "as 009 and 012: 08080, 01.5 and 0. are no JSON numbers (L120). JSON reads the 0, and the rest is text after it (L260-261), so all three are the strings as written. typesafe/config reads 8080, 1.5 and 0; pyhocon 8080 and 1.5",
       "expected": {
         "a": 8080,
         "b": 1.5,
@@ -2040,7 +2040,7 @@
     {
       "case": "unchanged-from-json/034-malformed-utf8-in-a-comment-is-invalid/main.conf",
       "spec": "HOCON.md#unchanged-from-json",
-      "rule": "files must be valid UTF-8, and that holds for the whole file: a byte that is never UTF-8 (0xFF) inside a comment makes the file invalid, although the comment's text is ignored. typesafe/config decodes it to U+FFFD and drops the comment.",
+      "rule": "files must be valid UTF-8 (L117), and that holds for the whole file: a byte that is never UTF-8 (0xFF) inside a comment makes the file invalid, although the comment's text is ignored (L125-126). typesafe/config decodes it to U+FFFD and drops the comment",
       "expected": {
         "a": 1
       },
@@ -2050,7 +2050,7 @@
     {
       "case": "unquoted-strings/033-plus-inside-the-leading-number-then-text.conf",
       "spec": "HOCON.md#unquoted-strings",
-      "rule": "the initial number is what JSON reads, 1e+5 and 1.2e+3 with the + in their exponent, and the rest is text after it, as 10.0bar is the number 10.0 then bar; the + stands inside a number, so no forbidden character is in the text: the strings \"1e+5.x\", \"1.2e+3.x\" and \"1e+5.5\". typesafe/config rejects them",
+      "rule": "the number at the start is what JSON reads (L272-274), 1e+5 and 1.2e+3 with the + in their exponent, and the rest is text after it, as 10.0bar is 10.0 then bar (L260-261). The + stands inside a number, so no forbidden character (L245-247) is in the text: the strings \"1e+5.x\", \"1.2e+3.x\" and \"1e+5.5\". typesafe/config rejects them",
       "expected": "rejected",
       "got": "{\"a\":\"1e+5.x\",\"b\":\"1.2e+3.x\",\"c\":\"1e+5.5\"}",
       "java": "unsupported"
@@ -2058,7 +2058,7 @@
     {
       "case": "unquoted-strings/035-plus-with-no-number-before-it-is-illegal.conf",
       "spec": "HOCON.md#unquoted-strings",
-      "rule": "-. begins no JSON number, so -.33e+1x is text from its first character, and its + is a forbidden character there: an error, as -.33e+1 is (unchanged-from-json/011). typesafe/config releases up to 1.4.9 read the string; 1.4.10 (lightbend/config#861) rejects it",
+      "rule": "-. begins no JSON number (L120), so -.33e+1x is text from its first character, and its + is a forbidden character there (L245-247): an error, as -.33e+1 is (unchanged-from-json/011). typesafe/config up to 1.4.9 reads the string; 1.4.10 (lightbend/config#861) rejects it",
       "expected": {
         "a": "-.33e+1x"
       },

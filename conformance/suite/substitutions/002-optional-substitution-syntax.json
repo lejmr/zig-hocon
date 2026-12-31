@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#substitutions",
   "rule": "substitutions.1",
-  "why": "${?pathexpression} is the optional substitution syntax; when the path is defined it resolves exactly like ${pathexpression}, keeping the value and its type",
+  "why": "${?pathexpression} is the optional substitution syntax (L579-580); when the path is defined it resolves exactly like ${pathexpression}, keeping the value and its type (L648-650)",
   "expect": {
     "a": 1,
     "b": 1

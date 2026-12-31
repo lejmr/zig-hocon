@@ -4,7 +4,7 @@
     "examples-of-self-referential-substitutions.16",
     "examples-of-self-referential-substitutions.17"
   ],
-  "why": "${bar.foo} is not self-referential, so it looks forward at the final bar.foo, which the object ${r} gives on top: 43, as when the later bar is written out",
+  "why": "${bar.foo} is not self-referential (L800-804), so it looks forward at the final bar.foo (L818-825), which the object ${r} gives on top: 43, as when the later bar is written out in 009",
   "expect": {
     "bar": {
       "foo": 43,

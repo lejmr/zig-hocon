@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-syntax",
   "rule": "include-syntax.12",
-  "why": "whitespace inside the parentheses, outside the quotes, is allowed",
+  "why": "whitespace inside the parentheses, outside the quotes, is allowed (L953-955)",
   "expect": {
     "a": 1
   }

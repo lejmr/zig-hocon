@@ -4,7 +4,7 @@
     "array-and-object-concatenation.6",
     "substitutions.16"
   ],
-  "why": "inside each ${a} { ... } the undefined ${?missing} leaves the c before it, and the later b merges over the earlier one: c is 2; typesafe/config fails with an internal error (lightbend/config#647, #725, #754)",
+  "why": "inside each ${a} { ... } the undefined ${?missing} leaves the c before it (L632-634), and the later b merges over the earlier one (L189-191): c is 2; typesafe/config fails with an internal error (lightbend/config#647, #725, #754)",
   "expect": {
     "a": {},
     "b": {

@@ -4,7 +4,7 @@
     "unchanged-from-json.3",
     "unchanged-from-json.4"
   ],
-  "why": "number formats match JSON, which has no size limit, so an integer past 2^63 is still a number; typesafe/config makes it a string (lightbend/config#801, ekrich/sconfig#631)",
+  "why": "number formats are JSON's (L120), with no limit on size, so an integer past 2^63 is still a number. typesafe/config makes it a string (lightbend/config#801, ekrich/sconfig#631)",
   "expect": {
     "a": 9223372036854775808,
     "b": -9223372036854775809,

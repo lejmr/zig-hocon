@@ -4,7 +4,7 @@
     "include-semantics-substitution.1",
     "substitutions.15"
   ],
-  "why": "${y} in child.conf is looked up as b.c.y first, which is not there, then as y from the root (L1010): 1. The path passes b, whose value is being resolved, but it comes from inside that value, not round through another field, so it is no cycle; ${?nope} is undefined and leaves the object",
+  "why": "${y} in child.conf is looked up as b.c.y first, which is not there, then as y from the root (L1010): 1. The path passes b, whose value is being resolved, but it comes from inside that value, not round through another field, so it is no cycle; ${?nope} is undefined and leaves the object (L636-639)",
   "expect": {
     "b": {
       "c": {

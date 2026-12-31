@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#note-concatenation-with-whitespace-and-substitutions",
   "rule": "whitespace.1",
-  "why": "U+00A0 is a Zs space and so whitespace in HOCON; between two list substitutions it is ignored (lightbend/config#862 review)",
+  "why": "U+00A0 is a Zs space and so whitespace in HOCON (L170-172), and between two list substitutions whitespace is ignored (L440-442), so the lists concatenate",
   "expect": {
     "x": [
       1

@@ -1,6 +1,6 @@
 {
   "spec": "HOCON.md#commas",
   "rule": "commas.7",
-  "why": "the array comma rules apply to object fields: two trailing commas are invalid",
+  "why": "the array comma rules apply to object fields (L163): two trailing commas are invalid (L160)",
   "error": "Parse"
 }

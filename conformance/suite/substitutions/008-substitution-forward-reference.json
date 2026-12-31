@@ -4,7 +4,7 @@
     "substitutions.9",
     "self-referential-substitutions.1"
   ],
-  "why": "substitution processing happens as the last parsing step, so a substitution can look forward in the configuration",
+  "why": "substitution processing happens as the last parsing step, so a substitution can look forward in the configuration (L607-610)",
   "expect": {
     "a": 5,
     "b": 5

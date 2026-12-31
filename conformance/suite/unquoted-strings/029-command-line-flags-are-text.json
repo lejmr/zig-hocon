@@ -4,7 +4,7 @@
     "unquoted-strings.4",
     "unquoted-strings.12"
   ],
-  "why": "the everyday shape of 012: command line flags in a list, -Xmx2g and --verbose, begin no number and are strings",
+  "why": "the everyday shape of 012: command line flags in a list, -Xmx2g and --verbose, begin no number and hold no forbidden character, so they are strings (L242-251)",
   "expect": {
     "opts": [
       "-Xmx2g",

@@ -5,7 +5,7 @@
     "examples-of-self-referential-substitutions.16",
     "examples-of-self-referential-substitutions.21"
   ],
-  "why": "because there is no inherent cycle here, the substitution must look forward including the field's own later merges, so bar.baz ends up 43 once foo is overridden to 43",
+  "why": "there is no cycle here, so ${bar.foo} looks forward, at bar's later merges too (L818-825): bar.baz is 43 once foo is overridden to 43",
   "expect": {
     "bar": {
       "baz": 43,

@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-substitution",
   "rule": "include-semantics-substitution.6",
-  "why": "it is not enough to only look up the fixed-up path; when a.x is undefined the original path x is looked up relative to the root of the including configuration",
+  "why": "it is not enough to only look up the fixed-up path (L1045-1049); when a.x is undefined the original path x is looked up relative to the root of the including configuration",
   "expect": {
     "a": {
       "y": 7

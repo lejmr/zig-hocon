@@ -4,7 +4,7 @@
     "include-semantics-file-formats-and-extensions.8",
     "include-semantics-locating-resources.9"
   ],
-  "why": "an absolute file: URL is read as given, its format taken from the extension of its path, .conf: {a: 1}",
+  "why": "the string inside url() is an absolute URL (L1184), read as given, and its format is taken from the extension of its path, .conf (L1103-1107): {a: 1}",
   "expect": {
     "a": 1
   }

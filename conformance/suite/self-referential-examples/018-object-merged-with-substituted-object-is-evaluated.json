@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#examples-of-self-referential-substitutions",
   "rule": "examples-of-self-referential-substitutions.8",
-  "why": "a substituted object merges with the earlier object, so its fields are part of the result and ${does-not-exist} is an error",
+  "why": "unlike 016 the substitution gives an object, which merges with the earlier one (L191), so the earlier one's fields are part of the result, not hidden (L778-779), and ${does-not-exist} is an error (L625-628)",
   "error": "UnresolvedSubstitution",
   "resolve": true
 }

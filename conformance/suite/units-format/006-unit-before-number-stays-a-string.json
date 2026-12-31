@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#units-format",
   "rule": "units-format.2",
-  "why": "the units-format grammar puts the number before the unit name, not after, so a unit-then-number string is not a legal units-format value",
+  "why": "the number comes before the unit name (L1285-1292), so ms10 is no value with a unit, and no error either but the string it is: units are read only when an application asks (L1270-1275)",
   "expect": {
     "t": "ms10"
   }

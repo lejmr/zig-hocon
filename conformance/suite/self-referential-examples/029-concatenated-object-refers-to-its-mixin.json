@@ -5,7 +5,7 @@
     "examples-of-self-referential-substitutions.14",
     "examples-of-self-referential-substitutions.16"
   ],
-  "why": "an object with a substitution inside it is not self-referential, so ${a.hello} looks forward and finds the field the merged ${mixin} gives a; typesafe/config reports a cycle (lightbend/config#586)",
+  "why": "an object with a substitution inside it is not self-referential (L800-804), so ${a.hello} looks forward (L818-820) and finds the field the merged ${mixin} (L398-399) gives a. typesafe/config reports a cycle (lightbend/config#586)",
   "expect": {
     "mixin": {
       "hello": "world"

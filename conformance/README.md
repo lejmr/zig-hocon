@@ -326,16 +326,16 @@ Drop your own result into `reports/` and the local report picks it up.
 
 | implementation | against this suite's reading of the spec | against lightbend/config 1.4.10 |
 |---|---|---|
-| lightbend/config <sub>1.4.10</sub> ¹ | 88.5% (521/589) | 100% (589/589) |
+| lightbend/config <sub>1.4.10</sub> | 88.5% (521/589) | 100% (589/589) |
 | hocon.rs <sub>hocon 0.9.0 (Rust)</sub> ¹ | 64.8% (381/588) | 65.6% (386/588) |
 | hocon2 <sub>hocon2 0.6.3</sub> ¹ | 81.0% (476/588) | 74.5% (438/588) |
 | pulse-pyhocon <sub>pulse-pyhocon 0.2.1</sub> ¹ | 65.3% (384/588) | 61.4% (361/588) |
 | py.hocon <sub>hocon-parser 1.14.2 (Python)</sub> ¹ | 79.3% (466/588) | 81.5% (479/588) |
 | pyhocon <sub>pyhocon 0.3.63</sub> ¹ | 64.5% (379/588) | 61.9% (364/588) |
 | rs.hocon <sub>hocon-parser 1.14.2 (Rust)</sub> ¹ | 78.7% (463/588) | 80.8% (475/588) |
-| zig-hocon <sub>zig-hocon code@4ee8ba5</sub> | 100% (589/589) | 88.5% (521/589) |
+| zig-hocon <sub>zig-hocon code@57ae3c5</sub> | 100% (589/589) | 88.5% (521/589) |
 
-¹ Measured on an older version of the suite, with 588 or 589 cases (it has 589 now), and scored out of the cases it had then.
+¹ Measured on an older version of the suite, with 588 cases (it has 589 now), and scored out of the cases it had then.
 
 Which parsers the table has:
 

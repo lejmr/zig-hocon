@@ -4,7 +4,7 @@
     "examples-of-self-referential-substitutions.6",
     "substitution-fallback-to-environment-variables.1"
   ],
-  "why": "a self-reference with no earlier value is undefined \"exactly as if the substitution referenced a path not found in the document\", and such a path is searched for in the environment, so the field reads the variable of its own name; typesafe/config reports a cycle, which the spec rules out (\"undefined\" rather than \"intractable cycle\")",
+  "why": "a self-reference with no earlier value is undefined, \"exactly as if the substitution referenced a path not found in the document\" (L767-769), and such a path is searched for in the environment (L1540-1543), so the field reads the variable of its own name. typesafe/config reports a cycle, which the spec rules out: \"undefined\" rather than \"intractable cycle\" (L771-773)",
   "env": {
     "CONFORMANCE_HOME": "/from/env"
   },

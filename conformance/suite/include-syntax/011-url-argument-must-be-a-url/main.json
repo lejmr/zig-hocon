@@ -4,6 +4,6 @@
     "include-syntax.3",
     "include-semantics-locating-resources.9"
   ],
-  "why": "the string inside url() is always an absolute URL, with a scheme; x.conf has none, so it is an error, as lightbend/config#887 settled",
+  "why": "the string inside url() is always an absolute URL, with a scheme, and the spec names url(\"foo.conf\") an error (L1184-1186); x.conf has no scheme",
   "error": "Parse"
 }

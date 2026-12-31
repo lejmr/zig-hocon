@@ -5,7 +5,7 @@
     "self-referential-substitutions.2",
     "the--field-separator.2"
   ],
-  "why": "a += ${o} is a = ${?a} [${o}], self-referential through ${?a}; the cycle through ${o} is broken by looking back, with o's a at its earlier value []: o = {a: [{a: []}]}, the implementation the spec sketches",
+  "why": "a += ${o} is a = ${?a} [${o}] (L721-729), self-referential through ${?a} (L669-676), which gives the earlier a, []. The cycle through ${o} is broken by looking back (L659-661): with o.a and what overrides it removed from the lookup, as in the implementation the spec sketches (L696-704), o is {a: []}, so o.a is [{a: []}]",
   "expect": {
     "o": {
       "a": [

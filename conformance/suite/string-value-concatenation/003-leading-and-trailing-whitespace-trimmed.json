@@ -4,7 +4,7 @@
     "string-value-concatenation.5",
     "string-value-concatenation.6"
   ],
-  "why": "whitespace before the first and after the last simple value is discarded; only the whitespace between the values is kept",
+  "why": "whitespace before the first and after the last simple value is discarded (L346-348); only the whitespace between the values is kept (L331-333)",
   "expect": {
     "a": "foo   bar   baz"
   }

@@ -5,7 +5,7 @@
     "self-referential-substitutions.8",
     "self-referential-substitutions.10"
   ],
-  "why": "an array with a substitution inside it is not considered self-referential for this purpose, so a:[${a}] is an unbreakable cycle that must generate an error",
+  "why": "an array with a substitution inside it is not considered self-referential for this purpose (L684-689), so a:[${a}] is an unbreakable cycle that must generate an error (L691)",
   "error": "UnresolvedSubstitution",
   "resolve": true
 }

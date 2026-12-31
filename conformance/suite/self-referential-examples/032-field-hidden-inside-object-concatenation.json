@@ -4,7 +4,7 @@
     "array-and-object-concatenation.6",
     "examples-of-self-referential-substitutions.8"
   ],
-  "why": "${base} { ... } is a merge, and child.foo = x merges onto it and hides its foo, so ${missing} is never evaluated, as with child = ${base} and child { foo = ${missing} } written as two fields; typesafe/config evaluates it (lightbend/config#812)",
+  "why": "${base} { ... } is a merge (L398-399), and child.foo = x merges onto it and hides its foo, so ${missing} is never evaluated (L778-783), as with child = ${base} and child { foo = ${missing} } written as two fields. typesafe/config evaluates it (lightbend/config#812)",
   "expect": {
     "base": {},
     "child": {

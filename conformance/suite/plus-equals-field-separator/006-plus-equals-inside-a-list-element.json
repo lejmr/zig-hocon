@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#the--field-separator",
   "rule": "the--field-separator.5",
-  "why": "b has no previous value, so b += 1 is b = ${?b} [1] with the optional part undefined: [1]. typesafe/config refuses += inside a list because its desugared path cannot name a list element",
+  "why": "b has no previous value, so b += 1 is b = ${?b} [1] with the optional part undefined (L721-729, L733-736): [1]. typesafe/config refuses += inside a list",
   "expect": {
     "a": [
       {

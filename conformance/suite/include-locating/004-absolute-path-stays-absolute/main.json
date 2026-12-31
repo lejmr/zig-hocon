@@ -1,7 +1,7 @@
 {
   "spec": "HOCON.md#include-semantics-locating-resources",
   "rule": "include-semantics-locating-resources.4",
-  "why": "an absolute path is loaded as such, so the file of the same name beside main.conf is not it; the absolute file does not exist and the include is ignored",
+  "why": "an absolute path is loaded as such (L1152-1153), so the file of the same name beside main.conf is not it; the absolute file does not exist and the include is ignored (L1053-1055)",
   "expect": {
     "own": 1
   }
