@@ -62,7 +62,8 @@ pub const Config = struct {
         files: ?*Value.Files = null,
         /// A key the struct has no field for is skipped. False makes it
         /// `error.UnknownField`, a typo that would otherwise go unnoticed;
-        /// `std.json` has the same option.
+        /// `std.json` has the same option. It is reported before a missing or
+        /// mistyped field of the same object.
         ignore_unknown_fields: bool = true,
     };
 
@@ -433,6 +434,22 @@ pub const Config = struct {
             .@"struct" => |info| {
                 if (value != .object) return error.TypeMismatch;
 
+                // Before the fields: a misspelt key also leaves its field missing, and
+                // the key is the cause, with a place to point at.
+                if (!options.ignore_unknown_fields) {
+                    for (value.object) |m| {
+                        const known = inline for (info.fields) |field| {
+                            if (std.mem.eql(u8, m.key.value, field.name)) break true;
+                        } else false;
+                        if (!known) {
+                            // Points at the value: a key has no place of its own.
+                            failed.value = m.value;
+                            try failed.steps.append(allocator, .{ .key = m.key.value });
+                            return error.UnknownField;
+                        }
+                    }
+                }
+
                 // `undefined` is fine: the loop sets every field or returns an error.
                 var result: T = undefined;
 
@@ -458,19 +475,6 @@ pub const Config = struct {
                         // The path names the field; there is no value to point at.
                         try failed.steps.append(allocator, .{ .key = field.name });
                         return error.MissingField;
-                    }
-                }
-                if (!options.ignore_unknown_fields) {
-                    for (value.object) |m| {
-                        const known = inline for (info.fields) |field| {
-                            if (std.mem.eql(u8, m.key.value, field.name)) break true;
-                        } else false;
-                        if (!known) {
-                            // Points at the value: a key has no place of its own.
-                            failed.value = m.value;
-                            try failed.steps.append(allocator, .{ .key = m.key.value });
-                            return error.UnknownField;
-                        }
                     }
                 }
                 return result;

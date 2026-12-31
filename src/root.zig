@@ -1858,6 +1858,29 @@ test "diagnostics.conversion of an unknown field" {
     }
 }
 
+// A misspelt key of a required field leaves that field missing too. The unknown
+// key is the one to fix and the one with a place, so it is the one reported,
+// before anything wrong with the struct's own fields. Without an unknown key a
+// missing field is still that.
+// java, pyhocon, spec – as above · std.json – UnknownField too
+test "diagnostics.conversion of a misspelt required field" {
+    const T = struct { storage: struct { segment: hocon.Duration, raw: []const u8 = "/data/raw" } };
+    const cases = [_]struct { src: [:0]const u8, err: anyerror, want: []const u8 }{
+        .{ .src = "storage {\n  segmnt = 5m\n}", .err = error.UnknownField, .want = "2:12: error: UnknownField at storage.segmnt\n  segmnt = 5m\n           ^\n" },
+        .{ .src = "storage { segment = soon, raww = x }", .err = error.UnknownField, .want = "1:34: error: UnknownField at storage.raww\nstorage { segment = soon, raww = x }\n                                 ^\n" },
+        .{ .src = "storage { raw = x }", .err = error.MissingField, .want = "error: MissingField at storage.segment\n" },
+    };
+    for (cases) |c| {
+        var diag: hocon.Diagnostics = .{};
+        defer diag.deinit(testing.allocator);
+        try testing.expectError(c.err, hocon.parseFromSlice(T, testing.allocator, c.src, .{ .diagnostics = &diag, .ignore_unknown_fields = false }));
+        var out: std.Io.Writer.Allocating = .init(testing.allocator);
+        defer out.deinit();
+        try diag.render(&out.writer);
+        try testing.expectEqualStrings(c.want, out.written());
+    }
+}
+
 // A key that a path has to quote is quoted in it, so the path can be pasted
 // into `parsePath` (or `hocon get`) as it is.
 test "diagnostics.conversion quotes a key that needs it" {
