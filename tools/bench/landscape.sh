@@ -7,7 +7,7 @@
 #
 # Spec scores land in zig-out/landscape/<name>.spec.json. pyhocon's and
 # typesafe/config's are the ones in conformance/reports, for the same versions
-# (pyhocon 0.3.63, typesafe/config 1.4.9); the rest are measured here, through
+# (pyhocon 0.3.63, typesafe/config 1.4.10); the rest are measured here, through
 # the same commands run.sh compares, cut off after 30 s a case (pyhocon loops
 # forever on some inputs, and pulse-pyhocon falls back to it).
 set -eu

@@ -1,19 +1,19 @@
 {
   "suite": "hocon-conformance",
   "suite_version": "0.10.0",
-  "implementation": "Java",
-  "version": "typesafe/config 1.4.9",
+  "implementation": "lightbend/config",
+  "version": "1.4.10",
   "mode": "spec",
   "command": "conformance/adapters/oracle.sh hocon-java",
-  "ran_at": "2026-12-31T08:07:41Z",
+  "ran_at": "2026-12-31T08:19:37Z",
   "suite_digest": "8c3b26e1499bb340",
   "total": 589,
-  "passed": 499,
-  "percent": 84.7,
+  "passed": 520,
+  "percent": 88.3,
   "sections": {
     "array-and-object-concatenation": {
       "total": 23,
-      "passed": 17
+      "passed": 18
     },
     "arrays-without-commas-or-newlines": {
       "total": 7,
@@ -29,7 +29,7 @@
     },
     "concatenation-whitespace-and-substitutions": {
       "total": 10,
-      "passed": 7
+      "passed": 8
     },
     "config-and-file-merging": {
       "total": 4,
@@ -37,7 +37,7 @@
     },
     "duplicate-keys-and-object-merging": {
       "total": 30,
-      "passed": 21
+      "passed": 28
     },
     "duration-format": {
       "total": 9,
@@ -105,7 +105,7 @@
     },
     "self-referential-examples": {
       "total": 77,
-      "passed": 63
+      "passed": 66
     },
     "self-referential-substitutions": {
       "total": 8,
@@ -117,7 +117,7 @@
     },
     "string-value-concatenation": {
       "total": 19,
-      "passed": 14
+      "passed": 19
     },
     "substitution-fallback-to-environment": {
       "total": 10,
@@ -129,7 +129,7 @@
     },
     "unchanged-from-json": {
       "total": 34,
-      "passed": 22
+      "passed": 25
     },
     "units-format": {
       "total": 6,
@@ -137,7 +137,7 @@
     },
     "unquoted-strings": {
       "total": 35,
-      "passed": 33
+      "passed": 34
     },
     "value-concatenation": {
       "total": 2,
@@ -171,7 +171,7 @@
     "array-and-object-concatenation/020-optional-override-inside-object-concatenation.conf": "fail",
     "array-and-object-concatenation/021-substitution-over-duplicate-key-inside-object-concatenation.conf": "fail",
     "array-and-object-concatenation/022-duplicate-key-in-list-element-before-list-substitution.conf": "fail",
-    "array-and-object-concatenation/023-substituted-object-hides-earlier-scalar-in-concatenation.conf": "fail",
+    "array-and-object-concatenation/023-substituted-object-hides-earlier-scalar-in-concatenation.conf": "pass",
     "arrays-without-commas-or-newlines/001-newlines-instead-of-commas.conf": "pass",
     "arrays-without-commas-or-newlines/002-whitespace-instead-of-comma-concatenates-into-one-element.conf": "pass",
     "arrays-without-commas-or-newlines/003-newline-separates-two-arrays-into-elements.conf": "pass",
@@ -215,7 +215,7 @@
     "concatenation-whitespace-and-substitutions/004-tab-between-list-substitutions-is-ignored.conf": "pass",
     "concatenation-whitespace-and-substitutions/005-nonbreaking-space-between-list-substitutions-is-ignored.conf": "pass",
     "concatenation-whitespace-and-substitutions/006-bom-between-list-substitutions-is-ignored.conf": "pass",
-    "concatenation-whitespace-and-substitutions/007-zero-width-space-between-list-substitutions-is-error.conf": "fail",
+    "concatenation-whitespace-and-substitutions/007-zero-width-space-between-list-substitutions-is-error.conf": "pass",
     "concatenation-whitespace-and-substitutions/008-list-then-undefined-optional-is-the-list.conf": "pass",
     "concatenation-whitespace-and-substitutions/009-undefined-optional-then-list-is-the-list.conf": "fail",
     "concatenation-whitespace-and-substitutions/010-undefined-optional-then-object-is-the-object.conf": "fail",
@@ -232,13 +232,13 @@
     "duplicate-keys-and-object-merging/007-merge-keeps-fields-from-either-side.conf": "pass",
     "duplicate-keys-and-object-merging/008-arrays-are-not-objects.conf": "pass",
     "duplicate-keys-and-object-merging/009-later-null-overrides.conf": "pass",
-    "duplicate-keys-and-object-merging/010-null-in-referenced-key-history-does-not-block-merge.conf": "fail",
-    "duplicate-keys-and-object-merging/011-nested-null-in-referenced-object-does-not-block-merge.conf": "fail",
-    "duplicate-keys-and-object-merging/012-reference-to-merged-field-sees-the-same-value.conf": "fail",
-    "duplicate-keys-and-object-merging/013-top-level-null-before-object-with-substitution.conf": "fail",
+    "duplicate-keys-and-object-merging/010-null-in-referenced-key-history-does-not-block-merge.conf": "pass",
+    "duplicate-keys-and-object-merging/011-nested-null-in-referenced-object-does-not-block-merge.conf": "pass",
+    "duplicate-keys-and-object-merging/012-reference-to-merged-field-sees-the-same-value.conf": "pass",
+    "duplicate-keys-and-object-merging/013-top-level-null-before-object-with-substitution.conf": "pass",
     "duplicate-keys-and-object-merging/014-own-null-still-blocks-merge-with-referenced-object.conf": "pass",
-    "duplicate-keys-and-object-merging/015-earlier-receiver-value-is-evaluated-once-merged.conf": "fail",
-    "duplicate-keys-and-object-merging/016-null-deeper-in-a-merge-stack-stays-at-its-key.conf": "fail",
+    "duplicate-keys-and-object-merging/015-earlier-receiver-value-is-evaluated-once-merged.conf": "pass",
+    "duplicate-keys-and-object-merging/016-null-deeper-in-a-merge-stack-stays-at-its-key.conf": "pass",
     "duplicate-keys-and-object-merging/017-lookup-into-nested-null-merges.conf": "fail",
     "duplicate-keys-and-object-merging/018-object-then-empty-object.conf": "pass",
     "duplicate-keys-and-object-merging/019-duplicate-keys-merge-inside-a-list-element.conf": "pass",
@@ -251,7 +251,7 @@
     "duplicate-keys-and-object-merging/026-missing-key-in-object-that-replaced-a-list.conf": "pass",
     "duplicate-keys-and-object-merging/027-nested-object-then-scalar-inside-merge.conf": "pass",
     "duplicate-keys-and-object-merging/028-null-in-second-object-wins.conf": "pass",
-    "duplicate-keys-and-object-merging/029-substituted-object-hides-earlier-scalar.conf": "fail",
+    "duplicate-keys-and-object-merging/029-substituted-object-hides-earlier-scalar.conf": "pass",
     "duplicate-keys-and-object-merging/030-null-inside-later-object-clears-earlier-one.conf": "pass",
     "duration-format/001-bare-number-is-milliseconds.conf": "pass",
     "duration-format/002-uppercase-unit-stays-a-string.conf": "pass",
@@ -528,7 +528,7 @@
     "self-referential-examples/040-optional-back-to-its-own-object-in-a-concatenation.conf": "pass",
     "self-referential-examples/041-optional-back-to-its-own-object-makes-no-field.conf": "pass",
     "self-referential-examples/042-optional-on-a-cycle-through-another-field.conf": "fail",
-    "self-referential-examples/043-two-optionals-on-one-cycle.conf": "fail",
+    "self-referential-examples/043-two-optionals-on-one-cycle.conf": "pass",
     "self-referential-examples/044-optional-on-a-cycle-makes-no-field.conf": "pass",
     "self-referential-examples/045-optional-in-a-concatenation-on-a-cycle.conf": "pass",
     "self-referential-examples/046-plus-equals-of-an-optional-on-a-cycle.conf": "pass",
@@ -536,7 +536,7 @@
     "self-referential-examples/048-alias-in-a-list-looks-back.conf": "pass",
     "self-referential-examples/049-alias-written-twice-looks-forward.conf": "pass",
     "self-referential-examples/050-optional-path-into-itself-is-nonexistent.conf": "pass",
-    "self-referential-examples/051-hidden-list-concatenation-is-never-evaluated.conf": "fail",
+    "self-referential-examples/051-hidden-list-concatenation-is-never-evaluated.conf": "pass",
     "self-referential-examples/052-hidden-list-concatenation-with-an-undefined-path.conf": "pass",
     "self-referential-examples/053-hidden-list-concatenation-makes-no-cycle.conf": "pass",
     "self-referential-examples/054-look-back-inside-a-list-element.conf": "pass",
@@ -552,7 +552,7 @@
     "self-referential-examples/064-optional-alias-of-a-list-on-a-cycle-is-nonexistent-other-order.conf": "pass",
     "self-referential-examples/065-alias-read-inside-a-concatenation-look-back.conf": "pass",
     "self-referential-examples/066-alias-read-inside-a-concatenation-look-back-other-order.conf": "pass",
-    "self-referential-examples/067-text-concatenation-under-an-object-is-never-evaluated.conf": "fail",
+    "self-referential-examples/067-text-concatenation-under-an-object-is-never-evaluated.conf": "pass",
     "self-referential-examples/068-field-written-twice-seen-again-is-resolved-as-a-field.conf": "pass",
     "self-referential-examples/069-required-undefined-in-a-field-written-twice-seen-again.conf": "pass",
     "self-referential-examples/070-look-back-keeps-text-below-plus-equals-onto-it-fails.conf": "pass",
@@ -585,12 +585,12 @@
     "string-value-concatenation/007-null-becomes-string-in-concatenation.conf": "pass",
     "string-value-concatenation/008-number-kept-as-written-in-concatenation.conf": "pass",
     "string-value-concatenation/009-single-boolean-not-converted-to-string.conf": "pass",
-    "string-value-concatenation/010-object-then-scalar-is-an-error.conf": "fail",
-    "string-value-concatenation/011-array-then-scalar-is-an-error.conf": "fail",
+    "string-value-concatenation/010-object-then-scalar-is-an-error.conf": "pass",
+    "string-value-concatenation/011-array-then-scalar-is-an-error.conf": "pass",
     "string-value-concatenation/012-scalar-then-object-is-an-error.conf": "pass",
-    "string-value-concatenation/014-array-then-unquoted-text-without-space.conf": "fail",
-    "string-value-concatenation/015-object-then-unquoted-text-without-space.conf": "fail",
-    "string-value-concatenation/016-text-between-arrays-is-not-dropped.conf": "fail",
+    "string-value-concatenation/014-array-then-unquoted-text-without-space.conf": "pass",
+    "string-value-concatenation/015-object-then-unquoted-text-without-space.conf": "pass",
+    "string-value-concatenation/016-text-between-arrays-is-not-dropped.conf": "pass",
     "string-value-concatenation/020-64-bit-number-kept-as-written.conf": "pass",
     "string-value-concatenation/021-false-becomes-string-in-concatenation.conf": "pass",
     "string-value-concatenation/022-quoted-and-unquoted-strings-concatenate.conf": "pass",
@@ -656,8 +656,8 @@
     "unchanged-from-json/007-null-value-type.conf": "pass",
     "unchanged-from-json/008-number-format-decimal-and-exponent.conf": "pass",
     "unchanged-from-json/009-leading-zero-run-is-text.conf": "fail",
-    "unchanged-from-json/010-signed-fraction-without-integer-part-is-text.conf": "fail",
-    "unchanged-from-json/011-plus-in-a-signed-fraction-is-illegal.conf": "fail",
+    "unchanged-from-json/010-signed-fraction-without-integer-part-is-text.conf": "pass",
+    "unchanged-from-json/011-plus-in-a-signed-fraction-is-illegal.conf": "pass",
     "unchanged-from-json/012-trailing-dot-run-is-text.conf": "fail",
     "unchanged-from-json/013-trailing-dot-before-exponent-is-text.conf": "fail",
     "unchanged-from-json/014-negative-leading-zeros-are-text.conf": "fail",
@@ -678,7 +678,7 @@
     "unchanged-from-json/029-unicode-escape-with-a-sign-is-invalid.conf": "fail",
     "unchanged-from-json/030-unicode-escape-with-non-ascii-digits-is-invalid.conf": "fail",
     "unchanged-from-json/031-exponent-with-a-plus-sign.conf": "pass",
-    "unchanged-from-json/032-signed-fraction-with-exponent-is-text.conf": "fail",
+    "unchanged-from-json/032-signed-fraction-with-exponent-is-text.conf": "pass",
     "unchanged-from-json/033-leading-zero-and-trailing-dot-are-text.conf": "fail",
     "unchanged-from-json/034-malformed-utf8-in-a-comment-is-invalid/main.conf": "fail",
     "units-format/001-number-value-is-default-unit.conf": "pass",
@@ -721,7 +721,7 @@
     "unquoted-strings/032-nul-byte-forbidden-in-quoted.conf": "pass",
     "unquoted-strings/033-plus-inside-the-leading-number-then-text.conf": "fail",
     "unquoted-strings/034-plus-after-the-leading-number-is-illegal.conf": "pass",
-    "unquoted-strings/035-plus-with-no-number-before-it-is-illegal.conf": "fail",
+    "unquoted-strings/035-plus-with-no-number-before-it-is-illegal.conf": "pass",
     "value-concatenation/001-simple-values-concatenate-to-string.conf": "pass",
     "value-concatenation/004-string-concatenation-allowed-in-field-keys.conf": "pass",
     "whitespace/001-nonbreaking-space-as-whitespace.conf": "pass",
@@ -745,19 +745,19 @@
     "array-and-object-concatenation/020-optional-override-inside-object-concatenation.conf": "rejected",
     "array-and-object-concatenation/021-substitution-over-duplicate-key-inside-object-concatenation.conf": "rejected",
     "array-and-object-concatenation/022-duplicate-key-in-list-element-before-list-substitution.conf": "rejected",
-    "array-and-object-concatenation/023-substituted-object-hides-earlier-scalar-in-concatenation.conf": "{\"a\":{\"q\":2},\"x\":{\"q\":2}}",
-    "concatenation-whitespace-and-substitutions/007-zero-width-space-between-list-substitutions-is-error.conf": "{\"a\":[1,2],\"x\":[1],\"y\":[2]}",
+    "array-and-object-concatenation/023-substituted-object-hides-earlier-scalar-in-concatenation.conf": "{\"a\":{\"p\":1,\"q\":2},\"x\":{\"q\":2}}",
+    "concatenation-whitespace-and-substitutions/007-zero-width-space-between-list-substitutions-is-error.conf": "rejected",
     "concatenation-whitespace-and-substitutions/009-undefined-optional-then-list-is-the-list.conf": "rejected",
     "concatenation-whitespace-and-substitutions/010-undefined-optional-then-object-is-the-object.conf": "rejected",
-    "duplicate-keys-and-object-merging/010-null-in-referenced-key-history-does-not-block-merge.conf": "{\"a\":{\"x\":1},\"r\":{\"x\":1},\"v\":{\"x\":1}}",
-    "duplicate-keys-and-object-merging/011-nested-null-in-referenced-object-does-not-block-merge.conf": "{\"a\":{\"nested\":{\"x\":1}},\"v\":{\"nested\":{\"x\":1}}}",
-    "duplicate-keys-and-object-merging/012-reference-to-merged-field-sees-the-same-value.conf": "{\"a\":{\"nested\":{\"x\":1},\"sibling\":{\"x\":1}},\"o24bbd\":{\"x\":1},\"payload\":{\"x\":1},\"v\":{\"nested\":{\"x\":1},\"sibling\":{\"x\":1}}}",
-    "duplicate-keys-and-object-merging/013-top-level-null-before-object-with-substitution.conf": "{\"a\":{\"x\":1},\"pending\":1,\"v\":{\"x\":1}}",
-    "duplicate-keys-and-object-merging/015-earlier-receiver-value-is-evaluated-once-merged.conf": "{\"a\":{\"y\":1},\"r\":{\"y\":1}}",
-    "duplicate-keys-and-object-merging/016-null-deeper-in-a-merge-stack-stays-at-its-key.conf": "{\"a\":{\"nested\":{\"x\":1},\"y\":2},\"pending\":{\"x\":1},\"pendingTop\":{\"y\":2},\"v\":{\"nested\":{\"x\":1},\"y\":2}}",
+    "duplicate-keys-and-object-merging/010-null-in-referenced-key-history-does-not-block-merge.conf": "{\"a\":{\"helper\":0,\"x\":1},\"r\":{\"x\":1},\"v\":{\"x\":1}}",
+    "duplicate-keys-and-object-merging/011-nested-null-in-referenced-object-does-not-block-merge.conf": "{\"a\":{\"nested\":{\"helper\":0,\"x\":1}},\"v\":{\"nested\":{\"x\":1}}}",
+    "duplicate-keys-and-object-merging/012-reference-to-merged-field-sees-the-same-value.conf": "{\"a\":{\"nested\":{\"helper\":0,\"x\":1},\"sibling\":{\"x\":1}},\"o24bbd\":{\"helper\":0,\"x\":1},\"payload\":{\"x\":1},\"v\":{\"nested\":{\"x\":1},\"sibling\":{\"x\":1}}}",
+    "duplicate-keys-and-object-merging/013-top-level-null-before-object-with-substitution.conf": "{\"a\":{\"helper\":0,\"x\":1},\"pending\":1,\"v\":{\"x\":1}}",
+    "duplicate-keys-and-object-merging/015-earlier-receiver-value-is-evaluated-once-merged.conf": "rejected",
+    "duplicate-keys-and-object-merging/016-null-deeper-in-a-merge-stack-stays-at-its-key.conf": "{\"a\":{\"nested\":{\"helper\":0,\"x\":1},\"y\":2},\"pending\":{\"x\":1},\"pendingTop\":{\"y\":2},\"v\":{\"nested\":{\"x\":1},\"y\":2}}",
     "duplicate-keys-and-object-merging/017-lookup-into-nested-null-merges.conf": "rejected",
     "duplicate-keys-and-object-merging/025-lookup-into-object-that-replaced-a-list.conf": "rejected",
-    "duplicate-keys-and-object-merging/029-substituted-object-hides-earlier-scalar.conf": "{\"a\":{\"q\":2},\"x\":{\"q\":2}}",
+    "duplicate-keys-and-object-merging/029-substituted-object-hides-earlier-scalar.conf": "{\"a\":{\"p\":1,\"q\":2},\"x\":{\"q\":2}}",
     "include-file-formats/006-json-extension-means-json-syntax/main.conf": "{\"a\":\"b\"}",
     "include-file-formats/007-properties-extension-means-properties-syntax/main.conf": "rejected",
     "include-file-formats/023-json-leading-zero-illegal/main.conf": "{\"a\":1}",
@@ -800,36 +800,36 @@
     "self-referential-examples/030-concatenated-object-sees-its-own-field.conf": "rejected",
     "self-referential-examples/032-field-hidden-inside-object-concatenation.conf": "rejected",
     "self-referential-examples/042-optional-on-a-cycle-through-another-field.conf": "rejected",
-    "self-referential-examples/043-two-optionals-on-one-cycle.conf": "{\"a\":{\"t\":1},\"f\":\"x\",\"y\":{\"t\":1}}",
-    "self-referential-examples/051-hidden-list-concatenation-is-never-evaluated.conf": "{\"c\":{\"a\":1},\"x\":\"s\"}",
+    "self-referential-examples/043-two-optionals-on-one-cycle.conf": "rejected",
+    "self-referential-examples/051-hidden-list-concatenation-is-never-evaluated.conf": "rejected",
     "self-referential-examples/055-undefined-optional-under-a-path-still-hides.conf": "rejected",
     "self-referential-examples/056-list-over-scalar-hidden-by-literal-object.conf": "rejected",
     "self-referential-examples/058-object-field-read-inside-a-look-back.conf": "rejected",
-    "self-referential-examples/067-text-concatenation-under-an-object-is-never-evaluated.conf": "{\"a\":{\"helper\":0,\"y\":1},\"r\":{\"y\":1}}",
+    "self-referential-examples/067-text-concatenation-under-an-object-is-never-evaluated.conf": "rejected",
     "self-referential-substitutions/008-object-field-referring-to-its-object-stays-a-cycle.conf": "{\"v\":{\"x\":{}}}",
     "self-referential-substitutions/009-optional-over-a-field-referring-to-its-object.conf": "{\"b\":{},\"n\":{\"a\":{}}}",
-    "string-value-concatenation/010-object-then-scalar-is-an-error.conf": "{\"a\":{\"b\":1}}",
-    "string-value-concatenation/011-array-then-scalar-is-an-error.conf": "{\"a\":[1,2]}",
-    "string-value-concatenation/014-array-then-unquoted-text-without-space.conf": "{\"x\":[1]}",
-    "string-value-concatenation/015-object-then-unquoted-text-without-space.conf": "{\"x\":{\"a\":1}}",
-    "string-value-concatenation/016-text-between-arrays-is-not-dropped.conf": "{\"x\":[1,2]}",
+    "string-value-concatenation/010-object-then-scalar-is-an-error.conf": "rejected",
+    "string-value-concatenation/011-array-then-scalar-is-an-error.conf": "rejected",
+    "string-value-concatenation/014-array-then-unquoted-text-without-space.conf": "rejected",
+    "string-value-concatenation/015-object-then-unquoted-text-without-space.conf": "rejected",
+    "string-value-concatenation/016-text-between-arrays-is-not-dropped.conf": "rejected",
     "substitution-fallback-to-environment/009-self-reference-reads-env.conf": "rejected",
     "substitution-fallback-to-environment/010-optional-self-reference-reads-env.conf": "{}",
     "substitutions/043-undefined-optional-before-a-leading-zero.conf": "{\"a\":1}",
     "unchanged-from-json/009-leading-zero-run-is-text.conf": "{\"a\":1}",
-    "unchanged-from-json/010-signed-fraction-without-integer-part-is-text.conf": "{\"a\":-0.33}",
-    "unchanged-from-json/011-plus-in-a-signed-fraction-is-illegal.conf": "{\"a\":-3.3}",
+    "unchanged-from-json/010-signed-fraction-without-integer-part-is-text.conf": "{\"a\":\"-.33\"}",
+    "unchanged-from-json/011-plus-in-a-signed-fraction-is-illegal.conf": "rejected",
     "unchanged-from-json/012-trailing-dot-run-is-text.conf": "{\"a\":1}",
     "unchanged-from-json/013-trailing-dot-before-exponent-is-text.conf": "{\"a\":-1000}",
     "unchanged-from-json/014-negative-leading-zeros-are-text.conf": "{\"a\":-33}",
     "unchanged-from-json/028-integer-beyond-64-bits-is-a-number.conf": "{\"a\":\"9223372036854775808\",\"b\":\"-9223372036854775809\",\"c\":\"123456789012345678901234567890\"}",
     "unchanged-from-json/029-unicode-escape-with-a-sign-is-invalid.conf": "{\"a\":\"A\"}",
     "unchanged-from-json/030-unicode-escape-with-non-ascii-digits-is-invalid.conf": "{\"a\":\"A\"}",
-    "unchanged-from-json/032-signed-fraction-with-exponent-is-text.conf": "{\"a\":-3.3}",
+    "unchanged-from-json/032-signed-fraction-with-exponent-is-text.conf": "{\"a\":\"-.33e1\"}",
     "unchanged-from-json/033-leading-zero-and-trailing-dot-are-text.conf": "{\"a\":8080,\"b\":1.5,\"c\":0}",
     "unchanged-from-json/034-malformed-utf8-in-a-comment-is-invalid/main.conf": "{\"a\":1}",
     "unquoted-strings/033-plus-inside-the-leading-number-then-text.conf": "rejected",
-    "unquoted-strings/035-plus-with-no-number-before-it-is-illegal.conf": "{\"a\":\"-.33e+1x\"}"
+    "unquoted-strings/035-plus-with-no-number-before-it-is-illegal.conf": "rejected"
   },
   "failures": [
     {
@@ -921,37 +921,6 @@
       "java": "unsupported"
     },
     {
-      "case": "array-and-object-concatenation/023-substituted-object-hides-earlier-scalar-in-concatenation.conf",
-      "spec": "HOCON.md#array-and-object-concatenation",
-      "rule": "${x} is x's object {q:2}; the 5 it overrode is x's history, not its value, so { p = 1 } ${x} merges into {p:1, q:2}. The rule of duplicate-keys-and-object-merging/029 reached through concatenation instead of a duplicate key; typesafe/config 1.4.9 lets the 5 cut the merge and keeps only {q:2}",
-      "expected": {
-        "x": {
-          "q": 2
-        },
-        "a": {
-          "p": 1,
-          "q": 2
-        }
-      },
-      "got": {
-        "a": {
-          "q": 2
-        },
-        "x": {
-          "q": 2
-        }
-      },
-      "java": "diverges"
-    },
-    {
-      "case": "concatenation-whitespace-and-substitutions/007-zero-width-space-between-list-substitutions-is-error.conf",
-      "spec": "HOCON.md#note-concatenation-with-whitespace-and-substitutions",
-      "rule": "U+200B is format (Cf), not a space separator, so it is text, and text between two list substitutions is invalid. typesafe/config drops it and concatenates the lists; lightbend/config#862 rejects it",
-      "expected": "rejected",
-      "got": "{\"a\":[1,2],\"x\":[1],\"y\":[2]}",
-      "java": "lenient"
-    },
-    {
       "case": "concatenation-whitespace-and-substitutions/009-undefined-optional-then-list-is-the-list.conf",
       "spec": "HOCON.md#note-concatenation-with-whitespace-and-substitutions",
       "rule": "the mirror of 008: an undefined optional substitution before an array becomes an empty array too. typesafe/config keeps the whitespace before the list as text and rejects it, while accepting 008 (noted on lightbend/config#862)",
@@ -980,202 +949,6 @@
       },
       "got": "rejected (exit 1)",
       "java": "unsupported"
-    },
-    {
-      "case": "duplicate-keys-and-object-merging/010-null-in-referenced-key-history-does-not-block-merge.conf",
-      "spec": "HOCON.md#duplicate-keys-and-object-merging",
-      "rule": "the null at r only stops merging at r; ${r} is the object {x:1}, and a later object merges with the earlier a, so helper stays. typesafe/config carries r's null through the substitution and drops helper (lightbend/config#864)",
-      "expected": {
-        "v": {
-          "x": 1
-        },
-        "r": {
-          "x": 1
-        },
-        "a": {
-          "helper": 0,
-          "x": 1
-        }
-      },
-      "got": {
-        "a": {
-          "x": 1
-        },
-        "r": {
-          "x": 1
-        },
-        "v": {
-          "x": 1
-        }
-      },
-      "java": "diverges"
-    },
-    {
-      "case": "duplicate-keys-and-object-merging/011-nested-null-in-referenced-object-does-not-block-merge.conf",
-      "spec": "HOCON.md#duplicate-keys-and-object-merging",
-      "rule": "the same rule one level down: the null in v.nested's history belongs to v.nested, so a.nested still merges with the substituted {x:1} (lightbend/config#864)",
-      "expected": {
-        "v": {
-          "nested": {
-            "x": 1
-          }
-        },
-        "a": {
-          "nested": {
-            "helper": 0,
-            "x": 1
-          }
-        }
-      },
-      "got": {
-        "a": {
-          "nested": {
-            "x": 1
-          }
-        },
-        "v": {
-          "nested": {
-            "x": 1
-          }
-        }
-      },
-      "java": "diverges"
-    },
-    {
-      "case": "duplicate-keys-and-object-merging/012-reference-to-merged-field-sees-the-same-value.conf",
-      "spec": "HOCON.md#duplicate-keys-and-object-merging",
-      "rule": "a substitution sees the resolved value of the field it names, so o24bbd equals a.nested, which keeps helper. The key name is chosen to sort before a in typesafe/config's root HashMap, the order in which the first version of lightbend/config#864 answered differently for the two",
-      "expected": {
-        "v": {
-          "nested": {
-            "x": 1
-          },
-          "sibling": {
-            "x": 1
-          }
-        },
-        "payload": {
-          "x": 1
-        },
-        "a": {
-          "nested": {
-            "helper": 0,
-            "x": 1
-          },
-          "sibling": {
-            "x": 1
-          }
-        },
-        "o24bbd": {
-          "helper": 0,
-          "x": 1
-        }
-      },
-      "got": {
-        "a": {
-          "nested": {
-            "x": 1
-          },
-          "sibling": {
-            "x": 1
-          }
-        },
-        "o24bbd": {
-          "x": 1
-        },
-        "payload": {
-          "x": 1
-        },
-        "v": {
-          "nested": {
-            "x": 1
-          },
-          "sibling": {
-            "x": 1
-          }
-        }
-      },
-      "java": "diverges"
-    },
-    {
-      "case": "duplicate-keys-and-object-merging/013-top-level-null-before-object-with-substitution.conf",
-      "spec": "HOCON.md#duplicate-keys-and-object-merging",
-      "rule": "the null belongs to v's history even when v's object is still unresolved, so a merges and keeps helper (lightbend/config#864)",
-      "expected": {
-        "v": {
-          "x": 1
-        },
-        "pending": 1,
-        "a": {
-          "helper": 0,
-          "x": 1
-        }
-      },
-      "got": {
-        "a": {
-          "x": 1
-        },
-        "pending": 1,
-        "v": {
-          "x": 1
-        }
-      },
-      "java": "diverges"
-    },
-    {
-      "case": "duplicate-keys-and-object-merging/015-earlier-receiver-value-is-evaluated-once-merged.conf",
-      "spec": "HOCON.md#duplicate-keys-and-object-merging",
-      "rule": "${r} is an object, so it merges with the earlier a and the ${missing} inside it is evaluated: an error. typesafe/config 1.4.5 agreed; 1.4.9 drops the earlier a and yields {y:1}, and lightbend/config#864 restores the error",
-      "expected": "rejected",
-      "got": "{\"a\":{\"y\":1},\"r\":{\"y\":1}}",
-      "java": "lenient"
-    },
-    {
-      "case": "duplicate-keys-and-object-merging/016-null-deeper-in-a-merge-stack-stays-at-its-key.conf",
-      "spec": "HOCON.md#duplicate-keys-and-object-merging",
-      "rule": "v's value is a merge whose top is an object and whose null sits further down, under nested; that null is still v.nested's merge instruction, so a.nested keeps helper (lightbend/config#864 review, round 3)",
-      "expected": {
-        "v": {
-          "nested": {
-            "x": 1
-          },
-          "y": 2
-        },
-        "a": {
-          "nested": {
-            "helper": 0,
-            "x": 1
-          },
-          "y": 2
-        },
-        "pending": {
-          "x": 1
-        },
-        "pendingTop": {
-          "y": 2
-        }
-      },
-      "got": {
-        "a": {
-          "nested": {
-            "x": 1
-          },
-          "y": 2
-        },
-        "pending": {
-          "x": 1
-        },
-        "pendingTop": {
-          "y": 2
-        },
-        "v": {
-          "nested": {
-            "x": 1
-          },
-          "y": 2
-        }
-      },
-      "java": "diverges"
     },
     {
       "case": "duplicate-keys-and-object-merging/017-lookup-into-nested-null-merges.conf",
@@ -1212,29 +985,6 @@
       },
       "got": "rejected (exit 1)",
       "java": "unsupported"
-    },
-    {
-      "case": "duplicate-keys-and-object-merging/029-substituted-object-hides-earlier-scalar.conf",
-      "spec": "HOCON.md#duplicate-keys-and-object-merging",
-      "rule": "${x} is x's merged object {q:2}; the 5 below it is x's history, not a's, so a's two objects merge into {p:1, q:2}. The same rule as 010–017 with a scalar instead of null; typesafe/config 1.4.9 lets the 5 cut a's merge",
-      "expected": {
-        "x": {
-          "q": 2
-        },
-        "a": {
-          "p": 1,
-          "q": 2
-        }
-      },
-      "got": {
-        "a": {
-          "q": 2
-        },
-        "x": {
-          "q": 2
-        }
-      },
-      "java": "diverges"
     },
     {
       "case": "include-file-formats/006-json-extension-means-json-syntax/main.conf",
@@ -1960,38 +1710,6 @@
       "java": "unsupported"
     },
     {
-      "case": "self-referential-examples/043-two-optionals-on-one-cycle.conf",
-      "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "Resolving f first, a's ${?f} closes the cycle and is missing, so a is {t: 1} and f is a.t then x, \"1x\". Resolving a first, f's ${?a.t} closes it, f is \"x\", and a is the object {t: 1} followed by the text \"x\", an error (L373-374, L384-385). The order is undefined, so either result or an error is allowed (L866-881). typesafe/config 1.4.9 gives f = \"x\", a = {t: 1}: it takes a first, then silently drops the text next to the object — the same leniency as string-value-concatenation/010 and 015; lightbend/config#862 (on main) makes that a WrongType, which is the rejected outcome already in also_valid. In 044, the same cycle without the x, it gives f = 1",
-      "expected": {
-        "f": "1x",
-        "a": {
-          "t": 1
-        },
-        "y": {
-          "t": 1
-        }
-      },
-      "got": {
-        "a": {
-          "t": 1
-        },
-        "f": "x",
-        "y": {
-          "t": 1
-        }
-      },
-      "java": "diverges"
-    },
-    {
-      "case": "self-referential-examples/051-hidden-list-concatenation-is-never-evaluated.conf",
-      "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "${x} is what it resolves to (L387), so [1] ${x} with text in x mixes a list with text, an error (L384-385), and the object after it does not make it a value: only \"a non-object value\" hides a substitution unevaluated (L778), as in c = [1] ${x}, c = 5. typesafe/config 1.4.9 drops the text next to the list without a word",
-      "expected": "rejected",
-      "got": "{\"c\":{\"a\":1},\"x\":\"s\"}",
-      "java": "lenient"
-    },
-    {
       "case": "self-referential-examples/055-undefined-optional-under-a-path-still-hides.conf",
       "spec": "HOCON.md#examples-of-self-referential-substitutions",
       "rule": "unlike 022, the undefined optional sits one level down: it leaves out only bar, while the path w.bar still makes w an object, and that object hides the list, so ${does-not-exist} is never evaluated. typesafe/config evaluates a list hidden by an object that holds a substitution (lightbend/config#865)",
@@ -2029,14 +1747,6 @@
       "java": "unsupported"
     },
     {
-      "case": "self-referential-examples/067-text-concatenation-under-an-object-is-never-evaluated.conf",
-      "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "${r} is an object, which is invalid in a concatenation with text (L373-374); the object over it does not hide it unevaluated, only \"a non-object value\" does (L778). typesafe/config 1.4.9 drops the text and merges r into a",
-      "expected": "rejected",
-      "got": "{\"a\":{\"helper\":0,\"y\":1},\"r\":{\"y\":1}}",
-      "java": "lenient"
-    },
-    {
       "case": "self-referential-substitutions/008-object-field-referring-to-its-object-stays-a-cycle.conf",
       "spec": "HOCON.md#self-referential-substitutions",
       "rule": "${?r} is undefined, so the previous value of v.x remains, ${v}: a field referring to the object it is in, the a : { b : ${a} } the spec names an unbreakable cycle. typesafe/config sets the field aside and reads v as {}",
@@ -2050,46 +1760,6 @@
       "rule": "n.a's ${?b} leads back to n.a through b = ${n.a}, so it is nonexistent (L716), and what is left of n.a is ${n}, a field referring to the object it is in: a cycle no look-back breaks (L688-691, as in 008). typesafe/config gives {} for both",
       "expected": "rejected",
       "got": "{\"b\":{},\"n\":{\"a\":{}}}",
-      "java": "lenient"
-    },
-    {
-      "case": "string-value-concatenation/010-object-then-scalar-is-an-error.conf",
-      "spec": "HOCON.md#string-value-concatenation",
-      "rule": "it is invalid for arrays or objects to appear in a string value concatenation; typesafe/config accepts this one silently and discards the trailing x, losing data with no diagnostic, while erroring on the same pair in the other order",
-      "expected": "rejected",
-      "got": "{\"a\":{\"b\":1}}",
-      "java": "lenient"
-    },
-    {
-      "case": "string-value-concatenation/011-array-then-scalar-is-an-error.conf",
-      "spec": "HOCON.md#string-value-concatenation",
-      "rule": "the same rule for arrays; typesafe/config again accepts and discards the trailing x, where it errors when the scalar comes first",
-      "expected": "rejected",
-      "got": "{\"a\":[1,2]}",
-      "java": "lenient"
-    },
-    {
-      "case": "string-value-concatenation/014-array-then-unquoted-text-without-space.conf",
-      "spec": "HOCON.md#string-value-concatenation",
-      "rule": "an array may not appear in a string value concatenation, with or without whitespace between them; typesafe/config silently drops suffix (lightbend/config#862)",
-      "expected": "rejected",
-      "got": "{\"x\":[1]}",
-      "java": "lenient"
-    },
-    {
-      "case": "string-value-concatenation/015-object-then-unquoted-text-without-space.conf",
-      "spec": "HOCON.md#string-value-concatenation",
-      "rule": "the same rule for an object followed directly by text; typesafe/config silently drops suffix (lightbend/config#862)",
-      "expected": "rejected",
-      "got": "{\"x\":{\"a\":1}}",
-      "java": "lenient"
-    },
-    {
-      "case": "string-value-concatenation/016-text-between-arrays-is-not-dropped.conf",
-      "spec": "HOCON.md#string-value-concatenation",
-      "rule": "text between two arrays makes a concatenation of array, string and array, which is invalid; typesafe/config drops the text and concatenates the arrays (lightbend/config#862)",
-      "expected": "rejected",
-      "got": "{\"x\":[1,2]}",
       "java": "lenient"
     },
     {
@@ -2135,26 +1805,6 @@
         "a": 1
       },
       "java": "diverges"
-    },
-    {
-      "case": "unchanged-from-json/010-signed-fraction-without-integer-part-is-text.conf",
-      "spec": "HOCON.md#unchanged-from-json",
-      "rule": "allowed number formats match JSON, and JSON requires a digit before the decimal point, so -.33 is no number; it holds no forbidden character and its initial characters parse as no number, so it is the unquoted string \"-.33\", as .33 is (unquoted-strings/018). typesafe/config releases up to 1.4.9 parse it as -0.33; upstream main since lightbend/config#861 (unreleased) reads the string",
-      "expected": {
-        "a": "-.33"
-      },
-      "got": {
-        "a": -0.33
-      },
-      "java": "diverges"
-    },
-    {
-      "case": "unchanged-from-json/011-plus-in-a-signed-fraction-is-illegal.conf",
-      "spec": "HOCON.md#unchanged-from-json",
-      "rule": "-.33e+1 has no integer part, so it is no JSON number, and as text it would hold a +, a forbidden character outside the exponent of a number; without the + it is text (032). typesafe/config releases up to 1.4.9 parse it as -3.3; upstream main since lightbend/config#861 (unreleased) rejects it, on the reserved +",
-      "expected": "rejected",
-      "got": "{\"a\":-3.3}",
-      "java": "lenient"
     },
     {
       "case": "unchanged-from-json/012-trailing-dot-run-is-text.conf",
@@ -2225,18 +1875,6 @@
       "java": "lenient"
     },
     {
-      "case": "unchanged-from-json/032-signed-fraction-with-exponent-is-text.conf",
-      "spec": "HOCON.md#unchanged-from-json",
-      "rule": "the same as 010 with an exponent: -.33e1 has no integer part and is no JSON number, and it holds no forbidden character, so it is the string \"-.33e1\"; with a + in the exponent it is an error (011). typesafe/config releases up to 1.4.9 parse it as -3.3; upstream main since lightbend/config#861 (unreleased) reads the string",
-      "expected": {
-        "a": "-.33e1"
-      },
-      "got": {
-        "a": -3.3
-      },
-      "java": "diverges"
-    },
-    {
       "case": "unchanged-from-json/033-leading-zero-and-trailing-dot-are-text.conf",
       "spec": "HOCON.md#unchanged-from-json",
       "rule": "number formats are JSON's, where 08080, 01.5 and 0. are no numbers: JSON reads 0, then the rest is text after it, so all three are the strings as written, as 01 is (009). typesafe/config reads 8080, 1.5 and 0; pyhocon 8080 and 1.5",
@@ -2271,14 +1909,6 @@
       },
       "got": "rejected (exit 1)",
       "java": "unsupported"
-    },
-    {
-      "case": "unquoted-strings/035-plus-with-no-number-before-it-is-illegal.conf",
-      "spec": "HOCON.md#unquoted-strings",
-      "rule": "-. begins no JSON number, so -.33e+1x is text from its first character, and its + is a forbidden character there: an error, as -.33e+1 is (unchanged-from-json/011). typesafe/config releases up to 1.4.9 read the string; upstream main since lightbend/config#861 (unreleased) rejects it",
-      "expected": "rejected",
-      "got": "{\"a\":\"-.33e+1x\"}",
-      "java": "lenient"
     }
   ]
 }
