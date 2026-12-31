@@ -7,6 +7,13 @@ on:
   # release.yml runs it first, and publishes the wheels it built and tested.
   workflow_call:
 
+# A new push to a pull request cancels the run of the one before. Any other run
+# has a group of its own. The name is written out: called by a release,
+# `github.workflow` is the release's for every workflow it calls.
+concurrency:
+  group: python-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   # Every wheel, cross-compiled on one machine, as a release would build them.
   wheels:
@@ -33,18 +40,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest]
         python: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
         include:
           - { os: ubuntu-latest, wheel: "*manylinux*x86_64.whl" }
           - { os: ubuntu-24.04-arm, wheel: "*manylinux*aarch64.whl" }
-          - { os: macos-latest, wheel: "*macosx*arm64.whl" }
-          - { os: macos-15-intel, wheel: "*macosx*x86_64.whl" }
           - { os: windows-latest, wheel: "*win_amd64.whl" }
           # Free-threaded: no GIL to hide a race between threads on one
           # document. PyPy: ctypes, no CPython C API, so the same wheel works.
           - { os: ubuntu-latest, python: "3.14t", wheel: "*manylinux*x86_64.whl" }
           - { os: ubuntu-latest, python: "pypy3.11", wheel: "*manylinux*x86_64.whl" }
+          # Every Python in one job: a macOS runner is waited for far longer
+          # than the tests take, up to an hour, so one each and not six.
+          - { os: macos-latest, python: "3.10 3.11 3.12 3.13 3.14 3.15", wheel: "*macosx*arm64.whl" }
+          - { os: macos-15-intel, python: "3.10 3.11 3.12 3.13 3.14 3.15", wheel: "*macosx*x86_64.whl" }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -59,7 +68,15 @@ jobs:
         with:
           name: wheels
           path: wheels
-      - run: sh tools/test-wheel.sh ${{ matrix.python }} wheels/${{ matrix.wheel }}
+      # One Python that fails does not keep the ones after it from running.
+      - run: |
+          failed=
+          for python in ${{ matrix.python }}; do
+            echo "::group::Python $python"
+            sh tools/test-wheel.sh "$python" wheels/${{ matrix.wheel }} || failed="$failed $python"
+            echo "::endgroup::"
+          done
+          [ -z "$failed" ] || { echo "::error::failed on Python$failed"; exit 1; }
 
   # The musllinux wheels the same way, in Alpine 3.19: musl 1.2.4, older than
   # the 1.2.5 that brought statx, which libhocon must not need from libc.
