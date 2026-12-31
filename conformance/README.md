@@ -333,7 +333,7 @@ Drop your own result into `reports/` and the local report picks it up.
 | py.hocon <sub>hocon-parser 1.14.2 (Python)</sub> ¹ | 79.3% (466/588) | 79.6% (468/588) | — |
 | pyhocon <sub>pyhocon 0.3.63</sub> ¹ | 64.5% (379/588) | 60.2% (354/588) | — |
 | rs.hocon <sub>hocon-parser 1.14.2 (Rust)</sub> ¹ | 78.7% (463/588) | 78.9% (464/588) | — |
-| zig-hocon <sub>zig-hocon code@28cb516</sub> | 100% (589/589) | 84.7% (499/589) | — |
+| zig-hocon <sub>zig-hocon code@c828965</sub> | 100% (589/589) | 84.7% (499/589) | — |
 
 ¹ Measured on an older version of the suite, with 588 cases (it has 589 now), and scored out of the cases it had then.
 

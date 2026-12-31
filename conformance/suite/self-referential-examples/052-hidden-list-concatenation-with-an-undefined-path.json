@@ -1,10 +1,10 @@
 {
   "spec": "HOCON.md#examples-of-self-referential-substitutions",
   "rule": [
-    "examples-of-self-referential-substitutions.8",
-    "array-and-object-concatenation.1"
+    "substitutions.14",
+    "examples-of-self-referential-substitutions.8"
   ],
-  "why": "${nope} is required and is nowhere, an error whether it stands alone under the object or next to a list: an object does not hide a substitution unevaluated, only \"a non-object value\" does (L778)",
+  "why": "${nope}, without the ?, is undefined, which is an error (L625-628). The object on the next line overrides the list, it is not concatenated with it, and it does not hide ${nope} unevaluated: only \"a non-object value\" does (L778-779). With ${?nope} the file is fine and wrapper is {a: 1}",
   "error": "UnresolvedSubstitution",
   "resolve": true
 }
