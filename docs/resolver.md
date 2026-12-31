@@ -86,7 +86,7 @@ flowchart TD
 
 - A `Field` on the `fields` stack says what a path that reaches the field meanwhile finds: the layers below it, or the merged object (`seen`, view 5).
 - `mergeable`: an object on top merges with what is below only when that is an object or looks back. A concatenation with a list or text in it never gives one, but it is what its refs resolve to (L387) and only a non-object value hides it unevaluated (L778), so under an object it is resolved for the error it may be (`underObject`), and what was resolved on the way is taken back (`trail`): `[1] ${x}` with text in x is an error, `f = x${?a}`, `f = { z = 3 }`, `a = ${?f}` keeps a.
-- `vanished` remembers a field that resolved to nothing, and whether a cycle made it so: resolved again later, with the cycle over, it would find something, and the result would depend on which field went first.
+- `vanished` remembers a field that resolved to nothing, and, where a cycle made it so, the place the cycle closed at: nothing while that place is being resolved, which keeps a chain of optionals linear, and resolved again after it. `b = x${?d}`, `d = ${?b}` is `x` and `x`, as in lightbend/config, whichever line comes first.
 
 ## 4 · resolveRef: one ${…}
 
@@ -124,7 +124,7 @@ flowchart TD
 
 - `absent` means "not in the document", and only that goes on to the environment. `gone` means an optional on a cycle: the field is in the document, so no variable is read.
 - A self-reference with nothing below it is `absent`, so it reads the variable of its own name (L767). An anchored path never does. A self-look (`looked_back` on top or a `+=`) does not try the original path in the document (include substitution/025, 027, 028; lightbend/config — L1047-1050 still says try both paths); an optional that vanished without a cycle still does (009, 011, 014).
-- **Rule R** (`closed`): an optional that closes a cycle is nonexistent (L714-716), memoized per substitution instance (L884-888). `closed` is consumed there so an outer optional that found a value keeps it: only one link of the cycle is missing. A required ref that still closes the cycle after that is an error; an outer optional must not swallow it into a second missing link (074). The order two fields resolve in is undefined, so either order's result or an error is allowed (L866-881). zig-hocon resolves fields in document order: `f = ${?a.t}x` before `a = ${?y}${?f}` gives `f = "1x"` (043); the other way round is an error. `b = [${?a}]`, `a = [${?b}]` is `a = []`, `b = [[]]` or the mirror, not both lists empty (057).
+- **Rule R** (`closed`): an optional that closes a cycle is nonexistent (L714-716) while the cycle is open. `closed` is consumed there so an outer optional that found a value keeps it: only one link of the cycle is missing. A required ref that still closes the cycle after that is an error; an outer optional must not swallow it into a second missing link (074). The order two fields resolve in is undefined, so either order's result or an error is allowed (L866-881). zig-hocon resolves fields in document order: `f = ${?a.t}x` before `a = ${?y}${?f}` gives `f = "1x"` (043); the other way round is an error. `b = [${?a}]`, `a = [${?b}]` is `a = []`, `b = [[]]` or the mirror, not both lists empty (057).
 
 ## 5 · lookup, seen and resolveTarget: a path and the cycles on it
 

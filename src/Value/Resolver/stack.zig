@@ -61,11 +61,24 @@ pub fn resolveField(state: *Resolver, place: *Value) Error!?Value {
         try state.store(place, val);
         return val;
     }
-    if (state.vanished.get(place)) |by_cycle| {
-        if (by_cycle) state.cycles += 1;
-        return null;
+    if (state.vanished.get(place)) |closed_at| {
+        const at = closed_at orelse return null;
+        if (state.visitingAt(at)) |i| {
+            state.cycleAt(i);
+            return null;
+        }
+        _ = state.vanished.remove(place);
     }
-    const cycles = state.cycles;
+    const outer = state.lowest;
+    state.lowest = null;
+    defer {
+        // One that closed below here, or here, is over, and its place in
+        // `visiting` is another's next.
+        if (state.lowest) |i| if (i + 1 >= state.visiting.items.len) {
+            state.lowest = null;
+        };
+        if (outer) |o| state.lowest = @min(o, state.lowest orelse o);
+    }
     // A field written once is a stack of one.
     const one = [_]Value{place.*};
     const val = switch (place.*) {
@@ -73,7 +86,9 @@ pub fn resolveField(state: *Resolver, place: *Value) Error!?Value {
         .ref, .pending => try state.resolveStack(place, &one),
         else => try state.resolveValue(place.*),
     } orelse {
-        try state.vanished.put(gpa, place, state.cycles > cycles);
+        // By a cycle: until the place it closed at has its value.
+        const last = state.visiting.items.len - 1;
+        try state.vanished.put(gpa, place, if (state.lowest) |i| state.visiting.items[@min(i, last)] else null);
         return null;
     };
     // Walked again inside a look-back meanwhile: that is its value.
@@ -344,8 +359,8 @@ noinline fn underObject(state: *Resolver, place: *Value, below: []const Value) E
     const kept = try state.kept.clone(gpa);
     const walked = try state.walked.clone(gpa);
     const vanished = try state.vanished.clone(gpa);
-    const nonexistent = try state.nonexistent.clone(gpa);
     const cycles = state.cycles;
+    const lowest = state.lowest;
     const closed = state.closed;
     state.checking += 1;
     defer {
@@ -362,11 +377,10 @@ noinline fn underObject(state: *Resolver, place: *Value, below: []const Value) E
         state.walked = walked;
         state.vanished.deinit(gpa);
         state.vanished = vanished;
-        state.nonexistent.deinit(gpa);
-        state.nonexistent = nonexistent;
     }
     const val = try state.resolveStack(place, below);
     state.cycles = cycles;
+    state.lowest = lowest;
     state.closed = closed;
     // `.keep`: whether it is an error is known later, so it stays below.
     if (val) |x| if (waits(x)) return x;
@@ -419,7 +433,7 @@ pub fn seen(state: *Resolver, place: *Value, ref: Ref, whole: bool) Error!?*Valu
                 // `c = [[1], 2]`, as for `.busy`.
                 if (ref.flags.optional) {
                     if (lookingBack(state, i)) {
-                        state.cycles += 1;
+                        state.cycleAt(state.visitingAt(place) orelse 0);
                     } else if (state.visitingAt(place)) |at| state.closeAt(at);
                     return null;
                 }
@@ -434,7 +448,7 @@ pub fn seen(state: *Resolver, place: *Value, ref: Ref, whole: bool) Error!?*Valu
                 // that is looking back at these layers is not on this cycle:
                 // `a = [{ b += 1 }]`, `a += 3` keeps the list.
                 if (ref.flags.optional) {
-                    state.cycles += 1;
+                    state.cycleAt(at);
                     return null;
                 }
                 state.markBreaking(at);
@@ -465,7 +479,7 @@ pub fn seen(state: *Resolver, place: *Value, ref: Ref, whole: bool) Error!?*Valu
                     // Inside the field's own look-back, a layer above this one
                     // busy, it is that look-back's business, not a way back
                     // round to it: `x = … { n += 1 } …`, `x = ${?x.q} {}`.
-                    if (lookingBack(state, i)) state.cycles += 1 else state.closeAt(at);
+                    if (lookingBack(state, i)) state.cycleAt(at) else state.closeAt(at);
                 }
                 const below = field.below;
                 // An object that hides the layers under it: the path goes
@@ -785,6 +799,25 @@ test "resolve.a concatenation under an object is still an error" {
         .ok("x = s\nc = [1] ${x}\nc = 5", "{\"x\":\"s\",\"c\":5}"),
         .ok("f = x${?a}\nf = { z = 3 }\na = ${?f}", "{\"f\":{\"z\":3},\"a\":{\"z\":3}}"),
         .ok("a = ${?f}\nf = x${?a}\nf = { z = 3 }", "{\"a\":{\"z\":3},\"f\":{\"z\":3}}"),
+    });
+}
+// java ✓ · pyhocon — · spec ✓ — an optional on a cycle is nonexistent while the
+// cycle is open; a field that had nothing else is resolved again after it, and
+// finds the value, in either order of the lines. The last row's fields each
+// lead to the next twice: resolved once each while the cycle is open.
+test "resolve.a field an open cycle left without a value gets it after" {
+    try expectAllResolved(&.{
+        .ok("b = x${?d}\nd = ${?b}", "{\"b\":\"x\",\"d\":\"x\"}"),
+        .ok("d = ${?b}\nb = x${?d}", "{\"d\":\"x\",\"b\":\"x\"}"),
+        .ok("b = ${?d} { y = 1 }\nd = ${?b}", "{\"b\":{\"y\":1},\"d\":{\"y\":1}}"),
+        .ok("r { b = x${?r.d}, d = ${?r.b} }", "{\"r\":{\"b\":\"x\",\"d\":\"x\"}}"),
+        .ok("x = ${?z}a\ny = ${?x}\nz = ${?y}", "{\"x\":\"a\",\"y\":\"a\",\"z\":\"a\"}"),
+        .ok("a = ${?b}\nb = ${?a}", "{}"),
+        .ok(comptime chain: {
+            var src: [:0]const u8 = "a40 = ${?a0}";
+            for (0..40) |i| src = src ++ std.fmt.comptimePrint("\na{d} = ${{?a{d}}}${{?a{d}}}", .{ i, i + 1, i + 1 });
+            break :chain src;
+        }, "{}"),
     });
 }
 // java ✓ · spec ✓ — an object with an
