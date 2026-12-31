@@ -36,8 +36,6 @@ import os
 import sys
 import urllib.parse
 
-MAX_LISTED = 50
-
 
 def die(message):
     print("gate: " + message, file=sys.stderr)
@@ -105,6 +103,9 @@ def code(text):
 
 
 def markdown(report, ok, reasons, baseline=None, min_percent=None, preview=None):
+    # Every failing case is listed: without a baseline the list is all that says
+    # which one is new. A parser that fails the whole suite in both modes stays
+    # under the 1 MiB GitHub shows of a step's summary.
     out = []
     title = "HOCON conformance: {} ({}), {} mode".format(report["implementation"], report["version"], mode_of(report))
     out.append("### {} {}".format("✅" if ok else "❌", title))
@@ -135,12 +136,10 @@ def markdown(report, ok, reasons, baseline=None, min_percent=None, preview=None)
         if regressions:
             out.append("#### {} regression{}".format(len(regressions), "" if len(regressions) == 1 else "s"))
             out.append("")
-            for case in regressions[:MAX_LISTED]:
+            for case in regressions:
                 f = failures.get(case, {})
                 out.append("- {} — {}  ".format(code(case), f.get("rule") or ""))
                 out.append("  expected {}, got {}".format(code(short(f.get("expected"))), code(short(f.get("got")))))
-            if len(regressions) > MAX_LISTED:
-                out.append("- … and {} more, in the report".format(len(regressions) - MAX_LISTED))
             out.append("")
         if improvements:
             out.append("{} case{} that fail{} in the baseline pass{} now: update the baseline to keep {}.".format(
@@ -169,11 +168,9 @@ def markdown(report, ok, reasons, baseline=None, min_percent=None, preview=None)
     if failing:
         out.append("<details><summary>{} failing case{}</summary>".format(len(failing), "" if len(failing) == 1 else "s"))
         out.append("")
-        for f in failing[:MAX_LISTED]:
+        for f in failing:
             out.append("- {} — {}  ".format(code(f["case"]), f.get("rule") or ""))
             out.append("  expected {}, got {}".format(code(short(f.get("expected"))), code(short(f.get("got")))))
-        if len(failing) > MAX_LISTED:
-            out.append("- … and {} more, in the report".format(len(failing) - MAX_LISTED))
         out.append("")
         out.append("</details>")
         out.append("")

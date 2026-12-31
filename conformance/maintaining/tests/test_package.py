@@ -164,6 +164,13 @@ class Gate(unittest.TestCase):
         self.assertEqual(out["percent"], "75.0")
         self.assertIn("below the 75.1 % required", summary)
 
+    def test_the_summary_lists_every_failing_case(self):
+        failed = ["case-{:03}.conf".format(i) for i in range(120)]
+        _, _, summary, _ = self.gate(report_of(["a"], failed), "--min-percent", "0")
+        self.assertEqual([c for c in failed if c not in summary], [])
+        _, _, summary, _ = self.gate(report_of(["a"], failed), baseline=report_of(["a"] + failed, []))
+        self.assertEqual([c for c in failed if summary.count("`{}`".format(c)) != 2], [])
+
     def test_a_regression_fails_and_is_annotated(self):
         status, out, summary, log = self.gate(report_of(["a"], ["b"]), baseline=report_of(["a", "b"], []))
         self.assertEqual(status, 1)
