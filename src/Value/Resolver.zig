@@ -35,13 +35,6 @@ const n = @import("build.zig").n;
 
 const Resolver = @This();
 
-// A `${?…}` as written: its path, which an included file has a copy of with
-// its own scope, and where it is.
-const RefAt = struct { path: usize, file: u16, pos: u32 };
-fn refAt(r: Ref) RefAt {
-    return .{ .path = @intFromPtr(r.path.ptr), .file = r.file, .pos = r.pos };
-}
-
 pub const Error = error{ Unresolved, SubstitutionCycle } || @import("../Value.zig").Error;
 pub const Env = environment.Env;
 
@@ -75,16 +68,13 @@ optionals: std.ArrayList(usize) = .empty,
 // innermost one: a self-reference, which looked back at the layers below it
 // (`seen`, `resolveOptional`).
 looked_back: bool = false,
-// Optionals that led back to the field they stand in (Rule R in
-// docs/resolver.md), by where they are written: nonexistent, also when they
-// are resolved again later, outside the cycle, a substitution being resolved
-// once (spec L884). A field a required ref on the cycle stopped is resolved
-// again, and would find them otherwise (`resolveOptional`). With each, the
-// place the cycle closed at: met again while that place is being resolved,
-// it is followed as any other.
-nonexistent: std.AutoHashMapUnmanaged(RefAt, *Value) = .empty,
 // The one of `optionals` a cycle is unwinding to.
 breaking: ?usize = null,
+// Where in `visiting` that cycle closed.
+broke_at: usize = 0,
+// The lowest place in `visiting` a cycle found nothing at, while the
+// innermost field was resolved (`resolveField`).
+lowest: ?usize = null,
 // The lowest place in `visiting` a cycle closed at, while the innermost
 // optional being followed was: one below where that optional began led
 // back to its own field (`resolveOptional`).
@@ -95,11 +85,11 @@ again: std.ArrayList(struct { place: *Value, ref: Ref }) = .empty,
 // What a place resolved to when it was walked again inside the look-back of a
 // field outside it: its value, resolved once (`walkAgain`, `resolveField`).
 walked: std.AutoHashMapUnmanaged(*Value, Value) = .empty,
-// Fields that resolved to nothing, an optional with nothing behind it: that
-// is their value too, and resolving them again later, once the cycle that
-// made it so is over, would find something (`resolveField`). True when a
-// cycle made it so: the field is in the document, never a variable.
-vanished: std.AutoHashMapUnmanaged(*Value, bool) = .empty,
+// Fields that resolved to nothing, an optional with nothing behind it. Where a
+// cycle made it so, with the place the cycle closed at: nothing for as long as
+// that place is being resolved, and resolved anew after it, when the optional
+// finds the value there, as typesafe/config has it (`resolveField`).
+vanished: std.AutoHashMapUnmanaged(*Value, ?*Value) = .empty,
 // Concatenations under an object, resolved to see that they are no error
 // (`underObject` in stack.zig), by where their parts are; how many of them
 // the walk is in, and what the places it stored to held before.
@@ -154,7 +144,6 @@ fn deinit(state: *Resolver) void {
     state.targets.deinit(gpa);
     state.fields.deinit(gpa);
     state.optionals.deinit(gpa);
-    state.nonexistent.deinit(gpa);
     state.again.deinit(gpa);
     state.walked.deinit(gpa);
     state.vanished.deinit(gpa);
@@ -368,19 +357,13 @@ pub fn resolveRef(state: *Resolver, r: Ref, on_top: bool) Error!?Value {
 // when a ref further on is the one that came round. `v { x = ${?r} }`,
 // `r = ${v}` is `v = {}` whichever field is resolved first.
 //
-// One that closes a cycle is nonexistent as well (L714-716), memoized per
-// instance (L884-888); the order two fields resolve in is undefined
+// One that closes a cycle is nonexistent as well (L714-716), while the cycle
+// is open: `b = x${?d}`, `d = ${?b}` is "x" and "x", in either order of the
+// lines, d resolved again once b has its value. The order two fields resolve in is undefined
 // (L866-881). `f = ${?a.t}x`, `a = ${?y}${?f}` is `f = "1x"` when f goes
 // first, an error when a does (043); both optionals missing at once
 // (`f = "x"`) comes from no order.
 noinline fn resolveOptional(state: *Resolver, r: Ref, on_top: bool) Error!?Value {
-    // Outside the cycle it was found on, it stays nonexistent; while the
-    // place that cycle closed at is being resolved again, following it
-    // finds the cycle anew, and self-references their layers below.
-    if (state.nonexistent.get(refAt(r))) |place| if (state.visitingAt(place) == null) {
-        state.cycles += 1;
-        return null;
-    };
     const mark = state.optionals.items.len;
     const start = state.visiting.items.len;
     try state.optionals.append(state.gpa, start);
@@ -406,7 +389,7 @@ noinline fn resolveOptional(state: *Resolver, r: Ref, on_top: bool) Error!?Value
         state.err_pos.* = err_pos;
         // The fields it was in the middle of are not any more.
         state.fields.shrinkRetainingCapacity(fields);
-        state.cycles += 1;
+        state.cycleAt(state.broke_at);
         return null;
     };
     // A self-reference that found a value below is not on the cycle: that
@@ -422,18 +405,23 @@ noinline fn resolveOptional(state: *Resolver, r: Ref, on_top: bool) Error!?Value
     // value keeps it. `a += ${?b}`, `b += ${?a}` is one order's result or
     // the other, not both lists empty (026, 057).
     if (state.closed) |closed| if (closed < start) {
-        state.cycles += 1;
-        try state.nonexistent.put(state.gpa, refAt(r), state.visiting.items[closed]);
+        state.cycleAt(closed);
         state.closed = null;
         return null;
     };
     return val;
 }
 
+// A cycle closed at the i-th place in `visiting` made something nonexistent.
+pub fn cycleAt(state: *Resolver, i: usize) void {
+    state.cycles += 1;
+    if (state.lowest == null or i < state.lowest.?) state.lowest = i;
+}
+
 // A cycle closed at the i-th place in `visiting`, and an optional found
 // nothing there (`resolveOptional`).
 pub fn closeAt(state: *Resolver, i: usize) void {
-    state.cycles += 1;
+    state.cycleAt(i);
     if (state.closed == null or i < state.closed.?) state.closed = i;
 }
 
@@ -447,7 +435,10 @@ pub fn markBreaking(state: *Resolver, i: usize) void {
     const looking_back = for (state.visiting.items[i + 1 ..]) |p| {
         if (looksBackAt(state, p) and !busyAt(state, p)) break true;
     } else false;
-    if (!looking_back and last > 0 and state.optionals.items[last - 1] > i) state.breaking = last - 1;
+    if (!looking_back and last > 0 and state.optionals.items[last - 1] > i) {
+        state.breaking = last - 1;
+        state.broke_at = i;
+    }
 }
 
 // Whether `place` is a field in the middle of looking back at its layers below.

@@ -30,9 +30,23 @@ SECTIONS_MD = ROOT / "conformance" / "maintaining" / "SECTIONS.md"
 # sections whose rules live in typed accessors the oracle protocol never calls;
 # their cases pin only that the value survives the parse
 NOT_MEASURED = {"units-format", "duration-format", "period-format", "size-in-bytes-format"}
-# the lightbend/config a plain `run.sh --java` scores against; the page and the
-# `java` mode mean this one, a run against any other version gets its own column
+# the lightbend/config a plain `run.sh --java` scores against; the `java` mode
+# means this one, a run against any other version gets its own README column
 JAVA_RELEASE = "1.4.9"
+# the lightbend/config the page scores against, the newest release
+PAGE_JAVA = "1.4.10"
+
+
+def on_page(meta):
+    """A row's sidecar as PAGE_JAVA behaves, and whether its `java_since` applies,
+    as run.sh --java-version has it."""
+    since = meta.get("java_since")
+    number = lambda v: [int(x) for x in v.split(".")]
+    if not since or since["version"] == "main" or number(since["version"]) > number(PAGE_JAVA):
+        return meta, False
+    if "java_expect" in since or "java_error" in since:
+        sys.exit("a java_since with an answer of its own needs a run against " + PAGE_JAVA + " for every parser")
+    return {k: v for k, v in meta.items() if k not in ("java", "java_expect", "java_error")}, True
 
 
 def spec_coverage(rules, tagged):
@@ -191,9 +205,12 @@ def main(argv):
 
     sections, split = {}, []
     for case, meta, key in zip(cases, metas, rel):
+        meta, changed = on_page(meta)
         row = {"key": key, "name": suite.name_of(case), "why": meta.get("why", ""), "kind": meta.get("java", ""),
                "review": meta.get("review", ""),
-               "v": {i: {m: verdict(i, key, m) for m in ("spec", "java")} for i in impls}}
+               # where PAGE_JAVA does what the spec says, the spec run is the verdict
+               "v": {i: {"spec": verdict(i, key, "spec"),
+                         "java": verdict(i, key, "spec" if changed else "java")} for i in impls}}
         sections.setdefault(suite.section_of(case), []).append(row)
         # a row the page may show in its disagree table: some implementation fails
         # it against one bar or the other; which rows show is decided per view
@@ -308,7 +325,7 @@ def main(argv):
             "expected value. Score against the specification and you get conformance; score against "
             "lightbend/config and you get compatibility with the implementation the JVM world runs.")
     html = page.build(impls, html_sections, split, lede,
-                      {i: runs[i]["version"] for i in impls}, now)
+                      {i: runs[i]["version"].replace("typesafe/config", "lightbend/config") for i in impls}, now, PAGE_JAVA)
 
     spec_page = spec_coverage(rules, tagged)
     stale = [str(p.relative_to(ROOT)) for p, content in

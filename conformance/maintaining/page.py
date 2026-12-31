@@ -132,7 +132,7 @@ td.out:hover, td.out:focus { outline: 1px solid var(--accent); outline-offset: -
   <div class="modes">
     <span class="label">Scoring against</span>
     <button class="mode" data-mode="spec" aria-pressed="true">the specification</button>
-    <button class="mode" data-mode="java" aria-pressed="false">typesafe/config</button>
+    <button class="mode" data-mode="java" aria-pressed="false">lightbend/config __JAVA__</button>
   </div>
 
   <div class="scores" id="scores">__SCORES__</div>
@@ -155,7 +155,7 @@ td.out:hover, td.out:focus { outline: 1px solid var(--accent); outline-offset: -
     </div>
     <div class="scroll" id="disagree-table"__SPLITHIDDEN__>__SPLIT__</div>
     <p class="note" id="disagree-none" style="padding:0 10px 10px"__NONEHIDDEN__>No implementation shown above differs from the bar.</p>
-    <p class="note" style="padding:0 10px 10px">The second column is the bar being scored: what the spec requires, or what typesafe/config does when scoring against it.
+    <p class="note" style="padding:0 10px 10px">The second column is the bar being scored: what the spec requires, or what lightbend/config __JAVA__ does when scoring against it.
     A result that differs from it is shown as returned, keys in the bar's order; hover over one to compare: <span class="d-add">green</span> is only in the result, <span class="d-del">red</span> only in the bar, <span class="d-chg">yellow</span> differs.</p>
   </section>
 
@@ -184,36 +184,39 @@ function cell(v) {
   if (v === "review" || v === "open") return '<span class="tag review">open</span>';
   return v === "pass" ? '<span class="tag pass">pass</span>' : '<span class="tag fail">fail</span>';
 }
-function verdictOf(row, impl) {
+function verdictOf(row, impl, bar = mode) {
   if (LOCAL[impl]) return LOCAL[impl].cases[row.key] || "open";
-  return row.v[impl][mode];
+  return row.v[impl][bar];
 }
-function score(rows, impl) {
+function score(rows, impl, bar = mode) {
   let ok = 0;
-  for (const r of rows) if (verdictOf(r, impl) === "pass") ok++;
+  for (const r of rows) if (verdictOf(r, impl, bar) === "pass") ok++;
   return [ok, rows.length];
 }
 function columns() { return DATA.impls.concat(Object.keys(LOCAL)); }
 function shown() { return columns().filter(i => !HIDDEN.has(i)); }
+const percent = (ok, n) => !n ? 0 : ok === n ? 100 : (100 * ok / n).toFixed(1);
+const barName = bar => bar === "java" ? "lightbend/config " + DATA.java : "the spec";
 function render() {
   const all = DATA.sections.flatMap(s => s.rows);
   document.getElementById("scores").innerHTML = columns().map(impl => {
     const [ok, n] = score(all, impl);
-    const pct = !n ? 0 : ok === n ? 100 : (100 * ok / n).toFixed(1);
+    const pct = percent(ok, n), other = mode === "java" ? "spec" : "java";
     const local = LOCAL[impl];
     return `<div class="score${local ? " local" : ""}" data-card="${h(impl)}" role="button" tabindex="0"
       aria-pressed="${!HIDDEN.has(impl)}"><div class="impl">${impl}</div>
+      <div class="of num">${local ? local.version : DATA.versions[impl]}</div>
       <div class="pct num">${pct}%</div>
       <div class="of num">${ok} of ${n} rows</div>
-      <div class="of num">${local ? local.version : DATA.versions[impl]}</div>
+      ${local ? "" : `<div class="of num">${percent(...score(all, impl, other))}% against ${barName(other)}</div>`}
       ${local ? '<div class="local-tag">yours · not published</div>' : ""}
       <div class="bar"><i style="width:${pct}%"></i></div></div>`;
   }).join("");
   for (const td of document.querySelectorAll("td.v")) td.innerHTML = cell(JSON.parse(td.dataset.v)[mode]);
   for (const el of document.querySelectorAll("[data-impl]")) el.hidden = HIDDEN.has(el.dataset.impl);
-  document.getElementById("bar-head").textContent = mode === "java" ? "typesafe/config requires" : "the spec requires";
+  document.getElementById("bar-head").textContent = mode === "java" ? `lightbend/config ${DATA.java} requires` : "the spec requires";
   document.getElementById("disagree-head").textContent =
-    `Where ${mode === "java" ? "typesafe/config" : "the spec"} disagrees with implementations`;
+    `Where ${mode === "java" ? "lightbend/config " + DATA.java : "the spec"} disagrees with implementations`;
   let differs = 0;
   for (const tr of document.querySelectorAll("tr[data-key]")) {
     tr.hidden = !DATA.impls.some(i => !HIDDEN.has(i) && failing(tr, i));
@@ -383,25 +386,30 @@ def _cells(row, impls):
         esc.escape(i), json.dumps(row["v"][i]), _cell(row["v"][i]["spec"])) for i in impls)
 
 
-def _score(rows, impl):
-    return sum(r["v"][impl]["spec"] == "pass" for r in rows), len(rows)
+def _score(rows, impl, bar="spec"):
+    return sum(r["v"][impl][bar] == "pass" for r in rows), len(rows)
 
 
-def _scores(impls, sections, versions):
+def _percent(ok, n):
+    return 0 if not n else 100 if ok == n else "{:.1f}".format(100 * ok / n)
+
+
+def _scores(impls, sections, versions, java):
     rows = [r for s in sections for r in s["rows"]]
     cards = []
     for i in impls:
         ok, n = _score(rows, i)
-        pct = 0 if not n else 100 if ok == n else "{:.1f}".format(100 * ok / n)
         cards.append('<div class="score" data-card="{0}" role="button" tabindex="0" aria-pressed="true">'
-                     '<div class="impl">{0}</div><div class="pct num">{1}%</div>'
-                     '<div class="of num">{2} of {3} rows</div><div class="of num">{4}</div>'
+                     '<div class="impl">{0}</div><div class="of num">{4}</div><div class="pct num">{1}%</div>'
+                     '<div class="of num">{2} of {3} rows</div>'
+                     '<div class="of num">{5}% against lightbend/config {6}</div>'
                      '<div class="bar"><i style="width:{1}%"></i></div></div>'.format(
-                         esc.escape(i), pct, ok, n, esc.escape(versions[i])))
+                         esc.escape(i), _percent(ok, n), ok, n, esc.escape(versions[i]),
+                         _percent(*_score(rows, i, "java")), java))
     return "".join(cards)
 
 
-def build(impls, sections, split_rows, lede, versions, digest):
+def build(impls, sections, split_rows, lede, versions, digest, java):
     head = "".join('<th data-impl="{0}">{0}</th>'.format(esc.escape(i)) for i in impls)
 
     split = ['<table><thead><tr><th>input</th><th id="bar-head">the spec requires</th>{}</tr></thead>'
@@ -441,8 +449,9 @@ def build(impls, sections, split_rows, lede, versions, digest):
                        "".join(rows)))
 
     total = sum(len(s["rows"]) for s in sections)
-    return (PAGE.replace("__DATA__", json.dumps({"impls": impls, "sections": sections, "versions": versions, "digest": digest}))
-                .replace("__SCORES__", _scores(impls, sections, versions))
+    return (PAGE.replace("__DATA__", json.dumps({"impls": impls, "sections": sections, "versions": versions, "digest": digest, "java": java}))
+                .replace("__SCORES__", _scores(impls, sections, versions, java))
+                .replace("__JAVA__", java)
                 .replace("__SECTIONS__", "".join(out))
                 .replace("__SPLIT__", "".join(split))
                 .replace("__SPLITCOUNT__", str(differs))

@@ -63,7 +63,7 @@ python3 ../zig-hocon/conformance/ci/github-init.py                              
 python3 ../zig-hocon/conformance/ci/github-init.py --build "make" -- ./ci/hocon-adapter.sh
 ```
 
-`--build` is the command that builds or installs your parser in CI. The second line writes `.github/workflows/hocon-conformance.yml`, one step that scores the parser against the spec and against lightbend/config (`mode: both`), and measures `ci/hocon-conformance.spec.json`, the baseline: the job fails only on a case that passed there and fails now, and its summary shows both scores. It runs on `@conformance-latest`; `--version 0.9.0` names a release instead. A file that is there already stays, unless `--force`.
+`--build` is the command that builds or installs your parser in CI. The second line writes `.github/workflows/hocon-conformance.yml`, one step that scores the parser against the spec and against lightbend/config (`mode: both`), and measures `ci/hocon-conformance.spec.json`, the baseline: the job fails only on a case that passed there and fails now, and its summary shows both scores. It runs on `@conformance-latest`; `--version 0.10.0` names a release instead. A file that is there already stays, unless `--force`.
 
 Written by hand, with more of the inputs:
 
@@ -146,7 +146,7 @@ The ref after `@` picks the suite, pinned or not:
 
 | ref | runs |
 |---|---|
-| `@conformance-v0.9.0` | that release: the same cases on every run, so a baseline stays comparable |
+| `@conformance-v0.10.0` | that release: the same cases on every run, so a baseline stays comparable |
 | `@conformance-v0` | the newest 0.x; from 1.0 on, `@conformance-v1` is the newest 1.x: new cases as they are released, nothing that changes what a case expects |
 | `@conformance-latest` | the newest release, a new major one included |
 | `@<commit>` | the strictest pin: a tag can be moved, a commit cannot |
@@ -158,9 +158,9 @@ The ref after `@` picks the suite, pinned or not:
 The tarball of a release holds the same runner and gate. Pinned:
 
 ```sh
-curl -fsSL https://github.com/lejmr/zig-hocon/releases/download/conformance-v0.9.0/hocon-conformance-0.9.0.tar.gz | tar xz
-sh hocon-conformance-0.9.0/run.sh -- ./ci/hocon-adapter.sh > result.json || [ $? -eq 1 ]
-python3 hocon-conformance-0.9.0/ci/gate.py result.json --baseline ci/hocon-conformance.spec.json
+curl -fsSL https://github.com/lejmr/zig-hocon/releases/download/conformance-v0.10.0/hocon-conformance-0.10.0.tar.gz | tar xz
+sh hocon-conformance-0.10.0/run.sh -- ./ci/hocon-adapter.sh > result.json || [ $? -eq 1 ]
+python3 hocon-conformance-0.10.0/ci/gate.py result.json --baseline ci/hocon-conformance.spec.json
 ```
 
 The newest release, from the repository at the tag `conformance-latest` (or `conformance-v0`):
@@ -179,10 +179,10 @@ The action writes the score as a [shields.io](https://shields.io) badge, a small
 
 | badge | from |
 |---|---|
-| `HOCON 0.9.0 \| java 84.6% · spec 97.3%` | `mode: both` |
-| `HOCON 0.9.0 \| java main 85.1% · spec 97.3%` | the same with `java-version: main` |
-| `HOCON 0.9.0 \| 97.3%` | `mode: spec`, and `mode: both` beside the first: the spec is what the score means |
-| `HOCON 0.9.0 \| java 84.6%` | `mode: java` |
+| `HOCON 0.10.0 \| java 84.6% · spec 97.3%` | `mode: both` |
+| `HOCON 0.10.0 \| java main 85.1% · spec 97.3%` | the same with `java-version: main` |
+| `HOCON 0.10.0 \| 97.3%` | `mode: spec`, and `mode: both` beside the first: the spec is what the score means |
+| `HOCON 0.10.0 \| java 84.6%` | `mode: java` |
 
 One file per badge, so the URL picks it. A second lightbend/config needs no second spec run: a step with `mode: java`, its `java-version`, and `badge-spec` set to the first step's `report` output puts the spec score it already has beside it. Every run's job summary shows its badge, drawn by shields.io from a URL of its own: that is how to see what the published one will look like before anything is published. `python3 ci/gate.py result.json --badge b.json` prints the same URL.
 
@@ -333,7 +333,7 @@ Drop your own result into `reports/` and the local report picks it up.
 | py.hocon <sub>hocon-parser 1.14.2 (Python)</sub> ¹ | 79.3% (466/588) | 79.6% (468/588) | — |
 | pyhocon <sub>pyhocon 0.3.63</sub> ¹ | 64.5% (379/588) | 60.2% (354/588) | — |
 | rs.hocon <sub>hocon-parser 1.14.2 (Rust)</sub> ¹ | 78.7% (463/588) | 78.9% (464/588) | — |
-| zig-hocon <sub>zig-hocon code@c828965</sub> | 100% (589/589) | 84.7% (499/589) | — |
+| zig-hocon <sub>zig-hocon code@7d857fc</sub> | 100% (589/589) | 84.7% (499/589) | — |
 
 ¹ Measured on an older version of the suite, with 588 cases (it has 589 now), and scored out of the cases it had then.
 
