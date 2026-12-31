@@ -171,6 +171,14 @@ class Gate(unittest.TestCase):
         _, _, summary, _ = self.gate(report_of(["a"], failed), baseline=report_of(["a"] + failed, []))
         self.assertEqual([c for c in failed if summary.count("`{}`".format(c)) != 2], [])
 
+    def test_a_lone_surrogate_in_a_failure_is_written_as_its_escape(self):
+        report = report_of(["a"], ["b"])
+        report["failures"][0]["got"] = {"a": "\ud83d"}
+        status, _, summary, log = self.gate(report, baseline=report_of(["a", "b"], []))
+        self.assertEqual(status, 1, log)
+        self.assertIn("\\ud83d", summary)
+        self.assertIn("::error title=HOCON conformance regression::b", log)
+
     def test_a_regression_fails_and_is_annotated(self):
         status, out, summary, log = self.gate(report_of(["a"], ["b"]), baseline=report_of(["a", "b"], []))
         self.assertEqual(status, 1)

@@ -12,6 +12,7 @@ What changed for someone running the HOCON conformance suite on their parser: th
 ### Fixed
 
 - The job summary lists every failing case and every regression, not the first 50 of each: with `min-percent` and no `baseline`, a case that had just broken could be missing from it.
+- The gate no longer stops with a `UnicodeEncodeError` when a failing case has half a surrogate pair in what the parser printed; the summary shows it as `\ud83d`.
 
 ## [0.10.0] - 2026-12-31
 

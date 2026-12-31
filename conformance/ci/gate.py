@@ -91,7 +91,8 @@ def verdict(report, baseline=None, min_percent=None):
 
 def short(value, limit=120):
     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
-    text = text.replace("\n", " ")
+    # a lone surrogate, which a parser may well print, has no UTF-8 form
+    text = text.replace("\n", " ").encode("utf-8", "backslashreplace").decode("utf-8")
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
