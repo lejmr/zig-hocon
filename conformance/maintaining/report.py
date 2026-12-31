@@ -30,22 +30,21 @@ SECTIONS_MD = ROOT / "conformance" / "maintaining" / "SECTIONS.md"
 # sections whose rules live in typed accessors the oracle protocol never calls;
 # their cases pin only that the value survives the parse
 NOT_MEASURED = {"units-format", "duration-format", "period-format", "size-in-bytes-format"}
-# the lightbend/config a plain `run.sh --java` scores against; the `java` mode
-# means this one, a run against any other version gets its own README column
-JAVA_RELEASE = "1.4.9"
-# the lightbend/config the page scores against, the newest release
-PAGE_JAVA = "1.4.10"
+# the one lightbend/config published, its newest release: the page and the README
+# measure it and score against it. A new release: change this, date the rows it
+# changed (`java_since`) and re-run reports/Java.*.json on it.
+JAVA_RELEASE = "1.4.10"
 
 
-def on_page(meta):
-    """A row's sidecar as PAGE_JAVA behaves, and whether its `java_since` applies,
-    as run.sh --java-version has it."""
+def on_release(meta):
+    """A row's sidecar as JAVA_RELEASE behaves, and whether its `java_since`
+    applies, as run.sh --java-version has it."""
     since = meta.get("java_since")
     number = lambda v: [int(x) for x in v.split(".")]
-    if not since or since["version"] == "main" or number(since["version"]) > number(PAGE_JAVA):
+    if not since or since["version"] == "main" or number(since["version"]) > number(JAVA_RELEASE):
         return meta, False
     if "java_expect" in since or "java_error" in since:
-        sys.exit("a java_since with an answer of its own needs a run against " + PAGE_JAVA + " for every parser")
+        sys.exit("a java_since with an answer of its own needs a run against " + JAVA_RELEASE + " for every parser")
     return {k: v for k, v in meta.items() if k not in ("java", "java_expect", "java_error")}, True
 
 
@@ -154,15 +153,17 @@ def compact(value):
     return json.dumps(value, separators=(",", ":")) if any("\ud800" <= c <= "\udfff" for c in text) else text
 
 
-def load_runs():
-    """One entry per implementation, carrying its verdicts in both modes."""
+def load_runs(changed):
+    """One entry per implementation, carrying its verdicts in both modes. A java
+    run against an older release is brought to JAVA_RELEASE: on the rows `changed`
+    since, that release does what the spec says, so the spec run has the verdict."""
     runs = {}
     for f in sorted(REPORTS.glob("*.json")):
         r = json.loads(f.read_text())
         impl = runs.setdefault(r["implementation"], {"version": r["version"], "modes": {}, "outputs": {}})
-        version = r.get("java_version", JAVA_RELEASE)
-        mode = "java" if r["mode"] == "java" and version == JAVA_RELEASE else \
-            "java@" + version if r["mode"] == "java" else r["mode"]
+        mode = r["mode"]
+        if mode == "java" and r.get("java_version") != JAVA_RELEASE:
+            impl["older_java"] = True
         impl.setdefault("measured", set()).add(mode)
         impl["modes"][mode] = r["cases"]
         # the README scores a run out of the rows it ran, not out of today's
@@ -174,6 +175,10 @@ def load_runs():
             impl["outputs"].setdefault(f["case"], "rejected" if got.startswith("rejected") else got)
         impl["outputs"].update(r.get("outputs", {}))
     for impl in runs.values():
+        if impl.get("older_java") and "spec" in impl["measured"]:
+            java = {k: impl["modes"]["spec"].get(k, v) if k in changed else v for k, v in impl["modes"]["java"].items()}
+            impl["modes"]["java"] = java
+            impl["totals"]["java"] = (sum(v == "pass" for v in java.values()), len(java))
         impl["modes"].setdefault("java", impl["modes"].get("spec", {}))
         impl["modes"].setdefault("spec", impl["modes"].get("java", {}))
     return runs
@@ -185,7 +190,8 @@ def main(argv):
     cases, metas, orphans = suite.cases()
     if not cases:
         sys.exit("no cases found")
-    runs = load_runs()
+    released = [on_release(m) for m in metas]
+    runs = load_runs({suite.key_of(c) for c, (_, changed) in zip(cases, released) if changed})
     if not runs:
         sys.exit("no results in {} — run conformance/run.sh first".format(REPORTS))
     impls = list(runs)
@@ -204,13 +210,10 @@ def main(argv):
     verdict = lambda impl, key, mode: runs[impl]["modes"][mode].get(key, "open")
 
     sections, split = {}, []
-    for case, meta, key in zip(cases, metas, rel):
-        meta, changed = on_page(meta)
+    for case, (meta, _), key in zip(cases, released, rel):
         row = {"key": key, "name": suite.name_of(case), "why": meta.get("why", ""), "kind": meta.get("java", ""),
                "review": meta.get("review", ""),
-               # where PAGE_JAVA does what the spec says, the spec run is the verdict
-               "v": {i: {"spec": verdict(i, key, "spec"),
-                         "java": verdict(i, key, "spec" if changed else "java")} for i in impls}}
+               "v": {i: {m: verdict(i, key, m) for m in ("spec", "java")} for i in impls}}
         sections.setdefault(suite.section_of(case), []).append(row)
         # a row the page may show in its disagree table: some implementation fails
         # it against one bar or the other; which rows show is decided per view
@@ -296,15 +299,11 @@ def main(argv):
         "", "¹ Measured on an older version of the suite, with {} cases (it has {} now), and scored out of the "
             "cases it had then.".format(" or ".join(str(n) for n in sorted({n for ns in older.values() for n in ns})),
                                       len(all_rows))]
-    java_modes = ["java"] + sorted({m for i in impls for m in runs[i]["measured"] if m.startswith("java@")})
     summary = "\n".join(
         [START, "<!-- generated by conformance/maintaining/report.py — do not edit by hand -->", "",
-         "| implementation | against this suite's reading of the spec | "
-         + " | ".join("against lightbend/config " + (JAVA_RELEASE if m == "java" else m[len("java@"):])
-                      for m in java_modes) + " |",
-         "|---|---|" + "---|" * len(java_modes)]
-        + ["| {} <sub>{}</sub>{} | {} | {} |".format(i, runs[i]["version"].replace("typesafe/config", "lightbend/config"), mark(i), score(i, "spec"),
-                                                    " | ".join(score(i, m) for m in java_modes))
+         "| implementation | against this suite's reading of the spec | against lightbend/config {} |".format(JAVA_RELEASE),
+         "|---|---|---|"]
+        + ["| {} <sub>{}</sub>{} | {} | {} |".format(i, runs[i]["version"], mark(i), score(i, "spec"), score(i, "java"))
            for i in impls]
         + footnote
         + ["", "Which parsers the table has:", "",
@@ -325,7 +324,7 @@ def main(argv):
             "expected value. Score against the specification and you get conformance; score against "
             "lightbend/config and you get compatibility with the implementation the JVM world runs.")
     html = page.build(impls, html_sections, split, lede,
-                      {i: runs[i]["version"].replace("typesafe/config", "lightbend/config") for i in impls}, now, PAGE_JAVA)
+                      {i: runs[i]["version"] for i in impls}, now, JAVA_RELEASE)
 
     spec_page = spec_coverage(rules, tagged)
     stale = [str(p.relative_to(ROOT)) for p, content in

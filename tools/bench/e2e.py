@@ -18,7 +18,7 @@ import time
 
 out, files = sys.argv[1], sys.argv[2:]
 java = os.environ.get("JAVA", "java")
-jar = "tools/oracle/config-1.4.9.jar"
+jar = "tools/oracle/config-1.4.10.jar"
 rust = "tools/bench/rust/target/release/rust-hocon"
 commands = {
     "zig": lambda f: ["zig-out/bin/hocon", "--json", f],

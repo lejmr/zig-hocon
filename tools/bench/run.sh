@@ -34,8 +34,8 @@ SIZES=${*:-1000 10000 100000 1000000 10000000}
 
 JAVA=java
 java -version >/dev/null 2>&1 || JAVA=/opt/homebrew/opt/openjdk/bin/java
-JAR=tools/oracle/config-1.4.9.jar
-[ -f "$JAR" ] || curl -sSLf -o "$JAR" https://repo1.maven.org/maven2/com/typesafe/config/1.4.9/config-1.4.9.jar
+JAR=tools/oracle/config-1.4.10.jar
+[ -f "$JAR" ] || curl -sSLf -o "$JAR" https://repo1.maven.org/maven2/com/typesafe/config/1.4.10/config-1.4.10.jar
 
 zig build -Doptimize=ReleaseFast
 zig build bench -Doptimize=ReleaseFast
