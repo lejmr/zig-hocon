@@ -4,7 +4,7 @@
     "substitutions.14",
     "examples-of-self-referential-substitutions.8"
   ],
-  "why": "${nope}, without the ?, is undefined, which is an error (L625-628). The object on the next line overrides the list, it is not concatenated with it, and it does not hide ${nope} unevaluated: only \"a non-object value\" does (L778-779). With ${?nope} the file is fine and wrapper is {a: 1}",
+  "why": "${nope}, without the ?, is undefined, which is an error (L625-628). The object on the next line overrides the list, it is not concatenated with it, and it does not hide ${nope} unevaluated: what a concatenation with a substitution in it comes to is known only once it is evaluated, so only a non-object value hides it (L778-779), as in 051. With ${?nope} the file is fine and wrapper is {a: 1}",
   "error": "UnresolvedSubstitution",
   "resolve": true
 }

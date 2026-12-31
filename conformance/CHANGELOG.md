@@ -2,6 +2,13 @@
 
 What changed for someone running the HOCON conformance suite on their parser: the cases, `run.sh`, the report it prints and the GitHub Action. The suite is released apart from zig-hocon, as `conformance-vX.Y.Z`; README.md, "Versions", says what a major, a minor and a patch release may change.
 
+## [Unreleased]
+
+### Changed
+
+- Four cases accept more answers, since what they come to depends on the order two fields resolve in, and the spec allows either result or an error there (L866-881): an error in self-referential-examples/035, 037, 048 and 058, and in 048 also `{"a": [[1]], "p": [1]}`. 058 no longer counts as a difference between the spec and lightbend/config. No passing case fails against the spec.
+- The `why` of 23 more cases is corrected, among them what hides a substitution unevaluated and what does not (015, 051-053, 067), and README.md, "Readings the suite takes", says it once for all of them. What each case expects is unchanged.
+
 ## [0.10.0] - 2026-12-31
 
 ### Changed

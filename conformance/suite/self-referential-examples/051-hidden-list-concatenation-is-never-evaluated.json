@@ -5,7 +5,7 @@
     "array-and-object-concatenation.2",
     "examples-of-self-referential-substitutions.8"
   ],
-  "why": "${x} is what it resolves to (L387), so [1] ${x} with text in x mixes a list with text, an error (L384-385), and the object after it does not make it a value: only \"a non-object value\" hides a substitution unevaluated (L778), as in c = [1] ${x}, c = 5. typesafe/config 1.4.9 drops the text next to the list without a word",
+  "why": "${x} is what it resolves to (L387), so [1] ${x} with text in x mixes a list with text, an error (L384-385), and the object after it does not make it a value. What a concatenation with a substitution in it comes to is known only once it is evaluated, so an object does not hide it, only a non-object value does (L778), as in c = [1] ${x}, c = 5; a list written out is known to be one, and is hidden (015). typesafe/config 1.4.9 drops the text next to the list without a word",
   "error": "WrongType",
   "java": "lenient",
   "java_expect": {

@@ -5,11 +5,11 @@
   "version": "1.4.10",
   "mode": "spec",
   "command": "conformance/adapters/oracle.sh hocon-java",
-  "ran_at": "2026-12-31T08:19:37Z",
-  "suite_digest": "8c3b26e1499bb340",
+  "ran_at": "2026-12-31T08:32:46Z",
+  "suite_digest": "883d014181623ed6",
   "total": 589,
-  "passed": 520,
-  "percent": 88.3,
+  "passed": 521,
+  "percent": 88.5,
   "sections": {
     "array-and-object-concatenation": {
       "total": 23,
@@ -105,7 +105,7 @@
     },
     "self-referential-examples": {
       "total": 77,
-      "passed": 66
+      "passed": 67
     },
     "self-referential-substitutions": {
       "total": 8,
@@ -543,7 +543,7 @@
     "self-referential-examples/055-undefined-optional-under-a-path-still-hides.conf": "fail",
     "self-referential-examples/056-list-over-scalar-hidden-by-literal-object.conf": "fail",
     "self-referential-examples/057-optionals-leading-back-to-each-other-depend-on-the-order.conf": "pass",
-    "self-referential-examples/058-object-field-read-inside-a-look-back.conf": "fail",
+    "self-referential-examples/058-object-field-read-inside-a-look-back.conf": "pass",
     "self-referential-examples/059-alias-read-inside-a-layer-under-an-object.conf": "pass",
     "self-referential-examples/060-alias-read-inside-a-layer-under-an-object-other-order.conf": "pass",
     "self-referential-examples/061-text-under-an-object-is-never-evaluated.conf": "pass",
@@ -804,7 +804,6 @@
     "self-referential-examples/051-hidden-list-concatenation-is-never-evaluated.conf": "rejected",
     "self-referential-examples/055-undefined-optional-under-a-path-still-hides.conf": "rejected",
     "self-referential-examples/056-list-over-scalar-hidden-by-literal-object.conf": "rejected",
-    "self-referential-examples/058-object-field-read-inside-a-look-back.conf": "rejected",
     "self-referential-examples/067-text-concatenation-under-an-object-is-never-evaluated.conf": "rejected",
     "self-referential-substitutions/008-object-field-referring-to-its-object-stays-a-cycle.conf": "{\"v\":{\"x\":{}}}",
     "self-referential-substitutions/009-optional-over-a-field-referring-to-its-object.conf": "{\"b\":{},\"n\":{\"a\":{}}}",
@@ -1105,7 +1104,7 @@
     {
       "case": "include-substitution/021-env-var-in-a-file-included-inside-plus-equals/main.conf",
       "spec": "HOCON.md#include-semantics-substitution",
-      "rule": "${?CONFORMANCE_PARROT} is in no document, so it reads the environment variable, also in a file included into an object that += appends; typesafe/config refuses an include in a list value",
+      "rule": "${?CONFORMANCE_PARROT} is in no document, so it reads the environment variable, also in a file included into an object that += appends; typesafe/config refuses an include in a list value when the included file holds a substitution",
       "expected": {
         "k": {
           "a": [
@@ -1474,7 +1473,7 @@
     {
       "case": "plus-equals-field-separator/016-plus-equals-in-a-list-element-sees-the-earlier-value.conf",
       "spec": "HOCON.md#the--field-separator",
-      "rule": "the self-reference in b += 2 refers to the b it overrides in the same object, [1]: b is [1, 2], in a list element as anywhere. typesafe/config refuses an include or a self-reference inside a list",
+      "rule": "the self-reference in b += 2 refers to the b it overrides in the same object, [1]: b is [1, 2], in a list element as anywhere. typesafe/config refuses += inside a list; written out, b = ${?b} [2], it looks for b at the root and drops the 1",
       "expected": {
         "a": [
           {
@@ -1572,7 +1571,7 @@
     {
       "case": "self-referential-examples/015-list-hidden-by-substituted-object-is-never-evaluated.conf",
       "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "a list merges with nothing, so any later value hides it and it is never evaluated; that the hiding object arrives through ${replacement} changes nothing, since the substitution is required and so either resolves or fails on its own. typesafe/config evaluates the hidden list (lightbend/config#865)",
+      "rule": "a substitution hidden by a value that could not be merged with it is never evaluated (L778-779). A list written out is a list whatever is in it, so it is known, unevaluated, that no object merges with it: any later value hides it, also an object that arrives through ${replacement}, since that substitution is required and so either resolves or fails on its own. A concatenation under an object is another matter (051-053, 067). typesafe/config evaluates the hidden list (lightbend/config#865)",
       "expected": {
         "wrapper": {},
         "replacement": {}
@@ -1726,21 +1725,6 @@
       "expected": {
         "wrapper": {
           "b": 1
-        }
-      },
-      "got": "rejected (exit 1)",
-      "java": "unsupported"
-    },
-    {
-      "case": "self-referential-examples/058-object-field-read-inside-a-look-back.conf",
-      "spec": "HOCON.md#examples-of-self-referential-substitutions",
-      "rule": "b's last value reaches b again through a.f, so b is self-referential; a is an object and not self-referential, so the cycle is broken at b, by looking back at b = 1, and that resolves it: b = {f: 1}, not an error. a.f keeps the 1 it resolved to inside the look-back (expect) or is an alias for the final b (also_valid), as in 035; typesafe/config starts from a and reports a cycle",
-      "expected": {
-        "b": {
-          "f": 1
-        },
-        "a": {
-          "f": 1
         }
       },
       "got": "rejected (exit 1)",
@@ -1901,7 +1885,7 @@
     {
       "case": "unquoted-strings/033-plus-inside-the-leading-number-then-text.conf",
       "spec": "HOCON.md#unquoted-strings",
-      "rule": "the initial number is what JSON reads, 1e+5 and 1.2e+3 with the + in their exponent, and the rest is text after it, as 10.0bar is the number 10.0 then bar; the + stands inside a number, so no forbidden character is in the text: the strings \"1e+5.x\", \"1.2e+3.x\" and \"1e+5.5\". typesafe/config and pyhocon reject them",
+      "rule": "the initial number is what JSON reads, 1e+5 and 1.2e+3 with the + in their exponent, and the rest is text after it, as 10.0bar is the number 10.0 then bar; the + stands inside a number, so no forbidden character is in the text: the strings \"1e+5.x\", \"1.2e+3.x\" and \"1e+5.5\". typesafe/config rejects them",
       "expected": {
         "a": "1e+5.x",
         "b": "1.2e+3.x",
