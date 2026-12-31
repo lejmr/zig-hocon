@@ -23,7 +23,7 @@ ORACLE = suite.ROOT / "tools" / "oracle" / "hocon-java"
 def wanted(meta, version):
     """(ok, value-or-error-class) the sidecar claims java gives."""
     since = meta.get("java_since")
-    if version != "1.4.9" and since and since.get("version") == "main":
+    if version != "1.4.9" and since:
         if "java_expect" in since:
             return True, since["java_expect"]
         if "java_error" in since:

@@ -4,7 +4,7 @@
     "duplicate-keys-and-object-merging.8",
     "string-value-concatenation.1"
   ],
-  "why": "x${?a} is text or an error, never an object, so the object over it hides it and it is never evaluated (L776): f is { z = 3 }, which ${?f} reaches without coming back to a",
+  "why": "x${?a} under the object is evaluated, and is the text x: ${?a} leads back to f, so it is nonexistent there (L714-716). The object replaces the text, and ${?f} finds f's object: a is { z = 3 } whichever field is written first",
   "expect": {
     "f": {
       "z": 3

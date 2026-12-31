@@ -58,7 +58,7 @@ pub fn resolveField(state: *Resolver, place: *Value) Error!?Value {
     const gpa = state.gpa;
     if (state.kept.contains(place)) return place.*;
     if (state.walked.get(place)) |val| {
-        place.* = val;
+        try state.store(place, val);
         return val;
     }
     if (state.vanished.get(place)) |by_cycle| {
@@ -78,7 +78,7 @@ pub fn resolveField(state: *Resolver, place: *Value) Error!?Value {
     };
     // Walked again inside a look-back meanwhile: that is its value.
     const value = state.walked.get(place) orelse val;
-    place.* = value;
+    try state.store(place, value);
     if (waits(value)) try state.kept.put(gpa, place, {});
     return value;
 }
@@ -154,7 +154,7 @@ pub fn resolveStack(state: *Resolver, place: *Value, layers: []const Value) Erro
             const under = if (field.progress == .done)
                 field.merged
             else if (val != null and !waits(val.?) and !mergeable(below))
-                null
+                try underObject(state, place, below)
             else
                 try state.resolveStack(place, below);
             // An optional that found nothing leaves what was below in place.
@@ -174,7 +174,7 @@ pub fn resolveStack(state: *Resolver, place: *Value, layers: []const Value) Erro
 
 // An object layer of a field: merged onto the layers below, then resolved.
 pub noinline fn resolveObjectLayer(state: *Resolver, place: *Value, top: Value, below: []const Value) Error!?Value {
-    const under = if (mergeable(below)) try mergedBelow(state, place, below) else null;
+    const under = try underObject(state, place, below);
     return try objectOnto(state, place, top, below, under);
 }
 
@@ -192,7 +192,7 @@ fn mergedBelow(state: *Resolver, place: *Value, layers: []const Value) Error!?Va
         object = split.object;
         front = try std.mem.concat(gpa, Value, &.{ front, &.{split.front} });
     } else if (top != .object) return try state.resolveStack(place, layers);
-    const under = if (mergeable(front)) try mergedBelow(state, place, front) else null;
+    const under = try underObject(state, place, front);
     const u = under orelse return object;
     // Hidden by a plain object; but what it is next to a concatenation, or
     // whether it merges under `.keep`, is for `resolveStack` to say.
@@ -220,14 +220,17 @@ noinline fn resolveObjectAfterRef(state: *Resolver, place: *Value, top: Value, b
     return try objectOnto(state, place, split.object, layers, under);
 }
 
-// `{ … } ${?x}`: the object is first, then optional parts. Resolve the object
-// as a layer (paths into it see it) and join what remains; an undefined
-// optional leaves the object (include substitution/027, 028).
+// `{ … } ${?x}`: the object is first, then optional parts, and the key held
+// nothing before. Resolve the object as a layer (paths into it see it) and
+// join what remains; an undefined optional leaves the object (include
+// substitution/027, 028). Over layers below, the whole looks back at them as
+// any concatenation does: `a = [1]`, `a = { b = 1 } ${?a}` is an object next
+// to a list, an error.
 noinline fn resolveObjectBeforeRest(state: *Resolver, place: *Value, top: Value, below: []const Value) Error!?Value {
+    if (below.len > 0) return null;
     const gpa = state.gpa;
     const split = objectBeforeRest(top) orelse return null;
-    const under = if (mergeable(below)) try mergedBelow(state, place, below) else null;
-    const obj = try objectOnto(state, place, split.object, below, under) orelse return null;
+    const obj = try objectOnto(state, place, split.object, below, null) orelse return null;
     var parts: std.ArrayList(Value.Part) = .empty;
     const pos: Pos = .{ .file = 0, .offset = 0 };
     try parts.append(gpa, .{ .value = obj, .pos = pos });
@@ -299,20 +302,75 @@ fn looksBack(value: Value) bool {
     return false;
 }
 
-// Whether an object on top of these layers may merge with them. Text or a
-// list on top of them never does, so they are not even looked at.
+// Whether an object on top of these layers may merge with them. A
+// concatenation with a list or text in it is a list, text or an error, so what
+// it gives never merges; whether it is an error is for `underObject` to say.
 fn mergeable(layers: []const Value) bool {
     if (layers.len == 0) return false;
     const top = layers[layers.len - 1];
-    // With a list in it a concatenation is a list or an error, never an
-    // object (spec L384), so an object over it hides it, and it is never
-    // evaluated (L778): `c = [1] ${x}`, `c = { a = 1 }`. With text in it,
-    // more than the space between parts, it is text or an error.
-    if (top == .pending) for (top.pending) |part| {
-        if (part.value == .array) return false;
-        if (part.value == .scalar and !part.value.isGap()) return false;
-    };
-    return top == .object or looksBack(top);
+    return top == .object or (looksBack(top) and !neverObject(top));
+}
+
+// A concatenation with a ref in it and a list, or text, more than the space
+// between parts.
+fn neverObject(top: Value) bool {
+    if (top != .pending or !looksBack(top)) return false;
+    for (top.pending) |part| {
+        if (part.value == .array) return true;
+        if (part.value == .scalar and !part.value.isGap()) return true;
+    }
+    return false;
+}
+
+// What an object merges onto: null when the layers below it never merge.
+//
+// A concatenation is what its refs resolve to (spec L387), and only "a
+// non-object value" hides one unevaluated (L778), so under an object
+// `[1] ${x}` with text in x is the error it is anywhere else, as in
+// typesafe/config since 1.4.10. It is resolved for that error alone, and what
+// was resolved on the way is taken back: `f = x${?a}`, `f = { z = 3 }`,
+// `a = ${?f}` has no a while f's text is looked at, and the object after it.
+noinline fn underObject(state: *Resolver, place: *Value, below: []const Value) Error!?Value {
+    if (mergeable(below)) return try mergedBelow(state, place, below);
+    if (below.len == 0 or !neverObject(below[below.len - 1])) return null;
+    const gpa = state.gpa;
+    // Once each: a chain of these would be walked anew at every step.
+    const parts = below[below.len - 1].pending.ptr;
+    if ((try state.checked.getOrPut(gpa, parts)).found_existing) return null;
+    errdefer _ = state.checked.remove(parts);
+
+    const mark = state.trail.items.len;
+    const fields = try gpa.dupe(Field, state.fields.items);
+    const kept = try state.kept.clone(gpa);
+    const walked = try state.walked.clone(gpa);
+    const vanished = try state.vanished.clone(gpa);
+    const nonexistent = try state.nonexistent.clone(gpa);
+    const cycles = state.cycles;
+    const closed = state.closed;
+    state.checking += 1;
+    defer {
+        state.checking -= 1;
+        while (state.trail.items.len > mark) {
+            const was = state.trail.pop().?;
+            was.place.* = was.value;
+        }
+        // An error may leave more fields on it, for `resolveOptional` to drop.
+        @memcpy(state.fields.items[0..fields.len], fields);
+        state.kept.deinit(gpa);
+        state.kept = kept;
+        state.walked.deinit(gpa);
+        state.walked = walked;
+        state.vanished.deinit(gpa);
+        state.vanished = vanished;
+        state.nonexistent.deinit(gpa);
+        state.nonexistent = nonexistent;
+    }
+    const val = try state.resolveStack(place, below);
+    state.cycles = cycles;
+    state.closed = closed;
+    // `.keep`: whether it is an error is known later, so it stays below.
+    if (val) |x| if (waits(x)) return x;
+    return null;
 }
 
 // What a path finds at `place`: the place itself, unless it is a field being
@@ -708,6 +766,34 @@ test "resolve.a hidden value is never evaluated" {
         .ok("a = ${nope}\na = 42", "{\"a\":42}"),
         .ok("a = [${nope}]\nr = {}\na = ${r}", "{\"a\":{},\"r\":{}}"),
         .bad("a = { b = ${nope} }\nr = {}\na = ${r}"),
+    });
+}
+// self-referential-examples/051-053, 061, 062, 067 · java ✓ (since
+// 1.4.10, lightbend/config#862) · spec ✓ — a concatenation is what its refs
+// resolve to (L387), so under an object it is resolved, for the error it may
+// be, and nothing resolved on the way is kept.
+test "resolve.a concatenation under an object is still an error" {
+    try expectAllResolved(&.{
+        .bad("x = s\nc = [1] ${x}\nc = { a = 1 }"),
+        .bad("w = ${nope} [1]\nw = { a = 1 }"),
+        .bad("x = ${k} [9]\nx = { b = true }\nk = [${x}]"),
+        .bad("k = [${x}]\nx = ${k} [9]\nx = { b = true }"),
+        .bad("a = ${r}x\nr = { y = 1 }\na = { helper = 0 }"),
+        .bad("r = { y = 1 }\na = ${r}x\na = ${?no} { b = 1 }"),
+        // one that is fine is hidden, and so is one under a list or text
+        .ok("x = [2]\nc = [1] ${x}\nc = { a = 1 }", "{\"x\":[2],\"c\":{\"a\":1}}"),
+        .ok("x = s\nc = [1] ${x}\nc = 5", "{\"x\":\"s\",\"c\":5}"),
+        .ok("f = x${?a}\nf = { z = 3 }\na = ${?f}", "{\"f\":{\"z\":3},\"a\":{\"z\":3}}"),
+        .ok("a = ${?f}\nf = x${?a}\nf = { z = 3 }", "{\"a\":{\"z\":3},\"f\":{\"z\":3}}"),
+    });
+}
+// java ✓ · spec ✓ — an object with an
+// optional after it, over a value the key held before: all of it looks back.
+test "resolve.an object before an optional looks back at the layers below" {
+    try expectAllResolved(&.{
+        .bad("d = [1]\nd = { a = 1 } ${?d}"),
+        .ok("d = { x = 1, y = 1 }\nd = { y = 2 } ${?d}", "{\"d\":{\"x\":1,\"y\":1}}"),
+        .ok("c = { y = 1 }\nc = { x = ${?c} } ${?no}", "{\"c\":{\"y\":1,\"x\":{\"y\":1}}}"),
     });
 }
 // self-referential-examples/031–033 · java ✓ (⚠️ second row, it evaluates

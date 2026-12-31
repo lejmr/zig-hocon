@@ -2,6 +2,13 @@
 
 What changed for someone running the HOCON conformance suite on their parser: the cases, `run.sh`, the report it prints and the GitHub Action. The suite is released apart from zig-hocon, as `conformance-vX.Y.Z`; README.md, "Versions", says what a major, a minor and a patch release may change.
 
+## [Unreleased]
+
+### Changed
+
+- Four cases expect an error where they expected a value: a concatenation with a list or text in it, under an object. Only "a non-object value" hides a substitution unevaluated (L778), so `c = [1] ${x}`, `c = { a = 1 }` with text in `x` mixes a list with text. They are self-referential-examples/051, 052, 053 and 067; lightbend/config 1.4.10 rejects all four, 1.4.9 the second and the third. Their file names, which say "never evaluated" and "makes no cycle", stay, so a baseline still finds them; measure it again.
+- What lightbend/config changed after 1.4.9 is recorded as `1.4.10`, the release that has it, where it was `main`: `--java-version 1.4.10` scores against that release. `--java-version main` scores as before, but for the four cases above.
+
 ## [0.9.0] - 2026-12-24
 
 ### Added

@@ -1344,6 +1344,37 @@ test "diagnostics.Unresolved below a merge" {
     });
 }
 
+// A concatenation under an object, at the part that does not fit or the `${`
+// that found nothing, as anywhere else (self-referential-examples/051-053, 067).
+// java ✓ (same line, since 1.4.10) · spec ✓
+test "diagnostics.a concatenation under an object" {
+    try expectCarets(&.{
+        \\x = s
+        \\c = [1] ${x}
+        \\        ^ UnsupportedConcatenation
+        \\c = { a = 1 }
+        ,
+        \\a = ${r}x
+        \\        ^ UnsupportedConcatenation
+        \\r = { y = 1 }
+        \\a = { b = 0 }
+        ,
+        \\w = ${nope} [1]
+        \\    ^ Unresolved
+        \\w = { a = 1 }
+        ,
+        \\x = ${k} [9]
+        \\x = { b = true }
+        \\k = [${x}]
+        \\     ^ SubstitutionCycle
+        ,
+        \\d = [1]
+        \\d = { a = 1 } ${?d}
+        \\              ^ UnsupportedConcatenation
+        ,
+    });
+}
+
 // The `${` that closes the cycle: the one that leads back to a member still
 // being resolved. In the second row `a` leads through `${b}` to `b`, and `${a}`
 // on line 2 leads back to `a`.

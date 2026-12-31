@@ -2,6 +2,16 @@
 
 What changed for someone using zig-hocon: the Zig package, the `hocon` command line tool, libhocon for C and the `zig-hocon` Python package, which are released together under one version. The technical detail is in the commits each release links to.
 
+## [Unreleased]
+
+### Changed
+
+- A concatenation with a list or text in it is an error under an object too, where it was dropped without a word: `c = [1] ${x}`, `c = { a = 1 }` with text in `x` gave `c = { a = 1 }`, and so did `a = ${r}x`, `a = { b = 0 }` with an object in `r`, a required `${nope} [1]` that is nowhere, and one that needs itself. Only a value that is not an object hides a substitution unevaluated (L778); lightbend/config 1.4.10 rejects all four. One that is fine is still replaced by the object. In v0.5.3 to v0.6.2 the lists, in v0.6.0 to v0.6.2 the text.
+
+### Fixed
+
+- `{ … } ${?x}` over a value the key held before looks back at it again, as before v0.6.1 and in lightbend/config: `d = [1]`, `d = { a = 1 } ${?d}` is an error, an object next to a list, where the list was dropped; `d = { y = 1 }`, `d = { y = 2 } ${?d}` is `y = 1`, where it gave 2; `c = { y = 1 }`, `c = { x = ${?c} } ${?nope}` has `x = { y = 1 }`, where x was lost.
+
 ## [0.6.2] - 2026-12-19
 
 ### Added

@@ -1,16 +1,10 @@
 {
   "spec": "HOCON.md#examples-of-self-referential-substitutions",
   "rule": [
-    "examples-of-self-referential-substitutions.8",
-    "array-and-object-concatenation.1"
+    "substitutions.14",
+    "examples-of-self-referential-substitutions.8"
   ],
-  "why": "${nope} [1] is a list or an error whatever ${nope} is, so the object hides it and it is never evaluated (\"no matter what ${does-not-exist} resolves to\"): no error. A lone ${nope} could be an object, and is evaluated",
-  "expect": {
-    "wrapper": {
-      "a": 1
-    }
-  },
-  "resolve": true,
-  "java": "unsupported",
-  "java_error": "UnresolvedSubstitution"
+  "why": "${nope}, without the ?, is undefined, which is an error (L625-628). The object on the next line overrides the list, it is not concatenated with it, and it does not hide ${nope} unevaluated: only \"a non-object value\" does (L778-779). With ${?nope} the file is fine and wrapper is {a: 1}",
+  "error": "UnresolvedSubstitution",
+  "resolve": true
 }

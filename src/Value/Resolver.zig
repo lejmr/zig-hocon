@@ -100,6 +100,12 @@ walked: std.AutoHashMapUnmanaged(*Value, Value) = .empty,
 // made it so is over, would find something (`resolveField`). True when a
 // cycle made it so: the field is in the document, never a variable.
 vanished: std.AutoHashMapUnmanaged(*Value, bool) = .empty,
+// Concatenations under an object, resolved to see that they are no error
+// (`underObject` in stack.zig), by where their parts are; how many of them
+// the walk is in, and what the places it stored to held before.
+checked: std.AutoHashMapUnmanaged([*]const Part, void) = .empty,
+checking: usize = 0,
+trail: std.ArrayList(struct { place: *Value, value: Value }) = .empty,
 // The list elements the walk is in, outermost first, from `element_base`
 // on: where a ref anchored at the n-th one starts (`Ref.flags.anchor`). A
 // place a path from the document root reaches is in no list, as no path can
@@ -152,6 +158,8 @@ fn deinit(state: *Resolver) void {
     state.again.deinit(gpa);
     state.walked.deinit(gpa);
     state.vanished.deinit(gpa);
+    state.checked.deinit(gpa);
+    state.trail.deinit(gpa);
     state.elements.deinit(gpa);
     state.kept.deinit(gpa);
     var it = state.index.valueIterator();
@@ -738,6 +746,13 @@ fn aliasOf(value: Value) ?Ref {
         },
         else => return null,
     }
+}
+
+// Stores what a field resolved to in its place, to be taken back when it was
+// only looked at (`underObject`).
+pub fn store(state: *Resolver, place: *Value, value: Value) Error!void {
+    if (state.checking > 0) try state.trail.append(state.gpa, .{ .place = place, .value = place.* });
+    place.* = value;
 }
 
 // A new place holding `value`, resolved already, for a path to find.

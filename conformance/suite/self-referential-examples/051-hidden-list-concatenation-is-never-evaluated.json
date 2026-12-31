@@ -1,16 +1,22 @@
 {
   "spec": "HOCON.md#examples-of-self-referential-substitutions",
   "rule": [
-    "examples-of-self-referential-substitutions.8",
     "array-and-object-concatenation.1",
-    "duplicate-keys-and-object-merging.8"
+    "array-and-object-concatenation.2",
+    "examples-of-self-referential-substitutions.8"
   ],
-  "why": "a concatenation with a list in it is a list or an error, never an object, so the object after it does not merge with it and it is hidden: never evaluated, and c is {a: 1}",
-  "expect": {
+  "why": "${x} is what it resolves to (L387), so [1] ${x} with text in x mixes a list with text, an error (L384-385), and the object after it does not make it a value: only \"a non-object value\" hides a substitution unevaluated (L778), as in c = [1] ${x}, c = 5. typesafe/config 1.4.9 drops the text next to the list without a word",
+  "error": "WrongType",
+  "java": "lenient",
+  "java_expect": {
     "x": "s",
     "c": {
       "a": 1
     }
+  },
+  "java_since": {
+    "version": "1.4.10",
+    "by": "lightbend/config#862"
   },
   "resolve": true
 }

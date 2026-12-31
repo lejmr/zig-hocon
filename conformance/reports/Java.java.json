@@ -1,14 +1,15 @@
 {
   "suite": "hocon-conformance",
+  "suite_version": "0.9.0",
   "implementation": "Java",
   "version": "typesafe/config 1.4.9",
   "mode": "java",
   "java_version": "1.4.9",
   "command": "conformance/adapters/oracle.sh hocon-java",
-  "ran_at": "2026-10-30T07:14:32Z",
-  "suite_digest": "d42780a2163497d3",
-  "total": 588,
-  "passed": 588,
+  "ran_at": "2026-12-31T07:07:02Z",
+  "suite_digest": "8c3b26e1499bb340",
+  "total": 589,
+  "passed": 589,
   "percent": 100.0,
   "sections": {
     "array-and-object-concatenation": {
@@ -124,8 +125,8 @@
       "passed": 10
     },
     "substitutions": {
-      "total": 41,
-      "passed": 41
+      "total": 42,
+      "passed": 42
     },
     "unchanged-from-json": {
       "total": 34,
@@ -646,6 +647,7 @@
     "substitutions/042-undefined-optional-next-to-numbers-keeps-them-numbers.conf": "pass",
     "substitutions/043-undefined-optional-before-a-leading-zero.conf": "pass",
     "substitutions/044-undefined-optional-with-boolean-keeps-the-boolean.conf": "pass",
+    "substitutions/045-undefined-optional-with-a-gap-is-string-concatenation.conf": "pass",
     "unchanged-from-json/001-quoted-string-json-format.conf": "pass",
     "unchanged-from-json/002-string-value-type.conf": "pass",
     "unchanged-from-json/003-number-value-type.conf": "pass",
@@ -800,8 +802,7 @@
     "self-referential-examples/032-field-hidden-inside-object-concatenation.conf": "rejected",
     "self-referential-examples/042-optional-on-a-cycle-through-another-field.conf": "rejected",
     "self-referential-examples/043-two-optionals-on-one-cycle.conf": "{\"a\":{\"t\":1},\"f\":\"x\",\"y\":{\"t\":1}}",
-    "self-referential-examples/052-hidden-list-concatenation-with-an-undefined-path.conf": "rejected",
-    "self-referential-examples/053-hidden-list-concatenation-makes-no-cycle.conf": "rejected",
+    "self-referential-examples/051-hidden-list-concatenation-is-never-evaluated.conf": "{\"c\":{\"a\":1},\"x\":\"s\"}",
     "self-referential-examples/055-undefined-optional-under-a-path-still-hides.conf": "rejected",
     "self-referential-examples/056-list-over-scalar-hidden-by-literal-object.conf": "rejected",
     "self-referential-examples/058-object-field-read-inside-a-look-back.conf": "rejected",
