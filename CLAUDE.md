@@ -33,7 +33,8 @@ The suite has versions of its own (`conformance-vX.Y.Z`, CONTRIBUTING.md, Releas
 `why` is the case's argument: a reader with only `spec/HOCON.md` at hand can follow it from the input to the expected result.
 
 - **Rule first, then the steps.** The spec's rule with its lines, `(L714-716)`, then how this input gets from it to the result. The simple case stays one sentence. Open the cited lines before writing them down.
-- **Every accepted answer has its reason.** Where the result depends on the resolution order, walk through each order and say which one gives `expect` and which each `also_valid`; `"rejected"` needs its reason too. Where every order ends the same, say so.
+- **Every accepted answer has its reason.** Where the result depends on the resolution order, walk through each order and say which one gives `expect` and which gives each entry of `also_valid`. Where every order ends the same, say so.
+- **`"rejected"` in `also_valid` means the parser may also refuse the file**: it ends with an error, any error, instead of printing a value, and the case still passes. The `why` says which rule allows that error, mostly the undefined order (L866-881). Where an error is the only right answer the case has `error` instead of `expect`, and no `"rejected"`.
 - **A neighbour by its number.** A case that differs in one thing names the other and the difference, "as 070 with b += ${?d}"; two cases that look alike and expect different things each say why.
 - **Other parsers last, and only as run.** The spec decides; what lightbend/config or pyhocon does is a closing remark, checked on the real parser, with the version when versions differ. On a cycle run lightbend/config with renamed keys as well: its answer can depend on their names.
 - **True when read later.** "1.4.10 (lightbend/config#861)", not "on main" or "unreleased".
