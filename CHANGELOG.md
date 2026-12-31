@@ -2,6 +2,12 @@
 
 What changed for someone using zig-hocon: the Zig package, the `hocon` command line tool, libhocon for C and the `zig-hocon` Python package, which are released together under one version. The technical detail is in the commits each release links to.
 
+## [Unreleased]
+
+### Fixed
+
+- `MissingField` has a place in the file, that of the object that lacks the field, `3:22: error: MissingField at feeds[1].sample.key_field` with the line and a caret under the object's `{`, where `Diagnostics.location` was null: with a list of objects or an include the path alone did not say where to look. It is the first key where no `{` stands right before one, as at the root, and still null for an empty object or one from a `.json` include (#71).
+
 ## [0.7.0] - 2026-12-31
 
 ### Changed

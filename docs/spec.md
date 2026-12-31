@@ -66,4 +66,4 @@ Somewhere around here the library becomes useful end to end: with merging done a
 
 Deliberately out of scope: Java properties mapping beyond the `.properties` lines above, `classpath()`, conventional JVM config file names, and override by system properties — all of them describe JVM conventions rather than the format. Merging two loaded configs in code (`withFallback`) is left out too: there is no way to merge configs that are already loaded, or built in code. Files are layered with `include` instead, a file that includes the defaults and then overrides them.
 
-A key the struct has no field for is skipped; `.ignore_unknown_fields = false` in the options makes it `error.UnknownField` at its place, as the option of the same name does in `std.json`. It is reported before a missing or mistyped field of the same object.
+A key the struct has no field for is skipped; `.ignore_unknown_fields = false` in the options makes it `error.UnknownField` at its place, as the option of the same name does in `std.json`. It is reported before a missing or mistyped field of the same object. A required field that is not there is `error.MissingField` at the object that lacks it.

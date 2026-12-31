@@ -209,14 +209,17 @@ pub const Config = struct {
         if (err == error.OutOfMemory) return;
         diag.expected = failed.expected;
         diag.key_path = keyPath(keep, failed.steps.items) catch "";
-        if (failed.value) |value| diag.location = locate(keep, files, placeOf(files, value));
+        if (failed.value) |value| {
+            const place = if (err == error.MissingField) placeOfObject(files, value.object) else placeOf(files, value);
+            diag.location = locate(keep, files, place);
+        }
     }
 
     /// Where a conversion failed, filled in on the way up from there: each
     /// level adds its key or index, so `steps` is innermost first.
     pub const Failed = struct {
         steps: std.ArrayList(Step) = .empty,
-        /// The value that did not fit; null for a missing field, which has none.
+        /// The value that did not fit; for a missing field the object without it.
         value: ?Value = null,
         /// What the level it failed at wanted there (`expected`).
         expected: []const u8 = "",
@@ -268,12 +271,61 @@ pub const Config = struct {
             } else if (members.len > 0) members[0].key.value else return null,
             .scalar => |s| return s.at(),
         };
+        return placeOfText(files, text);
+    }
+
+    /// The file `text` is a slice of and how far in, null when it is in none.
+    fn placeOfText(files: Value.Files, text: []const u8) ?Value.Pos {
         for (files.list.items, 0..) |file, i| {
             const start = @intFromPtr(file.source.ptr);
             const at = @intFromPtr(text.ptr);
             if (at >= start and at < start + file.source.len) return .{ .file = @intCast(i), .offset = at - start };
         }
         return null;
+    }
+
+    /// Where an object that lacks a field was written: its `{` when that stands
+    /// right before its first key, or else that key, as at the root and in
+    /// `a.b = 1`. Of an object put together from several files it is the part in
+    /// the file that includes the others, not what an include brought in: a file
+    /// is in `files` before the ones it includes.
+    fn placeOfObject(files: Value.Files, members: @FieldType(Value, "object")) ?Value.Pos {
+        var first: ?Value.Pos = null;
+        for (members) |m| {
+            const at = placeOfText(files, m.key.value) orelse placeOfQuoted(files, m.key.value, m.value) orelse continue;
+            if (first == null or at.file < first.?.file) first = at;
+        }
+        const key = first orelse return null;
+        const source = files.list.items[key.file].source;
+        // A quoted key's text starts after its quotes.
+        const before = std.mem.trimEnd(u8, std.mem.trimEnd(u8, source[0..key.offset], "\""), " \t\r\n");
+        if (!std.mem.endsWith(u8, before, "{")) return key;
+        // `# {` on the line above opens nothing.
+        const line = before[if (std.mem.lastIndexOfScalar(u8, before, '\n')) |end| end + 1 else 0..];
+        if (std.mem.indexOfScalar(u8, line, '#') != null or std.mem.indexOf(u8, line, "//") != null) return key;
+        return .{ .file = key.file, .offset = before.len - 1 };
+    }
+
+    /// Where a quoted key is. Its text is a copy, so it is looked for: the last
+    /// `"key"` before its value. One written with escapes is not found that way
+    /// and is where its value is.
+    fn placeOfQuoted(files: Value.Files, key: []const u8, value: Value) ?Value.Pos {
+        const at = switch (value) {
+            .object => |members| placeOfObject(files, members),
+            .array => |items| for (items) |item| {
+                if (item == .object) {
+                    if (placeOfObject(files, item.object)) |pos| break pos;
+                } else if (placeOf(files, item)) |pos| break pos;
+            } else null,
+            else => placeOf(files, value),
+        } orelse return null;
+        const source = files.list.items[at.file].source[0..at.offset];
+        var end = source.len;
+        while (std.mem.lastIndexOf(u8, source[0..end], key)) |start| : (end = start + key.len -| 1) {
+            if (start > 0 and source[start - 1] == '"' and std.mem.startsWith(u8, source[start + key.len ..], "\"")) return .{ .file = at.file, .offset = start };
+            if (key.len == 0) break;
+        }
+        return at;
     }
 
     /// What a value of type T is, in words, for `Diagnostics.expected`.
@@ -472,7 +524,8 @@ pub const Config = struct {
                     } else if (@typeInfo(field.type) == .optional) {
                         @field(result, field.name) = null;
                     } else {
-                        // The path names the field; there is no value to point at.
+                        // The path names the field, the place is the object without it.
+                        failed.value = value;
                         try failed.steps.append(allocator, .{ .key = field.name });
                         return error.MissingField;
                     }
