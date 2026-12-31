@@ -36,7 +36,7 @@ Your adapter is called with one argument, the path to a `.conf` file. It prints 
 
 - **How long it takes.** The adapter is started once for each of the 589 cases, so a run is 589 times what your parser takes to start: seconds for a binary, two minutes for a Python package. A line on stderr counts every hundred.
 - **A parser that hangs.** A case not finished in 30 seconds is stopped, named on stderr, and fails, also where the input should be rejected. `--timeout 60` gives it a minute.
-- **An adapter that does not run.** When the command is not found, or a run of the whole suite gets JSON out of it for no case at all, `run.sh` says so and exits 2. That is no score: a parser that rejects everything would "pass" the 131 cases that must be rejected.
+- **An adapter that does not run.** When the command is not found, or a run of the whole suite gets JSON out of it for no case at all, `run.sh` says so and exits 2. That is no score: a parser that rejects everything would "pass" the 135 cases that must be rejected.
 - **The environment.** The adapter gets `PATH`, `HOME` and what the case sets, nothing else, so your shell cannot change a score. What it needs beyond that, a `PYTHONPATH` say, it sets itself.
 
 ### Two bars, one suite
@@ -48,7 +48,7 @@ Your adapter is called with one argument, the path to a `.conf` file. It prints 
 HOCON_JAVA_JAR=config.jar ../zig-hocon/conformance/run.sh --java-version main -- ../zig-hocon/conformance/adapters/oracle.sh hocon-java   # a lightbend/config build of your own
 ```
 
-They ask the same question on every row but the 91 that carry a `java` kind — the ones where the specification and the reference implementation genuinely part ways. Aim at `--spec` if you want to be correct, at `--java` if you need configs that parse in the JVM world today to keep parsing. To see both, run both: `run.sh` scores one bar at a time, and the GitHub Action does the two in one step. `maintaining/PROCESS.md` explains the difference and lists every row where it matters.
+They ask the same question on every row but the 89 that carry a `java` kind — the ones where the specification and the reference implementation genuinely part ways. Aim at `--spec` if you want to be correct, at `--java` if you need configs that parse in the JVM world today to keep parsing. To see both, run both: `run.sh` scores one bar at a time, and the GitHub Action does the two in one step. `maintaining/PROCESS.md` explains the difference; the rows where it matters carry `java` in their sidecar.
 
 `--only <text>` narrows a run to matching paths, which is how you work through one section at a time.
 
@@ -147,7 +147,7 @@ The ref after `@` picks the suite, pinned or not:
 | ref | runs |
 |---|---|
 | `@conformance-v0.10.0` | that release: the same cases on every run, so a baseline stays comparable |
-| `@conformance-v0` | the newest 0.x; from 1.0 on, `@conformance-v1` is the newest 1.x: new cases as they are released, nothing that changes what a case expects |
+| `@conformance-v0` | the newest 0.x; from 1.0 on, `@conformance-v1` is the newest 1.x: new cases as they are released, nothing that changes what a case expects; before 1.0 a 0.x release may change that too ([Versions](#versions)) |
 | `@conformance-latest` | the newest release, a new major one included |
 | `@<commit>` | the strictest pin: a tag can be moved, a commit cannot |
 
@@ -265,7 +265,7 @@ A runner hands your adapter the path to `main.conf`; includes resolve beside it.
 ```json
 {
   "spec": "HOCON.md#duplicate-keys-and-object-merging",
-  "why": "one sentence: what rule this case pins down",
+  "why": "what rule this case pins down, and how the input gets from it to the result",
   "expect": {"a": {"b": 1, "c": 2}}
 }
 ```
@@ -306,9 +306,10 @@ Two directories assert features the specification only permits: `include-file-fo
 Where the spec leaves room, the suite takes one reading and says so here, so a disagreement is with a stated choice and not a hidden one. Where lightbend/config is catching up, the row's `java_since` (or the `why`) names the upstream PR; those links are also listed under each reading.
 
 - **A value that starts like a number** is a number only when it is one in JSON (L120, "allowed number formats matches JSON"); otherwise the longest JSON number at the start followed by text, as `10.0bar` is the number `10.0` then `bar` (L260-261). Settled: `01`, `1.`, `-.33`, `-0033`, `08080` and `127.0.0.1` are the text they were written as, and so are `-Xmx2g` and `1.2.3` — not an error on the letter of L272, and not lightbend/config's lenient number parser (`01` → `1`, marked `java: diverges`). That lenience is a tokenizer by-product upstream leaves for compatibility ([lightbend/config#861](https://github.com/lightbend/config/pull/861) aligns `-.33` with `.33` as text and names leading zeros / trailing dots out of scope on purpose), not a HOCON rule. The same reading decides keys before `+=`: after a completed JSON number (or non-number text such as `1e`), `+=` is the field separator (L720+), so `3+=[]` and `1e+=1` are the keys `"3"` and `"1e"` (path-expressions/024) — not a separate open case; lightbend/config's Parse is the same by-product eating `+` as an exponent. Rows: unchanged-from-json/009-014, 032, 033, unquoted-strings/033, substitutions/043, path-expressions/024, 025.
-- **The order two fields resolve in** is undefined, and either order's result or an error is allowed (L866-881): a cycle through optionals is broken at the optional that closes it (L660-661, L714-716), memoized (L884-888). A row expects one order's result and lists the others in `also_valid`.
-- **An undefined optional next to one other value** adds nothing, and the value keeps its type: `${?x}42` is `42` (L376, L636-637). An object or array next to leftover text is still an error (L373-374, L384-385); lightbend/config 1.4.9 drops that text silently, and [lightbend/config#862](https://github.com/lightbend/config/pull/862) (in 1.4.10) makes it a `WrongType` — the same fix self-referential-examples/043 waits on when the cycle resolves to an object then `x`.
-- **Substitutions in an included file** are looked up at the fixed-up path first, then at the original path (L1043-1049). Settled in two halves: (a) when an included optional vanishes without a cycle (`x.y = ${?nope}` then `a = ${x.y}` / `${?x.y}`), the original path must still be tried — so with a root `x.y = 0`, `a` is `0` (include-substitution/009, 011, 014). lightbend/config 1.4.9 ends the lookup instead (and 014 even depends on the name of an unrelated key); that is a bug, not HOCON, and [lightbend/config#863](https://github.com/lightbend/config/pull/863) (open) fixes it to this reading. (b) a self-reference looks back at the fixed-up path only — the original-path fallback is for referring to the application's root config, which a field referring to itself does not — so `a += 2` included at `k` is `k.a = [2]` (025, 027, 028); lightbend/config already matches, and #863 keeps a swallowed cycle from falling back.
+- **The order two fields resolve in** is undefined, and either order's result or an error is allowed (L866-881): a cycle through optionals is broken at the optional that closes it (L660-661, L714-716), memoized (L884-888). A row expects one order's result and lists the others in `also_valid`, with `"rejected"`. Where every order comes to the same answer, the row has that one alone and an error fails. lightbend/config resolves the keys at the root in the order of a hash of their names, so on some of those rows it answers or fails by what the keys are called; a row records what it does with the names written there (plus-equals-field-separator/022, 030, self-referential-examples/039, 045).
+- **What hides a substitution** is "a value that could not be merged with it (by a non-object value)" (L778). A list written out is known to be a list whatever is in it, and no object merges with a list, so any later value hides it unevaluated, an object too (self-referential-examples/015, 021, 055, 056; lightbend/config evaluates it, [lightbend/config#865](https://github.com/lightbend/config/issues/865)). What a concatenation with a substitution in it comes to is known only once it is evaluated, so under an object it is evaluated, and its error is an error (051-053, 067), as in lightbend/config 1.4.10
+- **An undefined optional next to one other value** adds nothing, and the value keeps its type: `${?x}42` is `42` (L376, L636-637). An object or array next to leftover text is still an error (L373-374, L384-385); lightbend/config 1.4.9 drops that text silently, and [lightbend/config#862](https://github.com/lightbend/config/pull/862) (in 1.4.10) makes it a `WrongType` — also in self-referential-examples/043, when the cycle resolves to an object then `x`.
+- **Substitutions in an included file** are looked up at the fixed-up path first, then at the original path (L1043-1049). Settled in two halves: (a) when an included optional vanishes without a cycle (`x.y = ${?nope}` then `a = ${x.y}` / `${?x.y}`), the original path must still be tried — so with a root `x.y = 0`, `a` is `0` (include-substitution/009, 011, 014). lightbend/config 1.4.9 ends the lookup instead (and 014 even depends on the name of an unrelated key); that is a bug, not HOCON, and [lightbend/config#863](https://github.com/lightbend/config/pull/863) (open) fixes it to this reading. (b) a self-reference looks back at the fixed-up path only — the original-path fallback is for referring to the application's root config, which a field referring to itself does not — so `a += 2` included at `k` is `k.a = [2]` (025, 027, 028, which take the literal reading, falling back, in `also_valid`); lightbend/config already matches, and #863 keeps a swallowed cycle from falling back.
 
 ## Published results
 
@@ -325,14 +326,14 @@ Drop your own result into `reports/` and the local report picks it up.
 
 | implementation | against this suite's reading of the spec | against lightbend/config 1.4.10 |
 |---|---|---|
-| lightbend/config <sub>1.4.10</sub> | 88.3% (520/589) | 100% (589/589) |
+| lightbend/config <sub>1.4.10</sub> | 88.5% (521/589) | 100% (589/589) |
 | hocon.rs <sub>hocon 0.9.0 (Rust)</sub> ¹ | 64.8% (381/588) | 65.6% (386/588) |
 | hocon2 <sub>hocon2 0.6.3</sub> ¹ | 81.0% (476/588) | 74.5% (438/588) |
 | pulse-pyhocon <sub>pulse-pyhocon 0.2.1</sub> ¹ | 65.3% (384/588) | 61.4% (361/588) |
 | py.hocon <sub>hocon-parser 1.14.2 (Python)</sub> ¹ | 79.3% (466/588) | 81.5% (479/588) |
 | pyhocon <sub>pyhocon 0.3.63</sub> ¹ | 64.5% (379/588) | 61.9% (364/588) |
 | rs.hocon <sub>hocon-parser 1.14.2 (Rust)</sub> ¹ | 78.7% (463/588) | 80.8% (475/588) |
-| zig-hocon <sub>zig-hocon code@7d857fc</sub> | 100% (589/589) | 88.3% (520/589) |
+| zig-hocon <sub>zig-hocon code@b71febe</sub> | 100% (589/589) | 88.5% (521/589) |
 
 ¹ Measured on an older version of the suite, with 588 cases (it has 589 now), and scored out of the cases it had then.
 

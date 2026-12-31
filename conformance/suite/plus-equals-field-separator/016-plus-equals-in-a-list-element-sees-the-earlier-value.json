@@ -4,7 +4,7 @@
     "the--field-separator.3",
     "examples-of-self-referential-substitutions.3"
   ],
-  "why": "the self-reference in b += 2 refers to the b it overrides in the same object, [1]: b is [1, 2], in a list element as anywhere. typesafe/config refuses an include or a self-reference inside a list",
+  "why": "the self-reference in b += 2 refers to the b it overrides in the same object, [1]: b is [1, 2], in a list element as anywhere. typesafe/config refuses += inside a list; written out, b = ${?b} [2], it looks for b at the root and drops the 1",
   "expect": {
     "a": [
       {
